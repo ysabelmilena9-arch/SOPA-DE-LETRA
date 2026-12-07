@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Adivina la Palabra Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #6c91cd; outline-offset: 3px; }
+
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+
+    .page {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.hint-button { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+    .button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 5vw, 2.6rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    .title span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 18px; color: var(--muted); text-align: center; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 10px 7px;
+      border: 1px solid #e4edf4;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .86);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .82rem; }
+    .stat strong { display: block; margin-top: 3px; font-size: clamp(.95rem, 3.5vw, 1.15rem); }
+
+    .storage-message {
+      margin: 0 0 12px;
+      color: #a33245;
+      font-size: .9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .game-panel {
+      padding: clamp(14px, 3vw, 22px);
+      border: 3px solid #fff;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(5px, 1.5vw, 9px);
+      width: min(100%, 350px);
+      margin: 0 auto;
+    }
+    .tile {
+      display: grid;
+      aspect-ratio: 1;
+      min-width: 0;
+      place-items: center;
+      border: 2px solid #cbd6e0;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fffefa;
+      font-size: clamp(1.3rem, 7vw, 2rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      transition: background .16s, border-color .16s, color .16s, transform .16s;
+    }
+    .tile.filled { border-color: #8d9aaa; transform: scale(1.02); }
+    .tile.correct { border-color: var(--mint-dark); color: #fff; background: #55ae8b; }
+    .tile.present { border-color: #c59c24; color: #fff; background: #d9b746; }
+    .tile.absent { border-color: #8c98a5; color: #fff; background: #8995a2; }
+    .tile.hinted { box-shadow: inset 0 0 0 3px #a4dfc4; }
+
+    .status {
+      min-height: 28px;
+      margin: 12px 0 2px;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+    }
+    .status[data-state="success"] { color: var(--mint-dark); }
+    .status[data-state="error"] { color: #a33245; }
+
+    .continue-button {
+      display: block;
+      margin: 8px auto 0;
+    }
+    [hidden] { display: none !important; }
+
+    .keyboard {
+      display: grid;
+      gap: 7px;
+      width: min(100%, 560px);
+      margin: 14px auto 0;
+    }
+    .keyboard-row { display: flex; justify-content: center; gap: clamp(3px, .7vw, 6px); }
+    .key {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 48px;
+      height: clamp(42px, 8vw, 52px);
+      padding: 0 2px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--ink);
+      background: #dfeaf3;
+      box-shadow: 0 3px 0 #c4d1dc;
+      cursor: pointer;
+      font-size: clamp(.76rem, 3vw, .98rem);
+      font-weight: 900;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .key.wide { flex: 1.6 1 0; max-width: 72px; font-size: clamp(.58rem, 2.2vw, .75rem); }
+    .key.correct { color: #fff; background: #55ae8b; box-shadow: 0 3px 0 #398b6b; }
+    .key.present { color: #fff; background: #d9b746; box-shadow: 0 3px 0 #b18b25; }
+    .key.absent { color: #fff; background: #8995a2; box-shadow: 0 3px 0 #6e7a87; }
+    .key:disabled { cursor: default; }
+
+    .overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #18243a88;
+    }
+    .dialog {
+      width: min(100%, 390px);
+      padding: 22px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: #fffefa;
+      box-shadow: 0 20px 60px #17283e55;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 8px; }
+    .quick-ad {
+      display: grid;
+      min-height: 250px;
+      place-items: center;
+      width: 300px;
+      max-width: 100%;
+      margin: 14px auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #f6f7fa;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { margin: 8px 0 0; color: var(--pink-dark); font-size: 1.1rem; font-weight: 900; }
+
+    @media (max-width: 420px) {
+      .page { padding-right: 10px; padding-left: 10px; }
+      .topbar { gap: 6px; }
+      .topbar .button { min-height: 39px; padding: 8px 9px; font-size: .79rem; white-space: nowrap; }
+      .game-panel { padding: 12px 9px; }
+      .tile { border-radius: 9px; }
+      .keyboard { gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación y pistas">
+      <a class="button" href="index.html">← Juegos divertidos Isa ♥</a>
+      <button class="button hint-button" id="hint-button" type="button">Pista de letra 💡</button>
+    </nav>
+
+    <h1 class="title">Adivina la Palabra <span>Isa ♥</span></h1>
+    <p class="subtitle">Adivina la palabra de 5 letras en seis intentos.</p>
+
+    <section class="stats" aria-label="Récords y progreso">
+      <div class="stat"><span>Nivel actual</span><strong id="level-stat">1 / 50</strong></div>
+      <div class="stat"><span>Racha de victorias 🔥</span><strong id="streak-stat">0</strong></div>
+      <div class="stat"><span>Mejor récord de racha</span><strong id="best-streak-stat">0</strong></div>
+    </section>
+    <p class="storage-message" id="storage-message" role="status" hidden></p>
+
+    <section class="game-panel" aria-label="Juego Adivina la Palabra">
+      <div class="board" id="game-board" role="grid" aria-label="Seis intentos de cinco letras"></div>
+      <p class="status" id="game-status" role="status" aria-live="polite"></p>
+      <button class="button continue-button" id="continue-button" type="button" hidden></button>
+    </section>
+
+    <div class="keyboard" id="keyboard" role="group" aria-label="Teclado en pantalla"></div>
+  </main>
+
+  <div class="ad-slot" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <div class="overlay" id="hint-modal" role="dialog" aria-modal="true" aria-labelledby="hint-title" aria-describedby="hint-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="hint-title">Pista de letra 💡</h2>
+      <div class="quick-ad" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="hint-countdown" aria-live="polite">Tu pista estará lista en 5 segundos.</p>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const answers = [
+        "PLAYA", "NUBES", "TIGRE", "MUNDO", "PERRO",
+        "GATOS", "FUEGO", "AGUAS", "LIBRO", "PLATO",
+        "FRESA", "MANGO", "LIMON", "VERDE", "CIELO",
+        "NIEVE", "HOJAS", "SELVA", "MONTE", "CAMPO",
+        "RATON", "PANDA", "ZORRO", "OVEJA", "VOLAR",
+        "BARCO", "AVION", "MOTOR", "RUEDA", "CABLE",
+        "TECLA", "NOCHE", "DULCE", "SALTO", "BAILE",
+        "RISAS", "AMIGO", "MADRE", "PADRE", "NIETO",
+        "JOVEN", "GENTE", "VALOR", "PRISA", "SABOR",
+        "LLAVE", "PLUMA", "CARTA", "PAPEL", "BOTAS"
+      ];
+      const storageKey = "isa-adivina-progreso-v1";
+      const rows = [
+        ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+        ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Ñ"],
+        ["ENTER", "Z", "X", "C", "V", "B", "N", "M", "BORRAR"]
+      ];
+
+      const board = document.getElementById("game-board");
+      const keyboard = document.getElementById("keyboard");
+      const levelStat = document.getElementById("level-stat");
+      const streakStat = document.getElementById("streak-stat");
+      const bestStreakStat = document.getElementById("best-streak-stat");
+      const status = document.getElementById("game-status");
+      const storageMessage = document.getElementById("storage-message");
+      const hintButton = document.getElementById("hint-button");
+      const hintModal = document.getElementById("hint-modal");
+      const hintCountdown = document.getElementById("hint-countdown");
+      const continueButton = document.getElementById("continue-button");
+
+      let level = 1;
+      let streak = 0;
+      let bestStreak = 0;
+      let answer = "";
+      let guesses = [];
+      let currentRow = Array(5).fill("");
+      let hintedPositions = new Set();
+      let keyStates = {};
+      let gameState = "playing";
+      let hintInterval = null;
+
+      function showStorageError(message, error) {
+        console.error(message, error);
+        storageMessage.hidden = false;
+        storageMessage.textContent = "No se pudo acceder al progreso guardado en este navegador.";
+      }
+
+      function loadProgress() {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (!saved) return { level: 1, streak: 0, bestStreak: 0 };
+          const parsed = JSON.parse(saved);
+          if (!parsed || !Number.isInteger(parsed.level) || parsed.level < 1 || parsed.level > 50 ||
+              !Number.isInteger(parsed.streak) || parsed.streak < 0 ||
+              !Number.isInteger(parsed.bestStreak) || parsed.bestStreak < parsed.streak) {
+            throw new Error("El progreso guardado no tiene un formato válido.");
+          }
+          return parsed;
+        } catch (error) {
+          showStorageError("No se pudo leer el progreso de Adivina la Palabra.", error);
+          return { level: 1, streak: 0, bestStreak: 0 };
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ level, streak, bestStreak }));
+        } catch (error) {
+          showStorageError("No se pudo guardar el progreso de Adivina la Palabra.", error);
+        }
+      }
+
+      function updateStats() {
+        levelStat.textContent = `${level} / 50`;
+        streakStat.textContent = String(streak);
+        bestStreakStat.textContent = String(bestStreak);
+      }
+
+      function updateStatus(message, state) {
+        status.textContent = message;
+        if (state) status.dataset.state = state;
+        else status.removeAttribute("data-state");
+      }
+
+      function renderBoard() {
+        board.replaceChildren();
+        for (let rowIndex = 0; rowIndex < 6; rowIndex++) {
+          for (let column = 0; column < 5; column++) {
+            const tile = document.createElement("div");
+            tile.className = "tile";
+            tile.setAttribute("role", "gridcell");
+            const guess = guesses[rowIndex];
+            const letter = guess ? guess.word[column] : rowIndex === guesses.length ? currentRow[column] : "";
+            if (letter) {
+              tile.textContent = letter;
+              tile.classList.add("filled");
+            }
+            if (guess) tile.classList.add(guess.marks[column]);
+            if (rowIndex === guesses.length && hintedPositions.has(column)) tile.classList.add("hinted");
+            tile.setAttribute("aria-label", `Fila ${rowIndex + 1}, columna ${column + 1}${letter ? `, ${letter}` : ", vacía"}`);
+            board.append(tile);
+          }
+        }
+      }
+
+      function renderKeyboard() {
+        keyboard.replaceChildren();
+        rows.forEach((keyRow) => {
+          const row = document.createElement("div");
+          row.className = "keyboard-row";
+          keyRow.forEach((key) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = `key${key.length > 1 ? " wide" : ""}`;
+            button.dataset.key = key;
+            button.textContent = key === "BORRAR" ? "⌫" : key;
+            button.setAttribute("aria-label", key === "BORRAR" ? "Borrar letra" : key === "ENTER" ? "Enviar palabra" : key);
+            if (keyStates[key]) button.classList.add(keyStates[key]);
+            button.disabled = gameState !== "playing" || !hintModal.hidden;
+            row.append(button);
+          });
+          keyboard.append(row);
+        });
+      }
+
+      function startRound() {
+        answer = answers[level - 1];
+        guesses = [];
+        currentRow = Array(5).fill("");
+        hintedPositions = new Set();
+        keyStates = {};
+        gameState = "playing";
+        continueButton.hidden = true;
+        hintButton.disabled = false;
+        updateStatus(`Nivel ${level}: escribe una palabra de cinco letras.`);
+        updateStats();
+        renderBoard();
+        renderKeyboard();
+      }
+
+      function scoreGuess(word) {
+        const marks = Array(5).fill("absent");
+        const remaining = {};
+        for (let index = 0; index < 5; index++) {
+          if (word[index] === answer[index]) {
+            marks[index] = "correct";
+          } else {
+            remaining[answer[index]] = (remaining[answer[index]] || 0) + 1;
+          }
+        }
+        for (let index = 0; index < 5; index++) {
+          if (marks[index] === "correct") continue;
+          if (remaining[word[index]] > 0) {
+            marks[index] = "present";
+            remaining[word[index]]--;
+          }
+        }
+        return marks;
+      }
+
+      function setKeyState(letter, state) {
+        const rank = { absent: 1, present: 2, correct: 3 };
+        if (!keyStates[letter] || rank[state] > rank[keyStates[letter]]) keyStates[letter] = state;
+      }
+
+      function submitGuess() {
+        if (gameState !== "playing" || !hintModal.hidden) return;
+        if (currentRow.some((letter) => !letter)) {
+          updateStatus("Completa las cinco casillas antes de enviar.");
+          return;
+        }
+        const word = currentRow.join("");
+        const marks = scoreGuess(word);
+        guesses.push({ word, marks });
+        marks.forEach((mark, index) => setKeyState(word[index], mark));
+        currentRow = Array(5).fill("");
+        hintedPositions = new Set();
+        renderBoard();
+        renderKeyboard();
+
+        if (word === answer) {
+          const completedLevel = level;
+          streak++;
+          bestStreak = Math.max(bestStreak, streak);
+          if (level < answers.length) level++;
+          gameState = "won";
+          saveProgress();
+          updateStats();
+          continueButton.textContent = completedLevel === answers.length
+            ? "Volver al nivel 1"
+            : `Siguiente nivel: ${level} →`;
+          continueButton.hidden = false;
+          hintButton.disabled = true;
+          updateStatus(
+            completedLevel === answers.length
+              ? `¡Palabra correcta! Completaste los 50 niveles con una racha de ${streak}.`
+              : `¡Palabra correcta! Nivel ${completedLevel} completado. El nivel ${level} ya está listo.`,
+            "success"
+          );
+          renderKeyboard();
+        } else if (guesses.length === 6) {
+          streak = 0;
+          gameState = "lost";
+          saveProgress();
+          updateStats();
+          continueButton.textContent = "Reintentar nivel";
+          continueButton.hidden = false;
+          hintButton.disabled = true;
+          updateStatus(`Se acabaron los intentos. La palabra era ${answer}.`, "error");
+          renderKeyboard();
+        } else {
+          updateStatus(`${6 - guesses.length} intentos restantes.`);
+        }
+      }
+
+      function addLetter(letter) {
+        if (gameState !== "playing" || !hintModal.hidden) return;
+        const index = currentRow.findIndex((value, position) => !value && !hintedPositions.has(position));
+        if (index === -1) {
+          updateStatus("No quedan casillas vacías. Borra una letra o envía la palabra.");
+          return;
+        }
+        currentRow[index] = letter;
+        renderBoard();
+      }
+
+      function removeLetter() {
+        if (gameState !== "playing" || !hintModal.hidden) return;
+        for (let index = currentRow.length - 1; index >= 0; index--) {
+          if (currentRow[index] && !hintedPositions.has(index)) {
+            currentRow[index] = "";
+            renderBoard();
+            return;
+          }
+        }
+        updateStatus("No hay letras para borrar.");
+      }
+
+      function handleKey(key) {
+        if (key === "ENTER") submitGuess();
+        else if (key === "BORRAR" || key === "BACKSPACE") removeLetter();
+        else if (/^[A-ZÑ]$/.test(key)) addLetter(key);
+      }
+
+      function revealHint() {
+        if (gameState !== "playing") return;
+        const emptyPositions = [];
+        const replaceablePositions = [];
+        for (let index = 0; index < 5; index++) {
+          if (hintedPositions.has(index) || currentRow[index] === answer[index]) continue;
+          if (!currentRow[index]) emptyPositions.push(index);
+          else replaceablePositions.push(index);
+        }
+        const candidates = emptyPositions.length ? emptyPositions : replaceablePositions;
+        if (!candidates.length) {
+          updateStatus("Ya tienes todas las letras correctas. ¡Envía la palabra!");
+          return;
+        }
+        const position = candidates[Math.floor(Math.random() * candidates.length)];
+        currentRow[position] = answer[position];
+        hintedPositions.add(position);
+        setKeyState(answer[position], "correct");
+        renderBoard();
+        renderKeyboard();
+        updateStatus(`Pista revelada: la letra ${answer[position]} está en la posición ${position + 1}.`, "success");
+      }
+
+      function showHint() {
+        if (gameState !== "playing" || hintInterval !== null) return;
+        hintButton.disabled = true;
+        renderKeyboard();
+        let remaining = 5;
+        hintCountdown.textContent = `Tu pista estará lista en ${remaining} segundos.`;
+        hintModal.hidden = false;
+        hintModal.querySelector(".dialog").focus();
+        renderKeyboard();
+        hintInterval = window.setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            hintCountdown.textContent = `Tu pista estará lista en ${remaining} segundos.`;
+            return;
+          }
+          window.clearInterval(hintInterval);
+          hintInterval = null;
+          hintModal.hidden = true;
+          hintButton.disabled = false;
+          renderKeyboard();
+          revealHint();
+          hintButton.focus();
+        }, 1000);
+      }
+
+      keyboard.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-key]");
+        if (button && !button.disabled) handleKey(button.dataset.key);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.target.closest && event.target.closest("input, textarea, select")) return;
+        if (event.key === "Enter" && event.target.closest && event.target.closest("button, a")) return;
+        const key = event.key.toLocaleUpperCase("es");
+        if (key === "ENTER" || key === "BACKSPACE" || /^[A-ZÑ]$/.test(key)) {
+          event.preventDefault();
+          handleKey(key);
+        }
+      });
+
+      hintButton.addEventListener("click", showHint);
+      continueButton.addEventListener("click", () => {
+        if (gameState === "lost") {
+          startRound();
+          return;
+        }
+        if (gameState === "won") {
+          if (level === answers.length && guesses[guesses.length - 1].word === answer) {
+            level = 1;
+            saveProgress();
+          }
+          startRound();
+        }
+      });
+
+      const progress = loadProgress();
+      level = progress.level;
+      streak = progress.streak;
+      bestStreak = progress.bestStreak;
+      startRound();
+    })();
+  </script>
+</body>
+</html>
