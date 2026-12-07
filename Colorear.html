@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fdf2f8">
+  <meta name="description" content="Pinta dibujos pastel siguiendo los números y descubre 100 pixel arts.">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch((error) => {
+        console.error("No se pudo registrar el modo sin conexión.", error);
+      });
+    }
+  </script>
+  <title>Colorear por Números Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #263248;
+      --muted: #6d7888;
+      --pink: #f3a5bd;
+      --pink-dark: #df4d70;
+      --blue: #9bd5f1;
+      --yellow: #f6d87d;
+      --mint: #a9dec4;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+    button, a, input, textarea, select { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid #6c91cd;
+      outline-offset: 3px;
+    }
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe, .quick-ad iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+    .page {
+      width: min(100%, 780px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 18px; }
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: #e85c7b;
+      box-shadow: 0 4px 0 #cb4564;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+      touch-action: manipulation;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.gold { color: #67420c; background: var(--yellow); box-shadow: 0 4px 0 #dfbd5f; }
+    .button.secondary { color: #176d53; background: var(--mint); box-shadow: 0 4px 0 #8bc7a8; }
+    .button:disabled { opacity: .58; cursor: not-allowed; transform: none; }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.9rem, 7vw, 2.8rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    h1 span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 18px; color: var(--muted); text-align: center; line-height: 1.5; }
+    .drawing-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .drawing-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 2px solid #fff;
+      border-radius: 13px;
+      color: var(--ink);
+      background: #ffffffc9;
+      font-weight: 800;
+    }
+    .small-button { min-height: 42px; padding: 8px 12px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 10px 7px;
+      border: 2px solid #fff;
+      border-radius: 15px;
+      background: #ffffffa8;
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .stat strong { display: block; margin-top: 3px; font-size: 1.08rem; }
+    .game-panel {
+      padding: clamp(10px, 2.6vw, 20px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: #ffffff9c;
+      box-shadow: 0 14px 38px #d5aeb233;
+    }
+    .drawing-title { margin: 0 0 10px; font: 800 1.2rem Georgia, serif; text-align: center; }
+    .grid-frame {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: 8px;
+      border: 3px solid #fff;
+      border-radius: 17px;
+      background: linear-gradient(145deg, #fff5f8, #f1f9ff);
+      box-shadow: 0 6px 18px #98aebe24;
+    }
+    .pixel-grid {
+      display: grid;
+      width: 100%;
+      aspect-ratio: 1;
+      gap: 2px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .pixel {
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      place-items: center;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid #ffffffcc;
+      border-radius: 3px;
+      color: #58647c;
+      background: #fff4d6;
+      font-size: clamp(.52rem, 2vw, .82rem);
+      font-weight: 900;
+      line-height: 1;
+      cursor: crosshair;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pixel.is-correct { color: transparent; border-color: #ffffff55; }
+    .pixel.is-wrong { color: #263248; box-shadow: inset 0 0 0 2px #e85c7b; }
+    .palette-wrap { margin-top: 14px; }
+    .palette-label { margin: 0 0 8px; color: var(--muted); font-weight: 800; text-align: center; }
+    .palette {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .color-button {
+      display: inline-flex;
+      min-width: 84px;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 2px solid #fff;
+      border-radius: 15px;
+      color: var(--ink);
+      background: #ffffffc9;
+      box-shadow: 0 3px 9px #71829820;
+      cursor: pointer;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+    .color-button[aria-pressed="true"] { border-color: #6c91cd; box-shadow: 0 0 0 3px #8bb9e644; }
+    .color-button:disabled { opacity: .38; cursor: not-allowed; }
+    .swatch {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px #8693a4;
+    }
+    .color-name { display: flex; align-items: center; gap: 4px; font-size: .83rem; }
+    .color-number { font-size: 1rem; }
+    .progress-track {
+      height: 12px;
+      margin: 14px 0 4px;
+      overflow: hidden;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      background: #e5eef4;
+    }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f3a5bd, #9bd5f1, #a9dec4);
+      transition: width .18s ease;
+    }
+    .turn-status { min-height: 2.8em; margin: 10px 0 0; color: #526178; font-weight: 700; line-height: 1.45; text-align: center; }
+    .game-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; }
+    .feedback-card {
+      width: min(calc(100% - 24px), 700px);
+      margin: 20px auto 28px;
+      padding: clamp(16px, 4vw, 24px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fff0f4, #eff8ff 58%, #effaf3);
+      box-shadow: 0 14px 38px #d5aeb233;
+    }
+    .feedback-card h2 { margin: 0 0 14px; font-family: Georgia, serif; text-align: center; }
+    .feedback-field { display: block; margin: 12px 0; font-weight: 700; }
+    .feedback-field span { display: block; margin-bottom: 6px; }
+    .feedback-field input, .feedback-field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d5e0e9;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+    .feedback-field textarea { min-height: 100px; resize: vertical; }
+    .feedback-stars { border: 0; margin: 0; padding: 0; text-align: center; }
+    .feedback-stars legend { width: 100%; margin-bottom: 4px; color: var(--muted); font-weight: 700; }
+    .rating-stars { display: flex; justify-content: center; gap: 6px; }
+    .rating-star { border: 0; padding: 0 3px; color: #d4cbd9; background: transparent; font-size: 2rem; cursor: pointer; }
+    .rating-star.is-active { color: #e6ad23; }
+    .feedback-card .button { width: 100%; }
+    .feedback-invitation, .feedback-status { margin: 12px 0 0; text-align: center; }
+    .feedback-invitation { color: var(--muted); }
+    .feedback-status[data-state="success"] { color: #238567; font-weight: 800; }
+    .feedback-status[data-state="error"] { color: #a33245; font-weight: 800; }
+    .overlay {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #1c263788;
+    }
+    .overlay[hidden] { display: none; }
+    .dialog {
+      width: min(100%, 440px);
+      max-height: min(94vh, 680px);
+      overflow: auto;
+      padding: 22px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #fff6f8, #f3f9ff 58%, #effaf3);
+      box-shadow: 0 18px 55px #12182755;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 12px; font-family: Georgia, serif; }
+    .quick-ad {
+      display: flex;
+      width: min(100%, 300px);
+      min-height: 250px;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ffffffaa;
+    }
+    .countdown { margin: 14px 0 0; color: var(--muted); font-weight: 800; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 15px; }
+    .confetti {
+      position: fixed;
+      z-index: 50;
+      top: -20px;
+      width: 10px;
+      height: 15px;
+      pointer-events: none;
+      animation: fall 2.7s linear forwards;
+    }
+    @keyframes fall { to { transform: translate3d(var(--drift), 110vh, 0) rotate(760deg); opacity: .15; } }
+    @media (max-width: 520px) {
+      .topbar { align-items: stretch; }
+      .topbar .button { padding: 9px 10px; font-size: .84rem; }
+      .drawing-controls { grid-template-columns: 1fr 1fr; }
+      .drawing-select { grid-column: 1 / -1; }
+      .small-button { width: 100%; }
+      .stats { gap: 5px; }
+      .stat { padding: 8px 4px; }
+      .pixel-grid { gap: 1px; }
+      .grid-frame { padding: 5px; }
+      .pixel { border-radius: 2px; font-size: clamp(.48rem, 2.3vw, .72rem); }
+      .color-button { min-width: 75px; min-height: 48px; padding: 6px 8px; }
+      .color-name { font-size: .75rem; }
+      .game-actions { gap: 10px; }
+      .game-actions .button { padding: 9px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" id="NativeBanner_1" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+      <button class="button gold" id="hint-button" type="button">Pintar sección 💡</button>
+    </nav>
+    <h1>Colorear por Números <span>Isa ♥</span></h1>
+    <p class="subtitle">Elige un color y pinta los cuadritos con el mismo número. También puedes deslizar para pintar varios de una vez. ¡Hay 100 dibujos!</p>
+
+    <div class="drawing-controls" aria-label="Elegir dibujo">
+      <select class="drawing-select" id="drawing-select" aria-label="Dibujo">
+        <option value="0">Dibujo 1 de 100</option>
+      </select>
+      <button class="button secondary small-button" id="restart-drawing" type="button">Reiniciar dibujo ↻</button>
+      <button class="button small-button" id="next-drawing" type="button">Siguiente →</button>
+    </div>
+
+    <section class="stats" aria-label="Estadísticas del dibujo">
+      <div class="stat"><span>Dibujo actual</span><strong id="drawing-stat">1 / 100</strong></div>
+      <div class="stat"><span>Dibujos completos</span><strong id="completed-stat">0 / 100</strong></div>
+      <div class="stat"><span>Mejor tiempo 🏆</span><strong id="best-time">—</strong></div>
+    </section>
+
+    <section class="game-panel" aria-label="Lienzo para colorear">
+      <h2 class="drawing-title" id="drawing-title"></h2>
+      <div class="grid-frame">
+        <div class="pixel-grid" id="pixel-grid" role="grid" aria-label="Dibujo pixel art"></div>
+      </div>
+      <div class="palette-wrap">
+        <p class="palette-label">Elige un color para pintar</p>
+        <div class="palette" id="palette" role="group" aria-label="Paleta de colores"></div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Progreso del dibujo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <p class="turn-status" id="turn-status" role="status" aria-live="polite">Selecciona un color y toca los cuadros que tengan ese número.</p>
+      <div class="game-actions">
+        <button class="button secondary" id="previous-drawing" type="button">← Anterior</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="ad-slot" id="728x90_1" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-colorear" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="Colorear por Números">
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" autocomplete="name" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos qué te pareció..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="help-title">Una ayudita pastel 💡</h2>
+      <div class="quick-ad" id="300x250_1" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="help-countdown" role="status" aria-live="polite">Tu ayuda estará lista en 5 segundos.</p>
+      <div class="dialog-actions">
+        <button class="button secondary" id="close-help" type="button">Cerrar</button>
+      </div>
+    </section>
+  </div>
+  <div id="confetti-zone" aria-hidden="true"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "isa-color-by-number-progress-v1";
+      const PALETTE = [
+        { name: "Crema", color: "#fff4d6" },
+        { name: "Lila", color: "#8f91b5" },
+        { name: "Rosado", color: "#f3a5bd" },
+        { name: "Celeste", color: "#9bd5f1" },
+        { name: "Menta", color: "#a9dec4" }
+      ];
+      const VARIANTS = ["mini", "con destellos", "primaveral", "alegre", "de fiesta"];
+      const FAMILIES = [
+        { title: "Corazón", kind: "heart" },
+        { title: "Flor", kind: "flower" },
+        { title: "Gatito", kind: "cat" },
+        { title: "Cupcake", kind: "cupcake" },
+        { title: "Arcoíris", kind: "rainbow" },
+        { title: "Mariposa", kind: "butterfly" },
+        { title: "Estrella", kind: "star" },
+        { title: "Helado", kind: "icecream" },
+        { title: "Casita", kind: "house" },
+        { title: "Pececito", kind: "fish" },
+        { title: "Cohete", kind: "rocket" },
+        { title: "Honguito", kind: "mushroom" },
+        { title: "Búho", kind: "owl" },
+        { title: "Arbolito", kind: "tree" },
+        { title: "Sol", kind: "sun" },
+        { title: "Manzana", kind: "apple" },
+        { title: "Frutilla", kind: "strawberry" },
+        { title: "Perrito", kind: "dog" },
+        { title: "Nube", kind: "cloud" },
+        { title: "Luna", kind: "moon" }
+      ];
+      const DRAWINGS = FAMILIES.flatMap((family, familyIndex) =>
+        VARIANTS.map((variantName, variant) => ({
+          id: familyIndex * VARIANTS.length + variant,
+          name: `${family.title} ${variantName}`,
+          kind: family.kind,
+          variant,
+          size: 10 + variant
+        }))
+      );
+      const drawingSelect = document.getElementById("drawing-select");
+      const gridElement = document.getElementById("pixel-grid");
+      const paletteElement = document.getElementById("palette");
+      const drawingTitle = document.getElementById("drawing-title");
+      const drawingStat = document.getElementById("drawing-stat");
+      const completedStat = document.getElementById("completed-stat");
+      const bestTimeStat = document.getElementById("best-time");
+      const progressFill = document.getElementById("progress-fill");
+      const progressTrack = document.getElementById("progress-track");
+      const status = document.getElementById("turn-status");
+      const hintButton = document.getElementById("hint-button");
+      const modal = document.getElementById("help-modal");
+      const countdown = document.getElementById("help-countdown");
+      const closeHelpButton = document.getElementById("close-help");
+      const confettiZone = document.getElementById("confetti-zone");
+      const feedbackForm = document.querySelector('form[name="opiniones-colorear"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+      let drawingIndex = 0;
+      let selectedColor = 3;
+      let currentDesign = null;
+      let painted = [];
+      let startedAt = performance.now();
+      let countdownTimer = 0;
+      let isPainting = false;
+      let activePointerId = null;
+      let lastPaintedCell = -1;
+      let audioContext = null;
+      let drawingFinished = false;
+      let savedProgress = loadProgress();
+
+      function loadProgress() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          const completed = Array.isArray(saved && saved.completed)
+            ? [...new Set(saved.completed.filter((id) => Number.isInteger(id) && id >= 0 && id < DRAWINGS.length))]
+            : [];
+          const bestTimes = {};
+          if (saved && saved.bestTimes && typeof saved.bestTimes === "object") {
+            Object.entries(saved.bestTimes).forEach(([key, value]) => {
+              const id = Number(key);
+              if (Number.isInteger(id) && id >= 0 && id < DRAWINGS.length && Number.isFinite(value) && value > 0) bestTimes[id] = value;
+            });
+          }
+          return { completed, bestTimes };
+        } catch (error) {
+          console.error("No se pudo leer el progreso guardado.", error);
+          return { completed: [], bestTimes: {} };
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProgress));
+        } catch (error) {
+          console.error("No se pudo guardar el progreso.", error);
+          status.textContent = "No se pudo guardar el progreso en este dispositivo.";
+        }
+      }
+
+      function blankGrid(size) {
+        return Array.from({ length: size }, () => Array(size).fill(1));
+      }
+
+      function generateGrid(kind, size, variant) {
+        const grid = blankGrid(size);
+        const center = (size - 1) / 2;
+        const main = 3 + variant % 3;
+        const second = main === 3 ? 4 : 3;
+        const accent = main === 5 ? 4 : 5;
+        const put = (x, y, color) => {
+          x = Math.round(x);
+          y = Math.round(y);
+          if (x >= 0 && y >= 0 && x < size && y < size) grid[y][x] = color;
+        };
+        const rect = (x1, y1, x2, y2, color) => {
+          for (let y = Math.floor(y1); y <= Math.floor(y2); y += 1) {
+            for (let x = Math.floor(x1); x <= Math.floor(x2); x += 1) put(x, y, color);
+          }
+        };
+        const ellipse = (cx, cy, rx, ry, color) => {
+          for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+              if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(x, y, color);
+            }
+          }
+        };
+        const line = (x1, y1, x2, y2, color, thickness) => {
+          const steps = Math.ceil(Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) * 2);
+          for (let step = 0; step <= steps; step += 1) {
+            const ratio = steps ? step / steps : 0;
+            const x = x1 + (x2 - x1) * ratio;
+            const y = y1 + (y2 - y1) * ratio;
+            for (let oy = -thickness; oy <= thickness; oy += 1) {
+              for (let ox = -thickness; ox <= thickness; ox += 1) put(x + ox, y + oy, color);
+            }
+          }
+        };
+        const triangle = (a, b, c, color) => {
+          const sign = (p1, p2, px, py) => (px - p2[0]) * (p1[1] - p2[1]) - (p1[0] - p2[0]) * (py - p2[1]);
+          for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+              const d1 = sign(a, b, x, y);
+              const d2 = sign(b, c, x, y);
+              const d3 = sign(c, a, x, y);
+              if (!((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0))) put(x, y, color);
+            }
+          }
+        };
+        const polygon = (points, color) => {
+          for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+              let inside = false;
+              for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
+                const [xi, yi] = points[i];
+                const [xj, yj] = points[j];
+                const crosses = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-9) + xi);
+                if (crosses) inside = !inside;
+              }
+              if (inside) put(x, y, color);
+            }
+          }
+        };
+        const outlined = () => {
+          const filled = grid.map((row) => row.slice());
+          for (let y = 0; y < size; y += 1) {
+            for (let x = 0; x < size; x += 1) {
+              if (filled[y][x] <= 1) continue;
+              if ([[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) =>
+                x + dx < 0 || y + dy < 0 || x + dx >= size || y + dy >= size || filled[y + dy][x + dx] === 1)) {
+                grid[y][x] = 2;
+              }
+            }
+          }
+        };
+
+        switch (kind) {
+          case "heart":
+            for (let y = 0; y < size; y += 1) {
+              for (let x = 0; x < size; x += 1) {
+                const px = 2 * (x - center) / (size * .43);
+                const py = 2 * (center * .8 - y) / (size * .43);
+                if ((px * px + py * py - 1) ** 3 - px * px * py ** 3 <= 0) put(x, y, main);
+              }
+            }
+            ellipse(center - size * .17, center * .55, 1, 1, second);
+            break;
+          case "flower":
+            for (let petal = 0; petal < 6; petal += 1) {
+              const angle = petal * Math.PI / 3;
+              ellipse(center + Math.cos(angle) * size * .18, center * .65 + Math.sin(angle) * size * .18, size * .13, size * .13, main);
+            }
+            ellipse(center, center * .65, size * .1, size * .1, accent);
+            line(center, center * .85, center, size - 1, 3, 0);
+            ellipse(center - size * .16, size * .78, size * .14, size * .07, second);
+            ellipse(center + size * .16, size * .88, size * .14, size * .07, second);
+            break;
+          case "cat":
+            ellipse(center, center * .85, size * .31, size * .29, main);
+            triangle([center - size * .3, center * .7], [center - size * .25, size * .12], [center - size * .04, center * .55], main);
+            triangle([center + size * .3, center * .7], [center + size * .25, size * .12], [center + size * .04, center * .55], main);
+            ellipse(center - size * .11, center * .8, 1, 1, 2);
+            ellipse(center + size * .11, center * .8, 1, 1, 2);
+            triangle([center - 1, center * .95], [center + 1, center * .95], [center, center * 1.08], 5);
+            line(center - size * .25, center * 1.04, center - size * .07, center * 1.04, 2, 0);
+            line(center + size * .07, center * 1.04, center + size * .25, center * 1.04, 2, 0);
+            ellipse(center, size * .9, size * .28, size * .13, second);
+            break;
+          case "cupcake":
+            polygon([[center - size * .3, center], [center + size * .3, center], [center + size * .22, size * .87], [center - size * .22, size * .87]], 4);
+            ellipse(center, center * .78, size * .32, size * .18, main);
+            ellipse(center - size * .19, center * .66, size * .17, size * .15, main);
+            ellipse(center + size * .19, center * .66, size * .17, size * .15, main);
+            ellipse(center, size * .34, size * .18, size * .13, main);
+            ellipse(center, size * .2, 1, 1, 5);
+            line(center - size * .16, center * 1.05, center - size * .1, size * .8, 2, 0);
+            line(center, center * 1.05, center, size * .8, 2, 0);
+            line(center + size * .16, center * 1.05, center + size * .1, size * .8, 2, 0);
+            break;
+          case "rainbow":
+            for (let y = 0; y < center + 1; y += 1) {
+              for (let x = 0; x < size; x += 1) {
+                const distance = Math.sqrt((x - center) ** 2 + (y - size * .72) ** 2);
+                if (distance > size * .36 || distance < size * .12) continue;
+                const band = Math.floor((size * .36 - distance) / (size * .06));
+                put(x, y, [3, 4, 5, 3, 4][band % 5]);
+              }
+            }
+            ellipse(size * .18, size * .68, size * .17, size * .14, 4);
+            ellipse(size * .82, size * .68, size * .17, size * .14, 5);
+            break;
+          case "butterfly":
+            ellipse(center - size * .22, center * .65, size * .22, size * .23, main);
+            ellipse(center + size * .22, center * .65, size * .22, size * .23, main);
+            ellipse(center - size * .18, center * 1.12, size * .16, size * .18, second);
+            ellipse(center + size * .18, center * 1.12, size * .16, size * .18, second);
+            line(center, center * .55, center, center * 1.4, 2, 0);
+            line(center - 1, center * .62, center - size * .12, center * .38, 2, 0);
+            line(center + 1, center * .62, center + size * .12, center * .38, 2, 0);
+            break;
+          case "star": {
+            const points = [];
+            for (let i = 0; i < 10; i += 1) {
+              const angle = -Math.PI / 2 + i * Math.PI / 5;
+              const radius = size * (i % 2 ? .2 : .43);
+              points.push([center + Math.cos(angle) * radius, center + Math.sin(angle) * radius]);
+            }
+            polygon(points, main);
+            ellipse(center, center, 1, 1, 5);
+            break;
+          }
+          case "icecream":
+            ellipse(center, size * .3, size * .27, size * .24, main);
+            ellipse(center - size * .15, size * .35, size * .13, size * .14, main);
+            ellipse(center + size * .15, size * .35, size * .13, size * .14, main);
+            triangle([center - size * .25, size * .49], [center + size * .25, size * .49], [center, size * .92], 4);
+            line(center - size * .16, size * .61, center + size * .16, size * .81, 2, 0);
+            line(center + size * .16, size * .61, center - size * .16, size * .81, 2, 0);
+            put(center - 2, size * .25, 5);
+            put(center + 2, size * .31, 5);
+            break;
+          case "house":
+            rect(size * .22, size * .44, size * .78, size * .88, main);
+            triangle([size * .14, size * .47], [center, size * .12], [size * .86, size * .47], 4);
+            rect(center - 1, size * .64, center + 1, size * .88, 2);
+            rect(size * .3, size * .53, size * .4, size * .64, 5);
+            rect(size * .6, size * .53, size * .7, size * .64, 5);
+            break;
+          case "fish":
+            ellipse(center * .9, center, size * .31, size * .22, main);
+            triangle([size * .68, center], [size * .91, size * .32], [size * .91, size * .68], 4);
+            ellipse(size * .32, center * .9, 1, 1, 2);
+            line(center * .9, center * .72, center * .9, center * 1.28, 5, 0);
+            triangle([center, center], [center + size * .08, center - size * .12], [center + size * .08, center + size * .12], 5);
+            break;
+          case "rocket":
+            ellipse(center, center, size * .19, size * .33, main);
+            triangle([center - size * .18, size * .28], [center, size * .08], [center + size * .18, size * .28], 4);
+            triangle([center - size * .15, center * 1.2], [center - size * .36, center * 1.55], [center - size * .14, center * 1.5], 5);
+            triangle([center + size * .15, center * 1.2], [center + size * .36, center * 1.55], [center + size * .14, center * 1.5], 5);
+            ellipse(center, center * .86, size * .08, size * .08, 4);
+            line(center, center * 1.34, center, size * .94, 3, 1);
+            break;
+          case "mushroom":
+            rect(center - size * .15, center * .95, center + size * .15, size * .88, 4);
+            ellipse(center, size * .42, size * .39, size * .28, main);
+            rect(center - size * .4, center * .7, center + size * .4, center * .85, main);
+            ellipse(center - size * .18, size * .38, 1, 1, 5);
+            ellipse(center + size * .16, size * .35, 1, 1, 5);
+            ellipse(center, size * .5, 1, 1, 5);
+            break;
+          case "owl":
+            ellipse(center, center * 1.05, size * .32, size * .37, main);
+            triangle([center - size * .28, size * .3], [center - size * .22, size * .08], [center - size * .05, size * .28], 4);
+            triangle([center + size * .28, size * .3], [center + size * .22, size * .08], [center + size * .05, size * .28], 4);
+            ellipse(center - size * .13, center * .88, size * .12, size * .13, 5);
+            ellipse(center + size * .13, center * .88, size * .12, size * .13, 5);
+            ellipse(center - size * .13, center * .88, 1, 1, 2);
+            ellipse(center + size * .13, center * .88, 1, 1, 2);
+            triangle([center - 1, center], [center + 1, center], [center, center + 2], 4);
+            break;
+          case "tree":
+            rect(center - 1, center, center + 1, size * .9, 4);
+            triangle([center, size * .08], [size * .16, center * .9], [size * .84, center * .9], main);
+            triangle([center, size * .25], [size * .12, center * 1.25], [size * .88, center * 1.25], main);
+            ellipse(center - size * .17, center * .9, 1, 1, 5);
+            ellipse(center + size * .18, center * 1.12, 1, 1, 5);
+            break;
+          case "sun":
+            ellipse(center, center, size * .23, size * .23, main);
+            for (let ray = 0; ray < 8; ray += 1) {
+              const angle = ray * Math.PI / 4;
+              line(center + Math.cos(angle) * size * .3, center + Math.sin(angle) * size * .3,
+                center + Math.cos(angle) * size * .43, center + Math.sin(angle) * size * .43, 4, 0);
+            }
+            ellipse(center - size * .08, center, 1, 1, 2);
+            ellipse(center + size * .08, center, 1, 1, 2);
+            break;
+          case "apple":
+            ellipse(center - size * .14, center * 1.05, size * .22, size * .27, main);
+            ellipse(center + size * .14, center * 1.05, size * .22, size * .27, main);
+            triangle([center - size * .35, center], [center + size * .35, center], [center, size * .92], main);
+            line(center, center * .63, center + 1, size * .27, 2, 0);
+            ellipse(center + size * .11, size * .28, size * .12, size * .06, 5);
+            break;
+          case "strawberry":
+            polygon([[size * .18, center * .78], [size * .5, center * .62], [size * .82, center * .78], [size * .73, size * .78], [center, size * .94], [size * .27, size * .78]], main);
+            ellipse(size * .34, center * .75, size * .16, size * .12, main);
+            ellipse(size * .66, center * .75, size * .16, size * .12, main);
+            triangle([center, size * .68], [center - size * .2, size * .52], [center, size * .58], 5);
+            triangle([center, size * .68], [center + size * .2, size * .52], [center, size * .58], 5);
+            [[.35,.76],[.5,.75],[.65,.78],[.4,.86],[.58,.88],[.5,.94]].forEach(([x,y]) => put(size*x, size*y, 5));
+            break;
+          case "dog":
+            ellipse(center, center * .9, size * .29, size * .29, main);
+            ellipse(center - size * .25, center * .82, size * .13, size * .25, 4);
+            ellipse(center + size * .25, center * .82, size * .13, size * .25, 4);
+            ellipse(center, center * 1.17, size * .18, size * .13, 5);
+            ellipse(center - size * .11, center * .82, 1, 1, 2);
+            ellipse(center + size * .11, center * .82, 1, 1, 2);
+            ellipse(center, center * 1.08, 1, 1, 2);
+            break;
+          case "cloud":
+            ellipse(center - size * .2, center, size * .2, size * .17, 4);
+            ellipse(center, center * .78, size * .23, size * .23, 4);
+            ellipse(center + size * .22, center, size * .2, size * .17, 4);
+            rect(center - size * .32, center, center + size * .32, center * 1.28, 4);
+            for (let drop = 0; drop < 3; drop += 1) {
+              line(center - size * .2 + drop * size * .2, size * .72, center - size * .2 + drop * size * .2, size * .88, 3 + drop % 2, 0);
+            }
+            break;
+          case "moon":
+            ellipse(center, center, size * .33, size * .38, 4);
+            ellipse(center + size * .15, center - size * .12, size * .31, size * .34, 1);
+            [[.2,.25],[.75,.28],[.77,.68],[.23,.72]].forEach(([x,y]) => {
+              put(size*x, size*y, 5);
+              put(size*x + 1, size*y, 5);
+            });
+            break;
+          default:
+            ellipse(center, center, size * .3, size * .3, main);
+        }
+
+        outlined();
+        put(0, 0, 3);
+        put(1, 0, 4);
+        put(size - 2, 0, 5);
+        return grid;
+      }
+
+      function formatTime(milliseconds) {
+        const total = Math.floor(milliseconds / 1000);
+        return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+      }
+
+      function elapsedTime() {
+        return performance.now() - startedAt;
+      }
+
+      function updatePicker() {
+        drawingSelect.replaceChildren();
+        DRAWINGS.forEach((drawing, index) => {
+          const option = document.createElement("option");
+          option.value = String(index);
+          option.textContent = `${savedProgress.completed.includes(index) ? "✓ " : ""}${index + 1}. ${drawing.name} (${drawing.size}×${drawing.size})`;
+          drawingSelect.append(option);
+        });
+        drawingSelect.value = String(drawingIndex);
+      }
+
+      function renderStats() {
+        const drawing = DRAWINGS[drawingIndex];
+        const best = savedProgress.bestTimes[drawing.id];
+        const completedCells = painted.reduce((sum, row, y) => sum + row.filter((color, x) => color === currentDesign.grid[y][x]).length, 0);
+        const totalCells = currentDesign.size * currentDesign.size;
+        const percent = Math.round(completedCells / totalCells * 100);
+        drawingStat.textContent = `${drawingIndex + 1} / ${DRAWINGS.length}`;
+        completedStat.textContent = `${savedProgress.completed.length} / ${DRAWINGS.length}`;
+        bestTimeStat.textContent = Number.isFinite(best) ? formatTime(best) : "—";
+        progressFill.style.width = `${percent}%`;
+        progressTrack.setAttribute("aria-valuenow", String(percent));
+        hintButton.disabled = completedCells === totalCells;
+      }
+
+      function renderGrid() {
+        const size = currentDesign.size;
+        gridElement.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+        gridElement.setAttribute("aria-label", `${DRAWINGS[drawingIndex].name}, cuadrícula de ${size} por ${size}`);
+        const fragment = document.createDocumentFragment();
+        for (let y = 0; y < size; y += 1) {
+          for (let x = 0; x < size; x += 1) {
+            const target = currentDesign.grid[y][x];
+            const color = painted[y][x];
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "pixel";
+            button.setAttribute("role", "gridcell");
+            button.setAttribute("aria-label", color === target
+              ? `Fila ${y + 1}, columna ${x + 1}, pintado correctamente`
+              : `Fila ${y + 1}, columna ${x + 1}, número ${target}`);
+            button.dataset.x = String(x);
+            button.dataset.y = String(y);
+            button.dataset.index = String(y * size + x);
+            button.dataset.target = String(target);
+            button.style.backgroundColor = color ? PALETTE[color - 1].color : "#ffffff";
+            if (color === target) {
+              button.classList.add("is-correct");
+              button.textContent = "";
+            } else {
+              if (color) button.classList.add("is-wrong");
+              button.textContent = String(target);
+            }
+            fragment.append(button);
+          }
+        }
+        gridElement.replaceChildren(fragment);
+      }
+
+      function renderPalette() {
+        const fragment = document.createDocumentFragment();
+        const colorCounts = Array(PALETTE.length).fill(0);
+        currentDesign.grid.flat().forEach((color) => { colorCounts[color - 1] += 1; });
+        PALETTE.forEach((color, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "color-button";
+          button.setAttribute("aria-pressed", String(selectedColor === index + 1));
+          button.setAttribute("aria-label", `Color ${index + 1}: ${color.name}, ${colorCounts[index]} cuadros`);
+          button.disabled = drawingFinished || colorCounts[index] === 0;
+          button.innerHTML = `<span class="swatch" style="background-color:${color.color}"></span><span class="color-name"><span class="color-number">${index + 1}</span> ${color.name}</span>`;
+          button.addEventListener("click", () => {
+            selectedColor = index + 1;
+            renderPalette();
+            status.textContent = `Color ${index + 1}, ${color.name}. Pinta los cuadros con el número ${index + 1}.`;
+          });
+          fragment.append(button);
+        });
+        paletteElement.replaceChildren(fragment);
+      }
+
+      function startDrawing(index) {
+        if (!Number.isInteger(index) || index < 0 || index >= DRAWINGS.length) return;
+        drawingIndex = index;
+        const drawing = DRAWINGS[drawingIndex];
+        currentDesign = { ...drawing, grid: generateGrid(drawing.kind, drawing.size, drawing.variant) };
+        const alreadyComplete = savedProgress.completed.includes(drawingIndex);
+        drawingFinished = alreadyComplete;
+        painted = alreadyComplete
+          ? currentDesign.grid.map((row) => row.slice())
+          : Array.from({ length: drawing.size }, () => Array(drawing.size).fill(0));
+        selectedColor = 3;
+        startedAt = performance.now();
+        isPainting = false;
+        lastPaintedCell = -1;
+        drawingTitle.textContent = `${drawingIndex + 1}. ${drawing.name}`;
+        status.textContent = alreadyComplete
+          ? "¡Este dibujo ya está completo! Puedes reiniciarlo para volver a colorear."
+          : "Selecciona un color y toca o desliza por los cuadros con ese número.";
+        updatePicker();
+        renderGrid();
+        renderPalette();
+        renderStats();
+      }
+
+      function playPaintTone() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioContext = audioContext || new AudioContextClass();
+          if (audioContext.state === "suspended") audioContext.resume();
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(660, audioContext.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(880, audioContext.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.09, audioContext.currentTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.18);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start();
+          oscillator.stop(audioContext.currentTime + 0.19);
+        } catch (error) {
+          console.error("No se pudo reproducir el sonido.", error);
+        }
+      }
+
+      function celebrate() {
+        const colors = ["#f3a5bd", "#9bd5f1", "#f6d87d", "#a9dec4", "#c5b8ee"];
+        for (let index = 0; index < 42; index += 1) {
+          const piece = document.createElement("span");
+          piece.className = "confetti";
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.backgroundColor = colors[index % colors.length];
+          piece.style.setProperty("--drift", `${Math.random() * 180 - 90}px`);
+          piece.style.animationDelay = `${Math.random() * .7}s`;
+          confettiZone.append(piece);
+          window.setTimeout(() => piece.remove(), 3400);
+        }
+      }
+
+      function finishDrawing() {
+        if (savedProgress.completed.includes(drawingIndex)) return;
+        drawingFinished = true;
+        const elapsed = elapsedTime();
+        savedProgress.completed.push(drawingIndex);
+        const previousBest = savedProgress.bestTimes[drawingIndex];
+        if (!previousBest || elapsed < previousBest) savedProgress.bestTimes[drawingIndex] = elapsed;
+        saveProgress();
+        updatePicker();
+        renderStats();
+        renderPalette();
+        status.textContent = `¡Dibujo terminado en ${formatTime(elapsed)}! ¡Qué obra tan bonita! 🎉`;
+        celebrate();
+      }
+
+      function paintCell(cell) {
+        if (drawingFinished) return;
+        const x = Number(cell.dataset.x);
+        const y = Number(cell.dataset.y);
+        const size = currentDesign.size;
+        const cellIndex = y * size + x;
+        if (cellIndex === lastPaintedCell) return;
+        lastPaintedCell = cellIndex;
+        if (painted[y][x] === selectedColor) return;
+        painted[y][x] = selectedColor;
+        const target = currentDesign.grid[y][x];
+        cell.style.backgroundColor = PALETTE[selectedColor - 1].color;
+        cell.classList.toggle("is-correct", selectedColor === target);
+        cell.classList.toggle("is-wrong", selectedColor !== target);
+        cell.setAttribute("aria-label", selectedColor === target
+          ? `Fila ${y + 1}, columna ${x + 1}, pintado correctamente`
+          : `Fila ${y + 1}, columna ${x + 1}, número ${target}`);
+        cell.textContent = selectedColor === target ? "" : String(target);
+        if (selectedColor === target) playPaintTone();
+        const complete = painted.every((row, rowIndex) => row.every((color, columnIndex) => color === currentDesign.grid[rowIndex][columnIndex]));
+        renderStats();
+        if (complete) finishDrawing();
+        else if (selectedColor !== target) status.textContent = `Ese cuadro necesita el color ${target}. Puedes volver a pintarlo con el número correcto.`;
+      }
+
+      function findCellAtPoint(clientX, clientY) {
+        const target = document.elementFromPoint(clientX, clientY);
+        return target && target.closest ? target.closest(".pixel") : null;
+      }
+
+      gridElement.addEventListener("pointerdown", (event) => {
+        const cell = event.target.closest(".pixel");
+        if (!cell || event.button !== 0) return;
+        event.preventDefault();
+        isPainting = true;
+        activePointerId = event.pointerId;
+        lastPaintedCell = -1;
+        gridElement.setPointerCapture(event.pointerId);
+        paintCell(cell);
+      });
+      gridElement.addEventListener("pointermove", (event) => {
+        if (!isPainting || event.pointerId !== activePointerId) return;
+        const cell = findCellAtPoint(event.clientX, event.clientY);
+        if (cell && Number(cell.dataset.target) === selectedColor) paintCell(cell);
+      });
+      function stopPainting(event) {
+        if (activePointerId !== null && event.pointerId !== activePointerId) return;
+        isPainting = false;
+        activePointerId = null;
+        lastPaintedCell = -1;
+      }
+      gridElement.addEventListener("pointerup", stopPainting);
+      gridElement.addEventListener("pointercancel", stopPainting);
+      gridElement.addEventListener("lostpointercapture", stopPainting);
+
+      drawingSelect.addEventListener("change", () => startDrawing(Number(drawingSelect.value)));
+      document.getElementById("previous-drawing").addEventListener("click", () => {
+        startDrawing((drawingIndex - 1 + DRAWINGS.length) % DRAWINGS.length);
+      });
+      document.getElementById("next-drawing").addEventListener("click", () => {
+        startDrawing((drawingIndex + 1) % DRAWINGS.length);
+      });
+      document.getElementById("restart-drawing").addEventListener("click", () => {
+        if (savedProgress.completed.includes(drawingIndex)) {
+          savedProgress.completed = savedProgress.completed.filter((id) => id !== drawingIndex);
+          saveProgress();
+        }
+        startDrawing(drawingIndex);
+      });
+
+      function closeModal() {
+        window.clearInterval(countdownTimer);
+        countdownTimer = 0;
+        modal.hidden = true;
+        hintButton.focus();
+      }
+
+      function fillOneSection() {
+        const pendingColors = [...new Set(currentDesign.grid.flat())].filter((color) =>
+          currentDesign.grid.some((row, y) => row.some((target, x) => target === color && painted[y][x] !== target))
+        );
+        if (!pendingColors.length) return;
+        const color = pendingColors[Math.floor(Math.random() * pendingColors.length)];
+        currentDesign.grid.forEach((row, y) => row.forEach((target, x) => {
+          if (target === color) painted[y][x] = color;
+        }));
+        renderGrid();
+        renderStats();
+        const complete = painted.every((row, y) => row.every((value, x) => value === currentDesign.grid[y][x]));
+        if (complete) finishDrawing();
+        else status.textContent = `¡Listo! Se pintó toda la sección del color ${color}, ${PALETTE[color - 1].name}.`;
+      }
+
+      function openHintModal() {
+        if (countdownTimer || hintButton.disabled) return;
+        modal.hidden = false;
+        document.querySelector(".dialog").focus();
+        let seconds = 5;
+        countdown.textContent = `Tu ayuda estará lista en ${seconds} segundos.`;
+        countdownTimer = window.setInterval(() => {
+          seconds -= 1;
+          if (seconds > 0) {
+            countdown.textContent = `Tu ayuda estará lista en ${seconds} ${seconds === 1 ? "segundo" : "segundos"}.`;
+            return;
+          }
+          window.clearInterval(countdownTimer);
+          countdownTimer = 0;
+          modal.hidden = true;
+          hintButton.focus();
+          fillOneSection();
+        }, 1000);
+      }
+
+      hintButton.addEventListener("click", openHintModal);
+      closeHelpButton.addEventListener("click", closeModal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !modal.hidden) closeModal();
+      });
+
+      function renderRatingStars(highlightValue) {
+        const selected = Number(feedbackRating.value) || 0;
+        const visible = highlightValue === undefined ? selected : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visible);
+          star.setAttribute("aria-pressed", String(value === selected));
+        });
+      }
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+      feedbackForm.querySelector(".rating-stars").addEventListener("mouseleave", () => renderRatingStars());
+      feedbackForm.querySelector(".rating-stars").addEventListener("focusout", (event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) renderRatingStars();
+      });
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la opinión.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+
+      startDrawing(0);
+    })();
+  </script>
+</body>
+</html>
