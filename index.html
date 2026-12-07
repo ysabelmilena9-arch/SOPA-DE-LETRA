@@ -154,7 +154,7 @@
 
     .game-choices {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
 
@@ -182,6 +182,7 @@
     .game-choice:active { transform: translateY(3px); }
     .game-choice.memory-choice { background: #ffe8ee; box-shadow: 0 7px 0 #f0c4d0; }
     .game-choice.word-choice { background: #e2f6ec; box-shadow: 0 7px 0 #c5e7d5; }
+    .game-choice.hangman-choice { background: #fff3d4; box-shadow: 0 7px 0 #eddbab; }
     .game-choice .choice-icon { font-size: 2.6rem; line-height: 1; }
 
     .game-menu .storage-warning {
@@ -773,6 +774,10 @@
         <a class="game-choice word-choice" href="Adivina.html">
           <span class="choice-icon" aria-hidden="true">🔤</span>
           <span>Adivina la Palabra</span>
+        </a>
+        <a class="game-choice hangman-choice" href="Ahorcado.html">
+          <span class="choice-icon" aria-hidden="true">🎯</span>
+          <span>El Ahorcado</span>
         </a>
       </div>
       <p class="storage-warning" id="startup-message" role="status" hidden></p>

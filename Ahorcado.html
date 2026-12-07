@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>El Ahorcado Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #6c91cd; outline-offset: 3px; }
+
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+
+    .page {
+      width: min(100%, 980px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.hint-button { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+    .button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 5vw, 2.6rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    .title span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 18px; color: var(--muted); text-align: center; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 10px 7px;
+      border: 1px solid #e4edf4;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .86);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .82rem; }
+    .stat strong { display: block; margin-top: 3px; font-size: clamp(.95rem, 3.5vw, 1.15rem); }
+
+    .storage-message {
+      margin: 0 0 12px;
+      color: #a33245;
+      font-size: .9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .game-panel, .category-panel {
+      padding: clamp(14px, 3vw, 22px);
+      border: 3px solid #fff;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+    .category-panel { margin-bottom: 14px; }
+    .category-panel h2 { margin: 0 0 10px; font-size: 1.08rem; text-align: center; }
+    .category-list {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .category-button {
+      min-height: 44px;
+      padding: 8px 7px;
+      border: 1px solid #dce5ed;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #f1f7fc;
+      cursor: pointer;
+      font-size: .88rem;
+      font-weight: 800;
+      transition: transform .15s, background .15s, border-color .15s;
+    }
+    .category-button:hover { transform: translateY(-1px); }
+    .category-button[aria-pressed="true"] { border-color: var(--pink); color: #a82f4b; background: #ffe5eb; }
+    .category-button.random-category { color: #67420c; background: #fff3d4; }
+    .category-button.random-category[aria-pressed="true"] { border-color: #dfbd5f; color: #67420c; background: #ffe7a3; }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(180px, .7fr) minmax(0, 1.3fr);
+      align-items: center;
+      gap: clamp(14px, 3vw, 28px);
+    }
+    .hangman-art {
+      display: block;
+      width: min(100%, 250px);
+      margin: 0 auto;
+    }
+    .gallows { fill: none; stroke: #8ca4b9; stroke-linecap: round; stroke-linejoin: round; stroke-width: 7; }
+    .person { fill: #ffe1e8; stroke: var(--pink); stroke-linecap: round; stroke-linejoin: round; stroke-width: 5; }
+    .face { fill: none; stroke: #a84a60; stroke-linecap: round; stroke-width: 2.5; }
+    .face-eyes { fill: #a84a60; stroke: none; }
+
+    .word-display {
+      display: flex;
+      min-height: 62px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(5px, 1.5vw, 10px);
+      margin: 0 auto;
+    }
+    .letter-slot {
+      display: grid;
+      width: clamp(27px, 7vw, 42px);
+      height: clamp(38px, 9vw, 52px);
+      place-items: center;
+      border-bottom: 4px solid #9db4c5;
+      color: var(--ink);
+      font-size: clamp(1.2rem, 5vw, 1.75rem);
+      font-weight: 900;
+    }
+    .letter-slot.revealed { border-color: #80cfae; color: var(--mint-dark); }
+    .clue {
+      min-height: 44px;
+      margin: 10px 0 6px;
+      color: var(--muted);
+      line-height: 1.45;
+      text-align: center;
+    }
+    .lives {
+      margin: 5px 0 0;
+      color: #687b8f;
+      font-size: .92rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .status {
+      min-height: 28px;
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+    }
+    .status[data-state="success"] { color: var(--mint-dark); }
+    .status[data-state="error"] { color: #a33245; }
+    .next-word {
+      display: block;
+      margin: 10px auto 0;
+    }
+
+    .keyboard {
+      display: grid;
+      gap: 7px;
+      width: min(100%, 660px);
+      margin: 16px auto 4px;
+    }
+    .keyboard-row { display: flex; justify-content: center; gap: clamp(3px, .7vw, 6px); }
+    .key {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 54px;
+      height: clamp(42px, 8vw, 52px);
+      padding: 0 2px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--ink);
+      background: #dfeaf3;
+      box-shadow: 0 3px 0 #c4d1dc;
+      cursor: pointer;
+      font-size: clamp(.78rem, 3vw, 1rem);
+      font-weight: 900;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .key.correct { color: #286f56; background: #bfe9d5; box-shadow: 0 3px 0 #95d1b3; }
+    .key.wrong { color: #8e3048; background: #ffd5df; box-shadow: 0 3px 0 #edb3c1; }
+    .key:disabled { cursor: default; }
+
+    .overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #18243a88;
+    }
+    .dialog {
+      width: min(100%, 390px);
+      padding: 22px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: #fffefa;
+      box-shadow: 0 20px 60px #17283e55;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 8px; }
+    .quick-ad {
+      display: grid;
+      min-height: 250px;
+      place-items: center;
+      width: 300px;
+      max-width: 100%;
+      margin: 14px auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #f6f7fa;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { margin: 8px 0 0; color: var(--pink-dark); font-size: 1.1rem; font-weight: 900; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 700px) {
+      .category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .game-layout { grid-template-columns: 1fr; gap: 6px; }
+      .hangman-art { width: min(62vw, 210px); }
+    }
+    @media (max-width: 420px) {
+      .page { padding-right: 10px; padding-left: 10px; }
+      .topbar { gap: 6px; }
+      .topbar .button { min-height: 39px; padding: 8px 9px; font-size: .79rem; white-space: nowrap; }
+      .category-panel, .game-panel { padding: 12px 9px; }
+      .keyboard { gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación y pistas">
+      <a class="button" href="index.html">← Juegos divertidos Isa ♥</a>
+      <button class="button hint-button" id="hint-button" type="button">Pista de letra 💡</button>
+    </nav>
+
+    <h1 class="title">El Ahorcado <span>Isa ♥</span></h1>
+    <p class="subtitle">Elige una categoría, lee la pista y encuentra la palabra antes de que se acaben las seis vidas.</p>
+
+    <section class="stats" aria-label="Récords personales">
+      <div class="stat"><span>Racha actual 🔥</span><strong id="streak-stat">0</strong></div>
+      <div class="stat"><span>Récord máximo 🏆</span><strong id="best-streak-stat">0</strong></div>
+      <div class="stat"><span>Puntos acumulados</span><strong id="points-stat">0</strong></div>
+    </section>
+    <p class="storage-message" id="storage-message" role="status" hidden></p>
+
+    <section class="category-panel" aria-labelledby="category-title">
+      <h2 id="category-title">Elige una categoría o juega en modo aleatorio</h2>
+      <div class="category-list" id="category-list" role="group" aria-labelledby="category-title"></div>
+    </section>
+
+    <section class="game-panel" aria-label="Juego de ahorcado">
+      <div class="game-layout">
+        <svg class="hangman-art" id="hangman-art" viewBox="0 0 220 220" role="img" aria-label="Horca vacía, seis vidas restantes">
+          <g class="gallows">
+            <path d="M34 198 H177 M70 198 V28 H143 V39" />
+            <path d="M70 52 L94 28" stroke-width="4" />
+          </g>
+          <g id="part-head" class="person" hidden>
+            <circle cx="143" cy="58" r="18" />
+            <g id="face-neutral" class="face">
+              <circle class="face-eyes" cx="137" cy="55" r="1.6" />
+              <circle class="face-eyes" cx="149" cy="55" r="1.6" />
+              <path d="M138 66 H148" />
+            </g>
+            <g id="face-lost" class="face" hidden>
+              <path d="M135 52 L141 58 M141 52 L135 58 M147 52 L153 58 M153 52 L147 58 M136 69 Q143 60 150 69" />
+            </g>
+          </g>
+          <g id="part-body" class="person" hidden><path d="M143 76 V126" /></g>
+          <g id="part-left-arm" class="person" hidden><path d="M143 89 L117 108" /></g>
+          <g id="part-right-arm" class="person" hidden><path d="M143 89 L169 108" /></g>
+          <g id="part-left-leg" class="person" hidden><path d="M143 125 L121 158" /></g>
+          <g id="part-right-leg" class="person" hidden><path d="M143 125 L165 158" /></g>
+        </svg>
+
+        <div class="word-area">
+          <div class="word-display" id="word-display" aria-label="Palabra oculta"></div>
+          <p class="clue" id="clue" aria-live="polite"></p>
+          <p class="lives" id="lives" aria-live="polite">Vidas: 6 / 6</p>
+          <p class="status" id="game-status" role="status" aria-live="polite"></p>
+          <button class="button next-word" id="next-word" type="button" hidden>Otra palabra</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="keyboard" id="keyboard" role="group" aria-label="Teclado en pantalla"></div>
+  </main>
+
+  <div class="ad-slot" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <div class="overlay" id="hint-modal" role="dialog" aria-modal="true" aria-labelledby="hint-title" aria-describedby="hint-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="hint-title">Pista de letra 💡</h2>
+      <div class="quick-ad" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="hint-countdown" aria-live="polite">Tu pista estará lista en 5 segundos.</p>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const categories = [
+        {
+          name: "Palabras difíciles",
+          icon: "🧠",
+          words: [
+            ["ACERTIJO", "Enigma o pregunta ingeniosa que hay que resolver."],
+            ["LABERINTO", "Camino complicado con cruces y callejones."],
+            ["MISTERIO", "Hecho difícil de explicar o comprender."],
+            ["QUIEBRA", "Situación en que no se pueden pagar las deudas."],
+            ["VERTIGO", "Sensación de giro o pérdida del equilibrio."],
+            ["QUIMERA", "Ilusión o idea difícil de realizar."],
+            ["INTRIGA", "Curiosidad por saber qué ocurrirá."],
+            ["DESAFIO", "Reto que exige esfuerzo."],
+            ["ENIGMA", "Pregunta o situación difícil de resolver."],
+            ["FANTASMA", "Figura misteriosa de los cuentos de miedo."],
+            ["SOMBRA", "Zona oscura que produce algo al tapar la luz."],
+            ["DESTINO", "Rumbo que se atribuye a los acontecimientos futuros."],
+            ["ESQUIVO", "Que evita el trato o no se deja alcanzar."],
+            ["AUSTERO", "Sencillo y sin lujos."],
+            ["NAUFRAGIO", "Pérdida de una embarcación en el mar."],
+            ["ABSTRUSO", "Dicho de algo que es muy difícil de comprender."],
+            ["ALEATORIO", "Que depende del azar y no de una regla fija."],
+            ["INSONDABLE", "Tan profundo o misterioso que no se puede medir."],
+            ["PARADOJA", "Idea que parece contradictoria, pero puede ser cierta."],
+            ["DILEMA", "Situación difícil que obliga a elegir entre opciones."],
+            ["PERPLEJO", "Confundido y sin saber cómo reaccionar."],
+            ["EFIMERO", "Que dura muy poco tiempo."],
+            ["INCIERTO", "Que no se conoce con seguridad."],
+            ["PRESAGIO", "Señal que anuncia algo que puede ocurrir."],
+            ["LABIL", "Que cambia o se altera con facilidad."],
+            ["CAOTICO", "Desordenado y confuso."],
+            ["ELUSIVO", "Que resulta difícil de encontrar o atrapar."],
+            ["INTRINCADO", "Complicado por tener muchas partes relacionadas."],
+            ["SUTIL", "Delicado o difícil de percibir."],
+            ["PENUMBRA", "Sombra débil entre la luz y la oscuridad."]
+          ]
+        },
+        {
+          name: "Animales",
+          icon: "🐾",
+          words: [
+            ["PERRO", "Animal doméstico conocido por su lealtad."],
+            ["GATO", "Felino doméstico que suele ronronear."],
+            ["CABALLO", "Animal que se monta y corre con rapidez."],
+            ["TIGRE", "Gran felino con rayas oscuras."],
+            ["LEON", "Felino conocido como el rey de la selva."],
+            ["JIRAFA", "Animal africano de cuello muy largo."],
+            ["ELEFANTE", "Mamifero grande con trompa."],
+            ["ARAÑA", "Animal de ocho patas que puede tejer una red."],
+            ["TORTUGA", "Reptil que lleva un caparazon."],
+            ["DELFIN", "Mamífero marino inteligente que salta."],
+            ["CEBRA", "Animal parecido al caballo, con rayas."],
+            ["ZORRO", "Animal astuto de cola espesa."],
+            ["CONEJO", "Animal de orejas largas que salta."],
+            ["BUHO", "Ave nocturna de ojos grandes."],
+            ["ÑANDU", "Ave corredora de Sudamérica, parecida al avestruz."],
+            ["AGUILA", "Ave rapaz de vista aguda y grandes alas."],
+            ["GORILA", "Gran primate que vive en los bosques de África."],
+            ["CANGURO", "Marsupial que se desplaza dando saltos."],
+            ["KOALA", "Marsupial australiano que come hojas de eucalipto."],
+            ["PANTERA", "Felino grande de pelaje oscuro."],
+            ["LEOPARDO", "Felino de manchas que trepa muy bien."],
+            ["HIPOPOTAMO", "Mamífero grande que pasa mucho tiempo en el agua."],
+            ["RINOCERONTE", "Animal robusto que tiene uno o dos cuernos."],
+            ["FLAMENCO", "Ave zancuda de color rosado."],
+            ["CAMELLO", "Animal del desierto que puede pasar tiempo sin beber."],
+            ["ARDILLA", "Roedor ágil que suele guardar frutos."],
+            ["ERIZO", "Pequeño mamífero cubierto de púas."],
+            ["FOCA", "Mamífero marino que descansa sobre el hielo."],
+            ["ORCA", "Cetáceo blanco y negro también llamado ballena asesina."],
+            ["IGUANA", "Lagarto grande que vive en zonas cálidas."]
+          ]
+        },
+        {
+          name: "Países",
+          icon: "🌎",
+          words: [
+            ["ESPAÑA", "País europeo cuya capital es Madrid."],
+            ["MEXICO", "País norteamericano cuya capital es Ciudad de México."],
+            ["CANADA", "País extenso al norte de Estados Unidos."],
+            ["BRASIL", "País sudamericano famoso por el fútbol."],
+            ["CHILE", "País largo y estrecho de la costa del Pacífico."],
+            ["PERU", "País sudamericano donde está Machu Picchu."],
+            ["ARGENTINA", "País sudamericano cuya capital es Buenos Aires."],
+            ["COLOMBIA", "País famoso por su café y sus esmeraldas."],
+            ["ECUADOR", "País que debe su nombre a la línea imaginaria."],
+            ["URUGUAY", "País sudamericano entre Brasil y Argentina."],
+            ["PANAMA", "País centroamericano con un famoso canal."],
+            ["BOLIVIA", "País sudamericano con capital en Sucre."],
+            ["ITALIA", "País europeo con forma de bota."],
+            ["FRANCIA", "País europeo cuya capital es París."],
+            ["JAPON", "País insular asiático del sol naciente."],
+            ["ALEMANIA", "País europeo cuya capital es Berlín."],
+            ["PORTUGAL", "País europeo vecino de España."],
+            ["GRECIA", "País europeo asociado con la antigua Atenas."],
+            ["NORUEGA", "País nórdico famoso por sus fiordos."],
+            ["SUECIA", "País escandinavo cuya capital es Estocolmo."],
+            ["FINLANDIA", "País nórdico conocido por sus lagos y bosques."],
+            ["ISLANDIA", "Isla nórdica con volcanes y géiseres."],
+            ["TURQUIA", "País que se extiende entre Europa y Asia."],
+            ["INDIA", "País asiático cuya capital es Nueva Delhi."],
+            ["CHINA", "País asiático donde se construyó una gran muralla."],
+            ["COREA", "Nombre de la península asiática dividida en dos países."],
+            ["MARRUECOS", "País del norte de África cercano a España."],
+            ["EGIPTO", "País africano famoso por sus pirámides."],
+            ["KENIA", "País africano conocido por sus safaris."],
+            ["NIGERIA", "País de África occidental cuya capital es Abuya."]
+          ]
+        },
+        {
+          name: "Frutas y Comida",
+          icon: "🍓",
+          words: [
+            ["MANZANA", "Fruta crujiente que puede ser roja o verde."],
+            ["PERA", "Fruta jugosa con forma más ancha en la base."],
+            ["UVA", "Fruta pequeña que crece en racimos."],
+            ["PLATANO", "Fruta amarilla que se pela antes de comer."],
+            ["FRESA", "Fruta roja con pequeñas semillas por fuera."],
+            ["NARANJA", "Fruta cítrica rica en jugo."],
+            ["LIMON", "Fruta cítrica amarilla de sabor ácido."],
+            ["MANGO", "Fruta tropical dulce de pulpa anaranjada."],
+            ["CEREZA", "Fruta pequeña y roja que suele tener un tallo."],
+            ["PAPAYA", "Fruta tropical de pulpa naranja y semillas negras."],
+            ["PIÑA", "Fruta tropical con hojas puntiagudas y pulpa dulce."],
+            ["ARROZ", "Grano que se cocina para acompañar muchos platos."],
+            ["QUESO", "Alimento hecho principalmente con leche."],
+            ["PAN", "Alimento horneado hecho con harina."],
+            ["ÑAME", "Tubérculo comestible usado en varios platos."],
+            ["AGUACATE", "Fruta verde cremosa que se usa en ensaladas y salsas."],
+            ["SANDIA", "Fruta grande de pulpa roja y mucha agua."],
+            ["MELON", "Fruta dulce de pulpa clara o anaranjada."],
+            ["CIRUELA", "Fruta de piel lisa, a menudo morada."],
+            ["DURAZNO", "Fruta de piel aterciopelada y hueso central."],
+            ["ALMENDRA", "Fruto seco usado en dulces y bebidas."],
+            ["AVENA", "Cereal que suele comerse en el desayuno."],
+            ["FIDEOS", "Pasta larga que se cocina en agua."],
+            ["LENTEJAS", "Legumbres pequeñas y redondas, ricas en fibra."],
+            ["GARBANZO", "Legumbre redonda que se usa en guisos."],
+            ["TOMATE", "Fruto rojo que se usa mucho en ensaladas."],
+            ["CEBOLLA", "Hortaliza de capas que hace llorar al cortarla."],
+            ["ZANAHORIA", "Hortaliza naranja que crece bajo tierra."],
+            ["PEPINO", "Hortaliza fresca y alargada, común en ensaladas."],
+            ["MAIZ", "Cereal de granos amarillos que crece en una mazorca."]
+          ]
+        },
+        {
+          name: "Profesiones",
+          icon: "🧑‍🍳",
+          words: [
+            ["MEDICO", "Profesional que atiende la salud de las personas."],
+            ["MAESTRO", "Persona que enseña en una escuela."],
+            ["ARTISTA", "Persona que crea obras, música o espectáculos."],
+            ["CANTANTE", "Artista que interpreta canciones con su voz."],
+            ["DENTISTA", "Profesional que cuida los dientes."],
+            ["BOMBERO", "Persona que ayuda a apagar incendios."],
+            ["POLICIA", "Agente que protege y ayuda a la comunidad."],
+            ["COCINERO", "Persona que prepara alimentos."],
+            ["ENFERMERO", "Profesional que cuida pacientes junto al equipo médico."],
+            ["ABOGADO", "Profesional que asesora sobre leyes."],
+            ["JARDINERO", "Persona que cuida plantas y jardines."],
+            ["CARPINTERO", "Artesano que fabrica objetos de madera."],
+            ["PERIODISTA", "Persona que investiga y comunica noticias."],
+            ["PELUQUERO", "Profesional que corta y arregla el cabello."],
+            ["DISEÑADOR", "Persona que crea el aspecto o la forma de algo."],
+            ["ARQUITECTO", "Profesional que diseña edificios y espacios."],
+            ["INGENIERO", "Profesional que crea soluciones técnicas."],
+            ["VETERINARIO", "Profesional que atiende la salud de los animales."],
+            ["MECANICO", "Persona que repara motores y máquinas."],
+            ["ELECTRICISTA", "Profesional que instala y repara sistemas eléctricos."],
+            ["PANADERO", "Persona que prepara y hornea pan."],
+            ["PASTELERO", "Profesional que prepara pasteles y postres."],
+            ["PILOTO", "Persona capacitada para conducir una aeronave."],
+            ["ASTRONAUTA", "Persona entrenada para viajar al espacio."],
+            ["FOTOGRAFO", "Artista que captura imágenes con una cámara."],
+            ["ESCRITOR", "Persona que crea libros y otros textos."],
+            ["ACTOR", "Artista que interpreta personajes."],
+            ["BAILARIN", "Artista que se expresa con movimientos y ritmo."],
+            ["GUARDIA", "Persona que vigila un lugar o protege a otros."],
+            ["TAXISTA", "Conductor profesional de un automóvil de alquiler."]
+          ]
+        },
+        {
+          name: "Objetos",
+          icon: "🧰",
+          words: [
+            ["RELOJ", "Objeto que sirve para saber la hora."],
+            ["LLAVE", "Pieza que abre o cierra una cerradura."],
+            ["MESA", "Mueble con una superficie elevada para apoyar cosas."],
+            ["SILLA", "Asiento con respaldo para una persona."],
+            ["LAMPARA", "Objeto que produce luz en una habitación."],
+            ["ESPEJO", "Superficie que refleja la imagen de quien se mira."],
+            ["VENTANA", "Abertura que deja entrar luz y aire."],
+            ["PUERTA", "Panel que permite entrar o salir de un lugar."],
+            ["CUCHARA", "Utensilio con una pequeña cavidad para comer."],
+            ["TENEDOR", "Utensilio con puntas para sujetar alimentos."],
+            ["CUCHILLO", "Herramienta de hoja afilada para cortar."],
+            ["VASO", "Recipiente que se usa para beber."],
+            ["BOTELLA", "Envase estrecho para guardar líquidos."],
+            ["MOCHILA", "Bolsa que se lleva en la espalda."],
+            ["MALETA", "Equipaje que se lleva al viajar."],
+            ["CUADERNO", "Conjunto de hojas para escribir o dibujar."],
+            ["LAPIZ", "Instrumento de madera o grafito para escribir."],
+            ["GOMA", "Objeto pequeño que borra marcas de lápiz."],
+            ["TIJERAS", "Herramienta de dos hojas que sirve para cortar."],
+            ["TELEFONO", "Aparato que permite comunicarse a distancia."],
+            ["TECLADO", "Conjunto de teclas para escribir en una computadora."],
+            ["PANTALLA", "Superficie donde se muestran imágenes o información."],
+            ["CAMARA", "Aparato que sirve para tomar fotografías."],
+            ["BICICLETA", "Vehículo de dos ruedas que se mueve con pedales."],
+            ["PARAGUAS", "Objeto plegable que protege de la lluvia."],
+            ["ZAPATO", "Prenda que cubre y protege el pie."],
+            ["SOMBRERO", "Prenda que se usa sobre la cabeza."],
+            ["MARTILLO", "Herramienta que sirve para clavar o golpear."],
+            ["ESCOBA", "Utensilio con cerdas para barrer el suelo."],
+            ["ESCRITORIO", "Mesa de trabajo donde se escribe o usa una computadora."]
+          ]
+        }
+      ];
+      const alphabetRows = [
+        ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+        ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Ñ"],
+        ["Z", "X", "C", "V", "B", "N", "M"]
+      ];
+      const storageKey = "isa-ahorcado-records-v1";
+      const partIds = ["part-head", "part-body", "part-left-arm", "part-right-arm", "part-left-leg", "part-right-leg"];
+      const categoryList = document.getElementById("category-list");
+      const wordDisplay = document.getElementById("word-display");
+      const clue = document.getElementById("clue");
+      const livesDisplay = document.getElementById("lives");
+      const status = document.getElementById("game-status");
+      const keyboard = document.getElementById("keyboard");
+      const hangmanArt = document.getElementById("hangman-art");
+      const hintButton = document.getElementById("hint-button");
+      const hintModal = document.getElementById("hint-modal");
+      const hintCountdown = document.getElementById("hint-countdown");
+      const nextWordButton = document.getElementById("next-word");
+      const streakStat = document.getElementById("streak-stat");
+      const bestStreakStat = document.getElementById("best-streak-stat");
+      const pointsStat = document.getElementById("points-stat");
+      const storageMessage = document.getElementById("storage-message");
+
+      let selectedCategory = null;
+      let wordPool = [];
+      let lastWord = "";
+      let answer = "";
+      let usedLetters = new Set();
+      let errors = 0;
+      let streak = 0;
+      let bestStreak = 0;
+      let points = 0;
+      let gameState = "playing";
+      let hintInterval = null;
+
+      function showStorageError(message, error) {
+        console.error(message, error);
+        storageMessage.hidden = false;
+        storageMessage.textContent = "No se pudieron guardar o leer tus récords en este navegador.";
+      }
+
+      function loadRecords() {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (!saved) return { streak: 0, bestStreak: 0, points: 0 };
+          const parsed = JSON.parse(saved);
+          if (!parsed || !Number.isInteger(parsed.streak) || parsed.streak < 0 ||
+              !Number.isInteger(parsed.bestStreak) || parsed.bestStreak < parsed.streak ||
+              !Number.isInteger(parsed.points) || parsed.points < 0) {
+            throw new Error("Los récords guardados no tienen un formato válido.");
+          }
+          return parsed;
+        } catch (error) {
+          showStorageError("No se pudieron leer los récords de El Ahorcado.", error);
+          return { streak: 0, bestStreak: 0, points: 0 };
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ streak, bestStreak, points }));
+        } catch (error) {
+          showStorageError("No se pudieron guardar los récords de El Ahorcado.", error);
+        }
+      }
+
+      function updateStats() {
+        streakStat.textContent = String(streak);
+        bestStreakStat.textContent = String(bestStreak);
+        pointsStat.textContent = String(points);
+      }
+
+      function updateStatus(message, state) {
+        status.textContent = message;
+        if (state) status.dataset.state = state;
+        else status.removeAttribute("data-state");
+      }
+
+      function shuffle(items) {
+        for (let index = items.length - 1; index > 0; index--) {
+          const otherIndex = Math.floor(Math.random() * (index + 1));
+          [items[index], items[otherIndex]] = [items[otherIndex], items[index]];
+        }
+        return items;
+      }
+
+      function currentWordBank() {
+        return selectedCategory
+          ? selectedCategory.words
+          : categories.flatMap((category) => category.words);
+      }
+
+      function refillWordPool() {
+        wordPool = shuffle([...currentWordBank()]);
+        const nextWordIndex = wordPool.length - 1;
+        if (wordPool.length > 1 && wordPool[nextWordIndex][0] === lastWord) {
+          const swapIndex = wordPool.findIndex((entry, index) =>
+            index < nextWordIndex && entry[0] !== lastWord
+          );
+          if (swapIndex !== -1) {
+            [wordPool[nextWordIndex], wordPool[swapIndex]] = [wordPool[swapIndex], wordPool[nextWordIndex]];
+          }
+        }
+      }
+
+      function renderCategories() {
+        categoryList.replaceChildren();
+        const options = [
+          { name: "Aleatorio", icon: "🎲", category: null },
+          ...categories.map((category) => ({ ...category, category }))
+        ];
+        options.forEach((option) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `category-button${option.category === null ? " random-category" : ""}`;
+          button.setAttribute("aria-pressed", String(option.category === selectedCategory));
+          button.textContent = `${option.icon} ${option.name}`;
+          button.addEventListener("click", () => {
+            if (!hintModal.hidden) return;
+            selectedCategory = option.category;
+            wordPool = [];
+            renderCategories();
+            startRound();
+          });
+          categoryList.append(button);
+        });
+      }
+
+      function renderWord() {
+        wordDisplay.replaceChildren();
+        [...answer].forEach((letter, index) => {
+          const slot = document.createElement("span");
+          const revealed = usedLetters.has(letter);
+          slot.className = `letter-slot${revealed ? " revealed" : ""}`;
+          slot.textContent = revealed ? letter : "";
+          slot.setAttribute("aria-label", `Letra ${index + 1}${revealed ? `: ${letter}` : ": oculta"}`);
+          wordDisplay.append(slot);
+        });
+      }
+
+      function renderHangman() {
+        partIds.forEach((id, index) => {
+          document.getElementById(id).toggleAttribute("hidden", errors <= index);
+        });
+        const lost = gameState === "lost";
+        document.getElementById("face-neutral").toggleAttribute("hidden", lost);
+        document.getElementById("face-lost").toggleAttribute("hidden", !lost);
+        const remainingLives = 6 - errors;
+        livesDisplay.textContent = `Vidas: ${remainingLives} / 6`;
+        hangmanArt.setAttribute(
+          "aria-label",
+          `Horca y dibujo: ${errors} de 6 errores, ${remainingLives} vidas restantes`
+        );
+      }
+
+      function renderKeyboard() {
+        keyboard.replaceChildren();
+        alphabetRows.forEach((letters) => {
+          const row = document.createElement("div");
+          row.className = "keyboard-row";
+          letters.forEach((letter) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "key";
+            button.dataset.letter = letter;
+            button.textContent = letter;
+            button.setAttribute("aria-label", `Letra ${letter}`);
+            if (usedLetters.has(letter)) {
+              button.classList.add(answer.includes(letter) ? "correct" : "wrong");
+            }
+            button.disabled = usedLetters.has(letter) || gameState !== "playing" || !hintModal.hidden;
+            row.append(button);
+          });
+          keyboard.append(row);
+        });
+      }
+
+      function startRound() {
+        if (!wordPool.length) refillWordPool();
+        const selectedWord = wordPool.pop();
+        answer = selectedWord[0];
+        lastWord = answer;
+        clue.textContent = `Pista: ${selectedWord[1]}`;
+        usedLetters = new Set();
+        errors = 0;
+        gameState = "playing";
+        hintButton.disabled = false;
+        nextWordButton.hidden = true;
+        updateStatus("¡Elige una letra!");
+        renderWord();
+        renderHangman();
+        renderKeyboard();
+      }
+
+      function finishRound(won) {
+        gameState = won ? "won" : "lost";
+        renderHangman();
+        hintButton.disabled = true;
+        nextWordButton.hidden = false;
+        nextWordButton.textContent = "Otra palabra";
+        if (won) {
+          const award = 10 + (6 - errors) * 2;
+          streak++;
+          bestStreak = Math.max(bestStreak, streak);
+          points += award;
+          updateStatus(`¡Muy bien! +${award} puntos por descubrir la palabra.`, "success");
+        } else {
+          streak = 0;
+          updateStatus(`Se acabaron las vidas. La palabra era ${answer}.`, "error");
+        }
+        saveRecords();
+        updateStats();
+        renderKeyboard();
+      }
+
+      function guessLetter(letter) {
+        if (gameState !== "playing" || !hintModal.hidden || usedLetters.has(letter)) return;
+        usedLetters.add(letter);
+        if (!answer.includes(letter)) errors++;
+        renderWord();
+        renderHangman();
+        renderKeyboard();
+        if ([...answer].every((character) => usedLetters.has(character))) {
+          finishRound(true);
+        } else if (errors >= 6) {
+          finishRound(false);
+        } else if (answer.includes(letter)) {
+          updateStatus(`¡La letra ${letter} está en la palabra!`);
+        } else {
+          updateStatus(`La letra ${letter} no aparece. Te quedan ${6 - errors} vidas.`);
+        }
+      }
+
+      function showHint() {
+        if (gameState !== "playing" || hintInterval !== null) return;
+        hintButton.disabled = true;
+        let remaining = 5;
+        hintCountdown.textContent = `Tu pista estará lista en ${remaining} segundos.`;
+        hintModal.hidden = false;
+        hintModal.querySelector(".dialog").focus();
+        renderKeyboard();
+        hintInterval = window.setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            hintCountdown.textContent = `Tu pista estará lista en ${remaining} segundos.`;
+            return;
+          }
+          window.clearInterval(hintInterval);
+          hintInterval = null;
+          hintModal.hidden = true;
+          const hiddenLetters = [...new Set([...answer].filter((letter) => !usedLetters.has(letter)))];
+          if (hiddenLetters.length) {
+            const letter = hiddenLetters[Math.floor(Math.random() * hiddenLetters.length)];
+            guessLetter(letter);
+            if (gameState === "playing") updateStatus(`Pista: se revelo la letra ${letter} sin perder vidas.`, "success");
+          }
+          renderKeyboard();
+          hintButton.disabled = gameState !== "playing";
+          hintButton.focus();
+        }, 1000);
+      }
+
+      keyboard.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-letter]");
+        if (button && !button.disabled) guessLetter(button.dataset.letter);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.target.closest && event.target.closest("input, textarea, select")) return;
+        if (event.target.closest && event.target.closest("button, a") && event.key === "Enter") return;
+        const letter = event.key.toLocaleUpperCase("es");
+        if (/^[A-ZÑ]$/.test(letter)) {
+          event.preventDefault();
+          guessLetter(letter);
+        }
+      });
+
+      hintButton.addEventListener("click", showHint);
+      nextWordButton.addEventListener("click", startRound);
+
+      const records = loadRecords();
+      streak = records.streak;
+      bestStreak = records.bestStreak;
+      points = records.points;
+      updateStats();
+      renderCategories();
+      startRound();
+    })();
+  </script>
+</body>
+</html>
