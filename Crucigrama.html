@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Crucigrama Pastel Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      --line: #dbe3ec;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+    button, a, select { font: inherit; }
+    button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 3px solid #6c91cd;
+      outline-offset: 3px;
+    }
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+    .page {
+      width: min(100%, 850px);
+      margin: 0 auto;
+      padding: 10px clamp(12px, 3vw, 28px) 28px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      margin: 10px 0 17px;
+    }
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.secondary { color: #176d53; background: var(--mint); box-shadow: 0 4px 0 #a9dbc2; }
+    .button.gold { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+    .button:disabled { opacity: .58; cursor: not-allowed; transform: none; }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 5vw, 2.7rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    h1 span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 17px; color: var(--muted); text-align: center; }
+    .panel, .feedback-card {
+      padding: clamp(14px, 3vw, 22px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+    .level-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .level-controls label { font-weight: 800; }
+    select {
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid #dce5ed;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #f1f7fc;
+      font-weight: 800;
+    }
+    .level-label {
+      margin: 2px 0 12px;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+    }
+    .crossword-wrap {
+      max-width: 100%;
+      margin: 0 auto 15px;
+      overflow-x: auto;
+      padding: 5px 5px 9px;
+    }
+    .crossword {
+      display: grid;
+      width: max-content;
+      margin: 0 auto;
+      gap: 4px;
+      touch-action: manipulation;
+    }
+    .square {
+      position: relative;
+      width: clamp(39px, 9.5vw, 54px);
+      height: clamp(39px, 9.5vw, 54px);
+      border-radius: 8px;
+    }
+    .square.block { background: transparent; }
+    .square.open {
+      border: 2px solid #c9ddec;
+      background: var(--blue);
+      box-shadow: 0 3px 0 #d5e4ef;
+    }
+    .square.open.cross { background: #fff0f4; }
+    .square.open.active-entry { border-color: #e795a8; background: #ffe4eb; }
+    .square.open.is-wrong { border-color: #dc5463; background: #ffe0df; }
+    .square.open.is-correct { border-color: #71b99b; background: #dff5e9; }
+    .square input {
+      width: 100%;
+      height: 100%;
+      padding: 10px 2px 2px;
+      border: 0;
+      border-radius: 7px;
+      color: var(--ink);
+      background: transparent;
+      font-size: clamp(1.15rem, 5vw, 1.65rem);
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+      caret-color: var(--pink-dark);
+    }
+    .square input:focus { outline: none; }
+    .square-number {
+      position: absolute;
+      z-index: 1;
+      top: 2px;
+      left: 4px;
+      color: #68778a;
+      font-size: .56rem;
+      font-weight: 900;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .clue-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .clue-group {
+      min-width: 0;
+      padding: 12px;
+      border-radius: 16px;
+      background: #f5f9fc;
+    }
+    .clue-group h2 { margin: 0 0 8px; font-size: 1rem; }
+    .clue-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .clue-button {
+      display: block;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+      line-height: 1.35;
+      text-align: left;
+    }
+    .clue-button:hover, .clue-button[aria-pressed="true"] {
+      border-color: #f1b1bf;
+      background: #ffeaf0;
+    }
+    .clue-button strong { color: #a8324d; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 15px;
+    }
+    .game-status {
+      min-height: 24px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+    }
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      max-width: 530px;
+      margin: 15px auto 0;
+    }
+    .key {
+      min-width: 0;
+      min-height: 42px;
+      border: 1px solid #d9e3ed;
+      border-radius: 11px;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: 0 3px 0 #dce5ec;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+    .key:active { transform: translateY(2px); box-shadow: none; }
+    .key.special { grid-column: span 2; color: #176d53; background: var(--mint); }
+    .feedback-card { margin: 20px 0 12px; }
+    .feedback-card h2 { margin: 0 0 12px; text-align: center; }
+    .feedback-stars { margin: 0 0 12px; padding: 0; border: 0; text-align: center; }
+    .feedback-stars legend { width: 100%; margin-bottom: 5px; color: var(--muted); font-weight: 700; }
+    .rating-star {
+      padding: 3px 5px;
+      border: 0;
+      color: #c6cbd2;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.9rem;
+    }
+    .rating-star[aria-pressed="true"], .rating-star.selected { color: #e6ad35; }
+    .feedback-field { display: grid; gap: 5px; margin: 10px 0; font-weight: 800; }
+    .feedback-field input, .feedback-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d7e1e9;
+      border-radius: 11px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+    .feedback-field textarea { min-height: 92px; resize: vertical; }
+    .feedback-submit { display: flex; justify-content: center; }
+    .feedback-invitation, .feedback-status { color: var(--muted); text-align: center; }
+    .overlay {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      background: #17283e99;
+    }
+    .dialog {
+      width: min(100%, 400px);
+      max-height: 95vh;
+      overflow-y: auto;
+      padding: 20px;
+      border: 3px solid #fff;
+      border-radius: 22px;
+      background: #fff9fb;
+      box-shadow: 0 20px 60px #17283e55;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 12px; }
+    .quick-ad {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      min-height: 250px;
+      margin: 0 auto 10px;
+      overflow: hidden;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { color: var(--muted); font-weight: 800; }
+    @media (max-width: 600px) {
+      .page { padding-right: 10px; padding-left: 10px; }
+      .topbar { align-items: flex-start; }
+      .topbar .button { min-height: 40px; padding: 8px 10px; font-size: .86rem; }
+      .clue-columns { grid-template-columns: 1fr; }
+      .keyboard { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+      .key { min-height: 40px; border-radius: 9px; }
+    }
+    @media (max-width: 360px) {
+      .square { width: 37px; height: 37px; }
+      .keyboard { gap: 4px; }
+      .key { min-height: 37px; font-size: .9rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" aria-label="Anuncio superior">
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación">
+      <a class="button secondary" href="index.html?menu=1">← Menú</a>
+      <button class="button gold" id="hint-button" type="button">Pista de letra 💡</button>
+    </nav>
+    <h1>Crucigrama <span>Pastel</span> ♥</h1>
+    <p class="subtitle">¡Descubre las palabras cruzadas y completa los 25 niveles!</p>
+
+    <section class="panel" aria-label="Juego de crucigrama">
+      <div class="level-controls">
+        <label for="level-select">Elige un nivel:</label>
+        <select id="level-select" aria-label="Seleccionar nivel"></select>
+        <button class="button secondary" id="previous-level" type="button">← Anterior</button>
+        <button class="button secondary" id="next-level" type="button">Siguiente →</button>
+      </div>
+      <p class="level-label" id="level-label" aria-live="polite"></p>
+      <div class="crossword-wrap">
+        <div class="crossword" id="crossword" role="group" aria-label="Cuadrícula de crucigrama"></div>
+      </div>
+      <div class="clue-columns">
+        <section class="clue-group" aria-labelledby="across-title">
+          <h2 id="across-title">Horizontales ➡️</h2>
+          <ol class="clue-list" id="across-clues"></ol>
+        </section>
+        <section class="clue-group" aria-labelledby="down-title">
+          <h2 id="down-title">Verticales ⬇️</h2>
+          <ol class="clue-list" id="down-clues"></ol>
+        </section>
+      </div>
+      <div class="actions">
+        <button class="button" id="check-button" type="button">Comprobar respuestas</button>
+        <button class="button secondary" id="clear-button" type="button">Borrar nivel</button>
+      </div>
+      <p class="game-status" id="game-status" role="status" aria-live="polite"></p>
+      <div class="keyboard" id="keyboard" role="group" aria-label="Teclado de letras"></div>
+    </section>
+
+    <section class="feedback-card" aria-labelledby="feedback-title">
+      <form name="opiniones-crucigrama" method="POST" action="https://formspree.io/f/mzegzpnk">
+        <input type="hidden" id="feedback-rating" name="estrellas" value="">
+        <input type="hidden" name="juego" value="Crucigrama">
+        <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+        <fieldset class="feedback-stars">
+          <legend>Calificación de 1 a 5 estrellas</legend>
+          <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+            <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+            <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+            <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+            <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+            <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+          </div>
+        </fieldset>
+        <label class="feedback-field">
+          <span>Tu nombre (opcional)</span>
+          <input type="text" name="nombre" placeholder="Tu nombre (opcional)">
+        </label>
+        <label class="feedback-field">
+          <span>Comentario o sugerencia</span>
+          <textarea name="comentario" placeholder="Cuéntanos qué te gustaría cambiar o agregar..." required></textarea>
+        </label>
+        <div class="feedback-submit"><button class="button" type="submit">Enviar opinión</button></div>
+        <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+        <p class="feedback-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <div class="ad-slot" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <div class="overlay" id="hint-modal" role="dialog" aria-modal="true" aria-labelledby="hint-title" aria-describedby="hint-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="hint-title">Pista de letra 💡</h2>
+      <div class="quick-ad" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="hint-countdown" aria-live="polite">Tu pista estará lista en 5 segundos.</p>
+      <button class="button secondary" id="cancel-hint" type="button">Cancelar</button>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+    const levels = [
+      { word: "LIMON", clue: "Fruta cítrica amarilla y ácida.", downs: [["LUZ", "Lo contrario de oscuridad."], ["IBA", "Forma del verbo ir: yo ___ al parque."], ["MAR", "Gran masa de agua salada."], ["OLA", "Onda que se forma en el agua."], ["NOS", "Pronombre: ___otras y nosotros."]] },
+      { word: "GATOS", clue: "Animales domésticos que maúllan.", downs: [["GAS", "Estado de la materia del aire."], ["ALA", "Parte con la que vuela un ave."], ["TOS", "Expulsión brusca de aire por la garganta."], ["ORO", "Metal precioso de color amarillo."], ["SOL", "Estrella que ilumina el día."]] },
+      { word: "PERLA", clue: "Pequeña esfera brillante que se forma en algunas ostras.", downs: [["PAN", "Alimento hecho con harina."], ["ERA", "Forma del verbo ser: ella ___ amable."], ["REY", "Monarca de un reino."], ["LUZ", "Lo que emite una lámpara."], ["ALA", "Extremidad para volar."]] },
+      { word: "CIELO", clue: "Espacio azul que vemos sobre nuestras cabezas.", downs: [["CAL", "Polvo blanco usado en construcción."], ["IBA", "Forma pasada de ir: yo ___ de camino."], ["ERA", "Forma pasada del verbo ser."], ["LUZ", "Claridad que permite ver."], ["OLA", "Movimiento elevado del mar."]] },
+      { word: "NUBES", clue: "Masas blancas o grises que flotan en el cielo.", downs: [["NOS", "Pronombre de primera persona plural."], ["UNO", "El número que va antes del dos."], ["BAR", "Local donde se sirven bebidas."], ["ERA", "Período largo de la historia."], ["SOL", "Estrella central de nuestro sistema."]] },
+      { word: "FUEGO", clue: "Llamas y calor que produce una combustión.", downs: [["FIN", "Lo contrario de principio."], ["UNO", "Número que representa una unidad."], ["ERA", "Forma del verbo ser en pasado."], ["GAS", "Combustible que puede alimentar una cocina."], ["OLA", "Ondulación del agua."]] },
+      { word: "PLATO", clue: "Vajilla redonda donde servimos la comida.", downs: [["PAN", "Alimento básico hecho de harina."], ["LUZ", "Claridad del día."], ["ALA", "Parte del cuerpo de un pájaro."], ["TOS", "Síntoma que hace carraspear."], ["ORO", "Metal valioso de color dorado."]] },
+      { word: "NIEVE", clue: "Agua congelada que cae en copos.", downs: [["NOS", "Pronombre de primera persona plural."], ["IBA", "Verbo ir en pasado: él ___ a casa."], ["ESA", "Demostrativo femenino singular."], ["VER", "Percibir con los ojos."], ["ERA", "Forma del verbo ser en pasado."]] },
+      { word: "ARBOL", clue: "Planta alta con tronco, ramas y hojas.", downs: [["ALA", "Parte que ayuda a volar."], ["REY", "Gobernante de una monarquía."], ["BAR", "Establecimiento de bebidas."], ["ORO", "Metal precioso."], ["LUZ", "Lo que da una bombilla encendida."]] },
+      { word: "CAMPO", clue: "Terreno abierto donde se cultiva o pasta el ganado.", downs: [["CAL", "Material blanco para pintar paredes."], ["ALA", "Extremidad de un ave."], ["MAR", "Agua salada que cubre gran parte del planeta."], ["PAN", "Alimento horneado de harina."], ["OLA", "Onda que llega a la orilla."]] },
+      { word: "DULCE", clue: "Sabor del azúcar y de muchos postres.", downs: [["DOS", "Número que sigue al uno."], ["UNO", "La primera cifra."], ["LUZ", "Claridad que ilumina."], ["CON", "Preposición: voy ___ mi amiga."], ["ERA", "Forma pasada del verbo ser."]] },
+      { word: "SILLA", clue: "Asiento con respaldo para una persona.", downs: [["SOL", "Estrella que nos da calor."], ["IBA", "Forma pasada de ir."], ["LUZ", "Claridad del día."], ["LAS", "Artículo femenino plural."], ["ALA", "Parte del cuerpo de un ave."]] },
+      { word: "NARIZ", clue: "Parte de la cara con la que olemos.", downs: [["NOS", "Pronombre: ___otros."], ["ALA", "Extremidad de un pájaro."], ["REY", "Monarca masculino."], ["IBA", "Forma pasada del verbo ir."], ["ZOO", "Abreviatura común de zoológico."]] },
+      { word: "TIGRE", clue: "Felino grande con rayas negras.", downs: [["TOS", "Expulsión de aire por la garganta."], ["IBA", "Verbo ir en pasado."], ["GAS", "Combustible de cocina."], ["REY", "Monarca de un reino."], ["ERA", "Tiempo histórico o forma de ser."]] },
+      { word: "VAPOR", clue: "Gas en que se convierte el agua al calentarse.", downs: [["VER", "Mirar con los ojos."], ["ALA", "Parte para volar."], ["PAN", "Alimento hecho al horno."], ["ORO", "Metal precioso amarillo."], ["REY", "Monarca de una corona."]] },
+      { word: "BOSQUE", clue: "Lugar extenso poblado de árboles.", downs: [["BAR", "Local para tomar algo."], ["OLA", "Onda que se desplaza por el agua."], ["SOL", "Estrella de nuestro sistema planetario."], ["QUE", "Pronombre o conjunción: el libro ___ leo."], ["UNO", "Número que inicia la cuenta."], ["ERA", "Período o forma pasada de ser."]] },
+      { word: "CARTA", clue: "Mensaje escrito que se envía a otra persona.", downs: [["CAL", "Polvo blanco de construcción."], ["ALA", "Parte del cuerpo de un ave."], ["REY", "Monarca de un reino."], ["TOS", "Síntoma de garganta irritada."], ["ARO", "Anillo o pieza circular."]] },
+      { word: "MONTE", clue: "Elevación natural del terreno, más baja que una montaña.", downs: [["MAR", "Gran extensión de agua salada."], ["OLA", "Onda de agua."], ["NOS", "Pronombre de primera persona plural."], ["TOS", "Expulsión de aire por la garganta."], ["ERA", "Época o forma del verbo ser."]] },
+      { word: "FRESA", clue: "Fruta roja pequeña con semillas en la superficie.", downs: [["FIN", "Punto donde algo termina."], ["REY", "Monarca."], ["ERA", "Forma pasada del verbo ser."], ["SOL", "Estrella que nos alumbra."], ["ALA", "Extremidad de un ave."]] },
+      { word: "QUESO", clue: "Alimento hecho con leche cuajada.", downs: [["QUE", "Palabra para introducir una explicación."], ["UNO", "Número antes del dos."], ["ERA", "Tiempo histórico o verbo ser."], ["SOL", "Estrella brillante del día."], ["ORO", "Metal precioso dorado."]] },
+      { word: "HUEVO", clue: "Alimento que ponen las gallinas.", downs: [["HAY", "Forma del verbo haber: ___ tres manzanas."], ["UNO", "Número que va antes del dos."], ["ERA", "Forma de ser en pasado."], ["VER", "Percibir con la vista."], ["OLA", "Onda de agua en movimiento."]] },
+      { word: "ZORRO", clue: "Animal salvaje de cola larga y hocico fino.", downs: [["ZOO", "Lugar donde viven animales bajo cuidado."], ["OLA", "Onda que rompe en la playa."], ["REY", "Monarca."], ["RIO", "Corriente natural de agua."], ["OSO", "Mamífero grande que hiberna."]] },
+      { word: "ISLAS", clue: "Porciones de tierra rodeadas completamente de agua.", downs: [["IBA", "Forma pasada del verbo ir."], ["SOL", "Estrella del sistema solar."], ["LUZ", "Claridad que permite ver."], ["ALA", "Extremidad de un pájaro."], ["SAL", "Condimento blanco y cristalino."]] },
+      { word: "VERDE", clue: "Color de la hierba y de muchas hojas.", downs: [["VER", "Mirar con los ojos."], ["ESA", "Demostrativo femenino singular."], ["REY", "Monarca de un reino."], ["DOS", "Número que sigue al uno."], ["ERA", "Época o verbo ser en pasado."]] },
+      { word: "FAROL", clue: "Lámpara protegida que se usa para alumbrar.", downs: [["FIN", "Lo contrario de comienzo."], ["ALA", "Parte para volar."], ["REY", "Monarca de una nación."], ["OLA", "Onda del mar."], ["LUZ", "Lo que proyecta una lámpara."]] }
+    ];
+
+    const alphabet = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+    const crossword = document.getElementById("crossword");
+    const levelSelect = document.getElementById("level-select");
+    const levelLabel = document.getElementById("level-label");
+    const acrossClues = document.getElementById("across-clues");
+    const downClues = document.getElementById("down-clues");
+    const status = document.getElementById("game-status");
+    const checkButton = document.getElementById("check-button");
+    const clearButton = document.getElementById("clear-button");
+    const hintButton = document.getElementById("hint-button");
+    const hintModal = document.getElementById("hint-modal");
+    const hintCountdown = document.getElementById("hint-countdown");
+    const cancelHint = document.getElementById("cancel-hint");
+    let currentLevel = 0;
+    let activeEntry = "across";
+    let activeEntryId = 1;
+    let hintTimer = null;
+    let hintTick = null;
+    let completed = new Set();
+    let cells = [];
+    let entries = [];
+    let activeCell = null;
+
+    levels.forEach((level, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = `Nivel ${index + 1}`;
+      levelSelect.append(option);
+    });
+
+    function normalize(value) {
+      return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+    }
+
+    function renderLevel(index) {
+      currentLevel = Math.max(0, Math.min(levels.length - 1, index));
+      const level = levels[currentLevel];
+      levelSelect.value = String(currentLevel);
+      levelLabel.textContent = `Nivel ${currentLevel + 1} de ${levels.length}`;
+      document.getElementById("previous-level").disabled = currentLevel === 0;
+      document.getElementById("next-level").disabled = currentLevel === levels.length - 1;
+      status.textContent = completed.has(currentLevel) ? "¡Nivel completado! Puedes volver a jugar cuando quieras." : "";
+      activeEntry = "across";
+      activeEntryId = 1;
+      activeCell = null;
+      entries = [{ direction: "across", number: 1, answer: level.word, clue: level.clue, row: 0, col: 0 }];
+      const starts = new Map([[0, 1]]);
+      let nextNumber = 2;
+      level.downs.forEach((item, col) => {
+        if (col > 0) starts.set(col, nextNumber++);
+        entries.push({ direction: "down", number: starts.get(col), answer: item[0], clue: item[1], row: 0, col });
+      });
+
+      const rows = Math.max(...level.downs.map((item) => item[0].length));
+      const cols = level.word.length;
+      const slots = Array.from({ length: rows }, () => Array(cols).fill(null));
+      level.word.split("").forEach((letter, col) => {
+        slots[0][col] = { letter, number: starts.get(col) || null, cross: col < level.downs.length };
+      });
+      level.downs.forEach(([answer], col) => {
+        [...answer].forEach((letter, row) => {
+          if (!slots[row][col]) slots[row][col] = { letter, number: row === 0 ? starts.get(col) : null, cross: false };
+        });
+      });
+
+      crossword.replaceChildren();
+      crossword.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+      crossword.style.gridTemplateRows = `repeat(${rows}, auto)`;
+      cells = Array.from({ length: rows }, () => Array(cols).fill(null));
+      slots.forEach((row, rowIndex) => row.forEach((slot, colIndex) => {
+        const square = document.createElement("div");
+        square.className = `square ${slot ? `open${slot.cross ? " cross" : ""}` : "block"}`;
+        if (slot) {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.maxLength = 1;
+          input.autocomplete = "off";
+          input.autocapitalize = "characters";
+          input.spellcheck = false;
+          input.inputMode = "text";
+          input.setAttribute("aria-label", `Fila ${rowIndex + 1}, columna ${colIndex + 1}`);
+          input.dataset.row = String(rowIndex);
+          input.dataset.col = String(colIndex);
+          input.dataset.answer = slot.letter;
+          const number = slot.number ? `<span class="square-number">${slot.number}</span>` : "";
+          square.insertAdjacentHTML("beforeend", number);
+          square.append(input);
+          cells[rowIndex][colIndex] = { input, square, answer: slot.letter };
+          input.addEventListener("focus", () => { activeCell = input; });
+          input.addEventListener("focus", () => selectEntryAt(rowIndex, colIndex));
+          input.addEventListener("click", () => selectEntryAt(rowIndex, colIndex, true));
+          input.addEventListener("input", () => {
+            input.value = normalize(input.value).replace(/[^A-ZÑ]/g, "").slice(-1);
+            square.classList.remove("is-wrong", "is-correct");
+            if (input.value) focusNext(rowIndex, colIndex, 1);
+            updateActiveCells();
+          });
+          input.addEventListener("keydown", handleCellKeydown);
+        }
+        crossword.append(square);
+      }));
+      buildClues("across", acrossClues);
+      buildClues("down", downClues);
+      updateActiveCells();
+    }
+
+    function buildClues(direction, list) {
+      list.replaceChildren();
+      entries.filter((entry) => entry.direction === direction).forEach((entry) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "clue-button";
+        button.dataset.direction = entry.direction;
+        button.dataset.number = String(entry.number);
+        button.setAttribute("aria-pressed", String(entry.direction === activeEntry && entry.number === activeEntryId));
+        button.innerHTML = `<strong>${entry.number}.</strong> ${entry.clue}`;
+        button.addEventListener("click", () => {
+          activeEntry = entry.direction;
+          activeEntryId = entry.number;
+          updateActiveCells();
+          const cell = getEntryCells(entry)[0];
+          if (cell) cell.input.focus();
+        });
+        item.append(button);
+        list.append(item);
+      });
+    }
+
+    function getEntryCells(entry) {
+      return [...entry.answer].map((_, offset) => {
+        const row = entry.row + (entry.direction === "down" ? offset : 0);
+        const col = entry.col + (entry.direction === "across" ? offset : 0);
+        return cells[row] && cells[row][col];
+      }).filter(Boolean);
+    }
+
+    function entryAt(row, col, direction) {
+      return entries.find((entry) => {
+        if (entry.direction !== direction) return false;
+        const length = entry.answer.length;
+        return direction === "across"
+          ? row === entry.row && col >= entry.col && col < entry.col + length
+          : col === entry.col && row >= entry.row && row < entry.row + length;
+      });
+    }
+
+    function selectEntryAt(row, col, toggle = false) {
+      const across = entryAt(row, col, "across");
+      const down = entryAt(row, col, "down");
+      if (across && down && toggle) {
+        const current = entryAt(row, col, activeEntry);
+        const other = activeEntry === "across" ? down : across;
+        if (current && current.number === activeEntryId) {
+          activeEntry = other.direction;
+          activeEntryId = other.number;
+        }
+      } else {
+        const preferred = entryAt(row, col, activeEntry);
+        const chosen = preferred || across || down;
+        if (chosen) {
+          activeEntry = chosen.direction;
+          activeEntryId = chosen.number;
+        }
+      }
+      updateActiveCells();
+    }
+
+    function updateActiveCells() {
+      const entry = entries.find((item) => item.direction === activeEntry && item.number === activeEntryId);
+      const active = new Set(entry ? getEntryCells(entry).map((cell) => cell.input) : []);
+      cells.flat().filter(Boolean).forEach(({ input, square }) => square.classList.toggle("active-entry", active.has(input)));
+      document.querySelectorAll(".clue-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.direction === activeEntry && Number(button.dataset.number) === activeEntryId));
+      });
+    }
+
+    function focusNext(row, col, step) {
+      const entry = entries.find((item) => item.direction === activeEntry && item.number === activeEntryId);
+      const list = entry ? getEntryCells(entry) : [];
+      const index = list.findIndex((cell) => Number(cell.input.dataset.row) === row && Number(cell.input.dataset.col) === col);
+      const target = list[index + step];
+      if (target) target.input.focus();
+    }
+
+    function handleCellKeydown(event) {
+      const input = event.currentTarget;
+      const row = Number(input.dataset.row);
+      const col = Number(input.dataset.col);
+      if (event.key === "Backspace" && !input.value) {
+        event.preventDefault();
+        focusNext(row, col, -1);
+      } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        activeEntry = "across";
+        const entry = entryAt(row, col, "across");
+        if (entry) activeEntryId = entry.number;
+        updateActiveCells();
+        focusNext(row, col, event.key === "ArrowRight" ? 1 : -1);
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        activeEntry = "down";
+        const entry = entryAt(row, col, "down");
+        if (entry) activeEntryId = entry.number;
+        updateActiveCells();
+        focusNext(row, col, event.key === "ArrowDown" ? 1 : -1);
+      }
+    }
+
+    function checkAnswers() {
+      let allCorrect = true;
+      let filled = true;
+      cells.flat().filter(Boolean).forEach(({ input, square, answer }) => {
+        const value = normalize(input.value);
+        if (!value) {
+          filled = false;
+          allCorrect = false;
+          square.classList.remove("is-wrong", "is-correct");
+        } else if (value === answer) {
+          square.classList.remove("is-wrong");
+          square.classList.add("is-correct");
+        } else {
+          square.classList.remove("is-correct");
+          square.classList.add("is-wrong");
+          allCorrect = false;
+        }
+      });
+      if (allCorrect) {
+        completed.add(currentLevel);
+        status.textContent = `¡Excelente! Completaste el nivel ${currentLevel + 1}.`;
+      } else {
+        status.textContent = filled ? "Hay letras incorrectas. ¡Revisa las casillas rosadas!" : "Completa todas las casillas para comprobar el nivel.";
+      }
+    }
+
+    function fillLetter(letter) {
+      const entry = entries.find((item) => item.direction === activeEntry && item.number === activeEntryId);
+      const list = entry ? getEntryCells(entry) : [];
+      const currentIndex = list.findIndex((cell) => cell.input === activeCell);
+      const target = (currentIndex >= 0 ? list.slice(currentIndex) : list).find((cell) => !cell.input.value);
+      if (!target) return;
+      target.input.value = letter;
+      target.square.classList.remove("is-wrong", "is-correct");
+      target.input.focus();
+      focusNext(Number(target.input.dataset.row), Number(target.input.dataset.col), 1);
+      updateActiveCells();
+    }
+
+    function clearLevel() {
+      cells.flat().filter(Boolean).forEach(({ input, square }) => {
+        input.value = "";
+        square.classList.remove("is-wrong", "is-correct");
+      });
+      status.textContent = "Se borraron las letras del nivel.";
+    }
+
+    function showHint() {
+      const open = cells.flat().filter((cell) => cell && !cell.input.value);
+      if (!open.length) {
+        status.textContent = "Ya no quedan casillas vacías para revelar.";
+        return;
+      }
+      hintButton.disabled = true;
+      cancelHint.disabled = false;
+      hintModal.hidden = false;
+      hintCountdown.textContent = "Tu pista estará lista en 5 segundos.";
+      let remaining = 5;
+      hintTick = window.setInterval(() => {
+        remaining -= 1;
+        hintCountdown.textContent = remaining > 0 ? `Tu pista estará lista en ${remaining} segundos.` : "¡Aquí viene tu pista!";
+      }, 1000);
+      hintTimer = window.setTimeout(() => {
+        closeHint();
+        const stillOpen = cells.flat().filter((cell) => cell && !cell.input.value);
+        if (!stillOpen.length) return;
+        const cell = stillOpen[Math.floor(Math.random() * stillOpen.length)];
+        cell.input.value = cell.answer;
+        cell.square.classList.remove("is-wrong");
+        cell.square.classList.add("is-correct");
+        cell.input.focus();
+        status.textContent = "¡Pista revelada! Una letra correcta ya está en su lugar.";
+        updateActiveCells();
+      }, 5000);
+    }
+
+    function closeHint() {
+      window.clearTimeout(hintTimer);
+      window.clearInterval(hintTick);
+      hintTimer = null;
+      hintTick = null;
+      hintModal.hidden = true;
+      hintButton.disabled = false;
+      hintButton.focus();
+    }
+
+    document.getElementById("previous-level").addEventListener("click", () => renderLevel(currentLevel - 1));
+    document.getElementById("next-level").addEventListener("click", () => renderLevel(currentLevel + 1));
+    levelSelect.addEventListener("change", () => renderLevel(Number(levelSelect.value)));
+    checkButton.addEventListener("click", checkAnswers);
+    clearButton.addEventListener("click", clearLevel);
+    hintButton.addEventListener("click", showHint);
+    cancelHint.addEventListener("click", closeHint);
+    document.getElementById("keyboard").innerHTML =
+      [...alphabet].map((letter) => `<button class="key" type="button" data-letter="${letter}" aria-label="Letra ${letter}">${letter}</button>`).join("") +
+      '<button class="key special" type="button" data-action="backspace" aria-label="Borrar última letra">⌫ Borrar</button>';
+    document.getElementById("keyboard").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.letter) fillLetter(button.dataset.letter);
+      if (button.dataset.action === "backspace") {
+        const focused = activeCell;
+        if (focused && focused.matches(".square input")) {
+          if (focused.value) focused.value = "";
+          else focusNext(Number(focused.dataset.row), Number(focused.dataset.col), -1);
+        } else {
+          const entry = entries.find((item) => item.direction === activeEntry && item.number === activeEntryId);
+          const target = entry && getEntryCells(entry).slice().reverse().find((cell) => cell.input.value);
+          if (target) target.input.value = "";
+        }
+      }
+    });
+    document.querySelectorAll(".rating-star").forEach((button) => button.addEventListener("click", () => {
+      const rating = Number(button.dataset.rating);
+      document.getElementById("feedback-rating").value = String(rating);
+      document.querySelectorAll(".rating-star").forEach((star) => {
+        const selected = Number(star.dataset.rating) <= rating;
+        star.classList.toggle("selected", selected);
+        star.setAttribute("aria-pressed", String(Number(star.dataset.rating) === rating));
+      });
+    }));
+
+    renderLevel(0);
+  </script>
+</body>
+</html>

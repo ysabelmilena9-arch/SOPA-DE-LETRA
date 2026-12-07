@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Sudoku Pastel Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #6c91cd; outline-offset: 3px; }
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+    .page {
+      width: min(100%, 740px);
+      margin: 0 auto;
+      padding: 12px clamp(10px, 3vw, 26px) 28px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      margin: 12px 0 17px;
+    }
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.gold { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+    .button.secondary { color: #176d53; background: var(--mint); box-shadow: 0 4px 0 #a9dbc2; }
+    .button:disabled { opacity: .58; cursor: not-allowed; transform: none; }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    h1 span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 17px; color: var(--muted); text-align: center; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+    .difficulty-button {
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid #dce5ed;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #f1f7fc;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .difficulty-button[aria-pressed="true"] {
+      border-color: #9dcbb5;
+      color: #176d53;
+      background: var(--mint);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 9px 5px;
+      border: 1px solid #e4edf4;
+      border-radius: 14px;
+      background: rgba(255,255,255,.9);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .79rem; font-weight: 700; }
+    .stat strong { display: block; margin-top: 3px; font-size: clamp(.98rem, 3.8vw, 1.18rem); }
+    .storage-message {
+      margin: 0 0 12px;
+      color: #a33245;
+      font-size: .9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .game-panel {
+      padding: clamp(10px, 2.7vw, 20px);
+      border: 3px solid #fff;
+      border-radius: 23px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+    .board-wrap { width: min(100%, 520px); margin: 0 auto; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 2px solid #75849a;
+      border-radius: 12px;
+      background: #75849a;
+      gap: 1px;
+    }
+    .cell {
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-right: 1px solid #bdc9d5;
+      border-bottom: 1px solid #bdc9d5;
+      color: #376d98;
+      background: #fff;
+      cursor: pointer;
+      font-size: clamp(.88rem, 5.2vw, 1.85rem);
+      font-weight: 800;
+      line-height: 1;
+      touch-action: manipulation;
+    }
+    .cell.box-right { border-right: 2px solid #75849a; }
+    .cell.box-bottom { border-bottom: 2px solid #75849a; }
+    .cell.given { color: #34445a; background: #eef5fb; cursor: default; }
+    .cell.selected { position: relative; z-index: 1; background: #ffe4eb; box-shadow: inset 0 0 0 2px #e77691; }
+    .cell.same-number { background: #e8f4ff; }
+    .cell.error { color: #bd3553; background: #ffe2e8; }
+    .cell:disabled { opacity: 1; }
+    .turn-status {
+      min-height: 24px;
+      margin: 11px 0;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+    }
+    .number-pad {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      width: min(100%, 520px);
+      margin: 0 auto;
+    }
+    .number-button {
+      min-height: 48px;
+      border: 1px solid #fff;
+      border-radius: 13px;
+      color: #376d98;
+      background: #eaf5ff;
+      box-shadow: 0 3px 0 #cddfeb;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+    .number-button:hover:not(:disabled) { background: #d9edfc; }
+    .number-button.clear { color: #a33245; background: #ffe8ee; box-shadow: 0 3px 0 #f0c4d0; font-size: .9rem; }
+    .number-button:disabled { opacity: .55; cursor: not-allowed; }
+    .game-actions { display: flex; justify-content: center; margin-top: 14px; }
+    .celebration {
+      position: fixed;
+      z-index: 20;
+      top: 16px;
+      left: 50%;
+      width: min(92vw, 460px);
+      padding: 14px 18px;
+      border: 2px solid #fff;
+      border-radius: 18px;
+      color: #176d53;
+      background: linear-gradient(110deg, #d7f3e7, #fff4d1);
+      box-shadow: 0 8px 30px #4b9b7544;
+      font-weight: 900;
+      text-align: center;
+      transform: translate(-50%, -150%);
+      transition: transform .35s ease;
+    }
+    .celebration.visible { transform: translate(-50%, 0); }
+    .confetti-piece {
+      position: fixed;
+      z-index: 19;
+      top: -18px;
+      width: 9px;
+      height: 14px;
+      pointer-events: none;
+      animation: confetti-fall 1.9s ease-in forwards;
+    }
+    @keyframes confetti-fall {
+      to { transform: translateY(110vh) rotate(760deg); opacity: .2; }
+    }
+    .overlay {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 15px;
+      background: #1c263788;
+    }
+    .overlay[hidden] { display: none; }
+    .dialog {
+      width: min(100%, 430px);
+      padding: 21px;
+      border: 3px solid #fff;
+      border-radius: 23px;
+      background: linear-gradient(145deg, #fff6f8, #f3f9ff 58%, #effaf3);
+      box-shadow: 0 18px 55px #12182755;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 12px; font-family: Georgia, serif; }
+    .quick-ad {
+      display: flex;
+      min-height: 250px;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ffffffaa;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { margin: 14px 0 0; color: var(--muted); font-weight: 800; }
+    .feedback-card {
+      width: min(calc(100% - 24px), 680px);
+      margin: 20px auto 28px;
+      padding: clamp(16px, 4vw, 24px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fff0f4, #eff8ff 58%, #effaf3);
+      box-shadow: 0 14px 38px #d5aeb233;
+    }
+    .feedback-card h2 { margin: 0 0 14px; font-family: Georgia, serif; text-align: center; }
+    .feedback-stars { margin: 0 0 14px; padding: 0; border: 0; text-align: center; }
+    .feedback-stars legend { width: 100%; margin-bottom: 6px; color: var(--muted); font-weight: 700; }
+    .rating-stars { display: flex; justify-content: center; gap: 6px; }
+    .rating-star {
+      padding: 0 3px;
+      border: 0;
+      color: #c7ced7;
+      background: transparent;
+      cursor: pointer;
+      font-size: 2rem;
+    }
+    .rating-star.is-active { color: #f2bf46; }
+    .feedback-field { display: block; margin: 12px 0; font-weight: 700; }
+    .feedback-field span { display: block; margin-bottom: 6px; }
+    .feedback-field input, .feedback-field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d5e0e9;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+    .feedback-field textarea { min-height: 100px; resize: vertical; }
+    .feedback-card .button { width: 100%; }
+    .feedback-invitation, .feedback-status { margin: 12px 0 0; text-align: center; }
+    .feedback-invitation { color: var(--muted); }
+    .feedback-status[data-state="success"] { color: var(--mint-dark); font-weight: 800; }
+    .feedback-status[data-state="error"] { color: #a33245; font-weight: 800; }
+    @media (max-width: 440px) {
+      .topbar .button { min-height: 40px; padding: 8px 10px; font-size: .81rem; }
+      .game-panel { padding: 8px; }
+      .board { border-radius: 8px; }
+      .number-pad { gap: 5px; }
+      .number-button { min-height: 45px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación y pista">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+      <button class="button gold" id="hint-button" type="button">Revelar número 💡</button>
+    </nav>
+    <h1>Sudoku Pastel <span>Isa ♥</span></h1>
+    <p class="subtitle">Completa cada fila, columna y cuadro con los números del 1 al 9.</p>
+
+    <div class="controls" role="group" aria-label="Dificultad del Sudoku">
+      <button class="difficulty-button" type="button" data-difficulty="easy" aria-pressed="true">Fácil</button>
+      <button class="difficulty-button" type="button" data-difficulty="medium" aria-pressed="false">Medio</button>
+      <button class="difficulty-button" type="button" data-difficulty="hard" aria-pressed="false">Difícil</button>
+    </div>
+
+    <section class="stats" aria-label="Tiempo y récord">
+      <div class="stat"><span>Dificultad</span><strong id="difficulty-label">Fácil</strong></div>
+      <div class="stat"><span>Tiempo actual</span><strong id="current-time">00:00</strong></div>
+      <div class="stat"><span>Mejor tiempo 🏆</span><strong id="best-time">Sin récord</strong></div>
+    </section>
+    <p class="storage-message" id="storage-message" role="status" hidden></p>
+
+    <section class="game-panel" aria-label="Tablero Sudoku">
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="Sudoku de nueve por nueve"></div>
+      </div>
+      <p class="turn-status" id="turn-status" role="status" aria-live="polite">Selecciona una casilla vacía y elige un número.</p>
+      <div class="number-pad" role="group" aria-label="Teclado numérico">
+        <button class="number-button" type="button" data-number="1">1</button>
+        <button class="number-button" type="button" data-number="2">2</button>
+        <button class="number-button" type="button" data-number="3">3</button>
+        <button class="number-button" type="button" data-number="4">4</button>
+        <button class="number-button" type="button" data-number="5">5</button>
+        <button class="number-button" type="button" data-number="6">6</button>
+        <button class="number-button" type="button" data-number="7">7</button>
+        <button class="number-button" type="button" data-number="8">8</button>
+        <button class="number-button" type="button" data-number="9">9</button>
+        <button class="number-button clear" id="clear-button" type="button">Borrar</button>
+      </div>
+      <div class="game-actions">
+        <button class="button secondary" id="new-game-button" type="button">Nuevo tablero</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="celebration" id="celebration" role="status" aria-live="polite"></div>
+
+  <div class="ad-slot" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-sudoku" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="Sudoku Pastel">
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos si te gustaría que cambiemos o agreguemos algo..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="hint-modal" role="dialog" aria-modal="true" aria-labelledby="hint-title" aria-describedby="hint-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="hint-title">Revelar número 💡</h2>
+      <div class="quick-ad" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="hint-countdown" aria-live="polite">La pista estará lista en 5 segundos.</p>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const storageKey = "isa-sudoku-best-times-v1";
+      const difficultyNames = { easy: "Fácil", medium: "Medio", hard: "Difícil" };
+      const blankTargets = { easy: 30, medium: 38, hard: 46 };
+      const boardElement = document.getElementById("board");
+      const cells = [];
+      const difficultyButtons = [...document.querySelectorAll(".difficulty-button")];
+      const difficultyLabel = document.getElementById("difficulty-label");
+      const currentTimeElement = document.getElementById("current-time");
+      const bestTimeElement = document.getElementById("best-time");
+      const statusElement = document.getElementById("turn-status");
+      const storageMessage = document.getElementById("storage-message");
+      const hintButton = document.getElementById("hint-button");
+      const hintModal = document.getElementById("hint-modal");
+      const hintCountdown = document.getElementById("hint-countdown");
+      const celebration = document.getElementById("celebration");
+      const numberButtons = [...document.querySelectorAll("[data-number]")];
+      const clearButton = document.getElementById("clear-button");
+      let difficulty = "easy";
+      let solution = [];
+      let puzzle = [];
+      let values = [];
+      let selectedCell = -1;
+      let completed = false;
+      let hintInProgress = false;
+      let hintInterval = null;
+      let timerInterval = null;
+      let startedAt = 0;
+      let elapsed = 0;
+      let bestTimes = { easy: null, medium: null, hard: null };
+      let celebrationTimeout = null;
+
+      function showStorageError(message, error) {
+        console.error(message, error);
+        storageMessage.hidden = false;
+        storageMessage.textContent = "No se pudieron guardar o leer tus récords en este navegador.";
+      }
+
+      function loadBestTimes() {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (!saved) return { easy: null, medium: null, hard: null };
+          const parsed = JSON.parse(saved);
+          if (!parsed || ["easy", "medium", "hard"].some((key) =>
+            parsed[key] !== null && (!Number.isSafeInteger(parsed[key]) || parsed[key] < 0))) {
+            throw new Error("Los récords de Sudoku tienen un formato inválido.");
+          }
+          return { easy: parsed.easy, medium: parsed.medium, hard: parsed.hard };
+        } catch (error) {
+          showStorageError("No se pudieron leer los récords de Sudoku.", error);
+          return { easy: null, medium: null, hard: null };
+        }
+      }
+
+      function saveBestTimes() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(bestTimes));
+        } catch (error) {
+          showStorageError("No se pudieron guardar los récords de Sudoku.", error);
+        }
+      }
+
+      function shuffle(items) {
+        const result = [...items];
+        for (let i = result.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+      }
+
+      function shuffledGroups() {
+        return shuffle([0, 1, 2]).flatMap((group) =>
+          shuffle([0, 1, 2]).map((offset) => group * 3 + offset));
+      }
+
+      function makeSolution() {
+        const digits = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        const rows = shuffledGroups();
+        const columns = shuffledGroups();
+        return rows.flatMap((row) => columns.map((column) =>
+          digits[(row * 3 + Math.floor(row / 3) + column) % 9]));
+      }
+
+      function canPlace(grid, index, number) {
+        const row = Math.floor(index / 9);
+        const column = index % 9;
+        for (let i = 0; i < 9; i++) {
+          if (grid[row * 9 + i] === number || grid[i * 9 + column] === number) return false;
+        }
+        const boxRow = Math.floor(row / 3) * 3;
+        const boxColumn = Math.floor(column / 3) * 3;
+        for (let r = boxRow; r < boxRow + 3; r++) {
+          for (let c = boxColumn; c < boxColumn + 3; c++) {
+            if (grid[r * 9 + c] === number) return false;
+          }
+        }
+        return true;
+      }
+
+      function hasUniqueSolution(grid) {
+        let solutions = 0;
+        function search() {
+          if (solutions > 1) return;
+          let chosen = -1;
+          let candidates = null;
+          for (let index = 0; index < grid.length; index++) {
+            if (grid[index] !== 0) continue;
+            const available = [];
+            for (let number = 1; number <= 9; number++) {
+              if (canPlace(grid, index, number)) available.push(number);
+            }
+            if (available.length === 0) return;
+            if (candidates === null || available.length < candidates.length) {
+              chosen = index;
+              candidates = available;
+              if (available.length === 1) break;
+            }
+          }
+          if (chosen === -1) {
+            solutions++;
+            return;
+          }
+          for (const number of candidates) {
+            grid[chosen] = number;
+            search();
+            grid[chosen] = 0;
+            if (solutions > 1) return;
+          }
+        }
+        search();
+        return solutions === 1;
+      }
+
+      function makePuzzle() {
+        solution = makeSolution();
+        puzzle = [...solution];
+        const indices = shuffle([...Array(81).keys()]);
+        let removed = 0;
+        const target = blankTargets[difficulty];
+        for (const index of indices) {
+          if (removed >= target) break;
+          const original = puzzle[index];
+          puzzle[index] = 0;
+          if (hasUniqueSolution(puzzle)) removed++;
+          else puzzle[index] = original;
+        }
+        values = [...puzzle];
+        selectedCell = values.findIndex((value) => value === 0);
+      }
+
+      function formatTime(milliseconds) {
+        const seconds = Math.max(0, Math.floor(milliseconds / 1000));
+        return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+      }
+
+      function updateStats() {
+        difficultyLabel.textContent = difficultyNames[difficulty];
+        bestTimeElement.textContent = bestTimes[difficulty] === null ? "Sin récord" : formatTime(bestTimes[difficulty]);
+      }
+
+      function cellConflicts(index, number) {
+        if (!number) return false;
+        return values.some((other, otherIndex) => otherIndex !== index && other === number && (
+          Math.floor(otherIndex / 9) === Math.floor(index / 9) ||
+          otherIndex % 9 === index % 9 ||
+          (Math.floor(Math.floor(otherIndex / 9) / 3) === Math.floor(Math.floor(index / 9) / 3) &&
+            Math.floor((otherIndex % 9) / 3) === Math.floor((index % 9) / 3))
+        ));
+      }
+
+      function renderBoard() {
+        const selectedValue = selectedCell >= 0 ? values[selectedCell] : 0;
+        cells.forEach((cell, index) => {
+          const value = values[index];
+          const given = puzzle[index] !== 0;
+          cell.textContent = value ? String(value) : "";
+          cell.disabled = given || hintInProgress || completed;
+          cell.classList.toggle("given", given);
+          cell.classList.toggle("selected", index === selectedCell && !completed);
+          cell.classList.toggle("same-number", selectedValue !== 0 && value === selectedValue && index !== selectedCell);
+          cell.classList.toggle("error", value !== 0 && (value !== solution[index] || cellConflicts(index, value)));
+          cell.setAttribute("aria-selected", String(index === selectedCell));
+          const row = Math.floor(index / 9) + 1;
+          const column = index % 9 + 1;
+          cell.setAttribute("aria-label", `Fila ${row}, columna ${column}${given ? ", fija" : ""}${value ? `, ${value}` : ", vacía"}`);
+        });
+        const inputDisabled = completed || hintInProgress || selectedCell < 0 || puzzle[selectedCell] !== 0;
+        numberButtons.forEach((button) => { button.disabled = inputDisabled; });
+        clearButton.disabled = inputDisabled || values[selectedCell] === 0;
+        hintButton.disabled = completed || hintInProgress || selectedCell < 0 || puzzle[selectedCell] !== 0;
+      }
+
+      function buildBoard() {
+        const fragment = document.createDocumentFragment();
+        for (let index = 0; index < 81; index++) {
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cell";
+          cell.setAttribute("role", "gridcell");
+          if (index % 9 === 2 || index % 9 === 5) cell.classList.add("box-right");
+          if (Math.floor(index / 9) === 2 || Math.floor(index / 9) === 5) cell.classList.add("box-bottom");
+          cell.addEventListener("click", () => {
+            if (hintInProgress || completed || puzzle[index] !== 0) return;
+            selectedCell = index;
+            statusElement.textContent = `Fila ${Math.floor(index / 9) + 1}, columna ${index % 9 + 1} seleccionada.`;
+            renderBoard();
+          });
+          cells.push(cell);
+          fragment.append(cell);
+        }
+        boardElement.append(fragment);
+      }
+
+      function allCorrect() {
+        return values.every((value, index) => value === solution[index]);
+      }
+
+      function showCelebration() {
+        celebration.textContent = "🎉 ¡Sudoku completado! ¡Excelente trabajo! 🎉";
+        celebration.classList.add("visible");
+        const colors = ["#f3a5bd", "#f4c66e", "#8fd5b6", "#81c5e8", "#b8a4e8"];
+        const pieces = [];
+        for (let i = 0; i < 34; i++) {
+          const piece = document.createElement("span");
+          piece.className = "confetti-piece";
+          piece.setAttribute("aria-hidden", "true");
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDelay = `${Math.random() * .4}s`;
+          document.body.append(piece);
+          pieces.push(piece);
+        }
+        window.setTimeout(() => pieces.forEach((piece) => piece.remove()), 2300);
+        if (celebrationTimeout !== null) window.clearTimeout(celebrationTimeout);
+        celebrationTimeout = window.setTimeout(() => celebration.classList.remove("visible"), 2600);
+      }
+
+      function checkCompletion() {
+        if (!allCorrect()) return;
+        completed = true;
+        elapsed = Date.now() - startedAt;
+        window.clearInterval(timerInterval);
+        timerInterval = null;
+        currentTimeElement.textContent = formatTime(elapsed);
+        if (bestTimes[difficulty] === null || elapsed < bestTimes[difficulty]) {
+          bestTimes[difficulty] = elapsed;
+          saveBestTimes();
+          updateStats();
+        }
+        statusElement.textContent = "¡Completaste el Sudoku! 🎉";
+        renderBoard();
+        showCelebration();
+      }
+
+      function enterNumber(number) {
+        if (completed || hintInProgress || selectedCell < 0 || puzzle[selectedCell] !== 0) return;
+        values[selectedCell] = number;
+        statusElement.textContent = number === solution[selectedCell]
+          ? "¡Número correcto!"
+          : "Ese número no coincide con la solución; puedes cambiarlo.";
+        renderBoard();
+        checkCompletion();
+      }
+
+      function clearSelected() {
+        if (completed || hintInProgress || selectedCell < 0 || puzzle[selectedCell] !== 0) return;
+        values[selectedCell] = 0;
+        statusElement.textContent = "Casilla borrada.";
+        renderBoard();
+      }
+
+      function newGame() {
+        if (hintInterval !== null) {
+          window.clearInterval(hintInterval);
+          hintInterval = null;
+        }
+        hintInProgress = false;
+        hintModal.hidden = true;
+        completed = false;
+        elapsed = 0;
+        makePuzzle();
+        window.clearInterval(timerInterval);
+        startedAt = Date.now();
+        timerInterval = window.setInterval(() => {
+          elapsed = Date.now() - startedAt;
+          currentTimeElement.textContent = formatTime(elapsed);
+        }, 1000);
+        currentTimeElement.textContent = "00:00";
+        statusElement.textContent = "Selecciona una casilla vacía y elige un número.";
+        renderBoard();
+      }
+
+      function showHint() {
+        if (completed || hintInProgress || selectedCell < 0 || puzzle[selectedCell] !== 0) {
+          statusElement.textContent = "Selecciona una casilla vacía para revelar su número.";
+          return;
+        }
+        const targetCell = selectedCell;
+        hintInProgress = true;
+        renderBoard();
+        let remaining = 5;
+        hintCountdown.textContent = `El número se revelará en ${remaining} segundos.`;
+        hintModal.hidden = false;
+        hintModal.querySelector(".dialog").focus();
+        hintInterval = window.setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            hintCountdown.textContent = `El número se revelará en ${remaining} segundos.`;
+            return;
+          }
+          window.clearInterval(hintInterval);
+          hintInterval = null;
+          hintModal.hidden = true;
+          hintInProgress = false;
+          values[targetCell] = solution[targetCell];
+          selectedCell = targetCell;
+          statusElement.textContent = `Pista: el número correcto era ${solution[targetCell]}.`;
+          renderBoard();
+          checkCompletion();
+        }, 1000);
+      }
+
+      difficultyButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const nextDifficulty = button.dataset.difficulty;
+          if (difficulty === nextDifficulty) {
+            newGame();
+            return;
+          }
+          difficulty = nextDifficulty;
+          difficultyButtons.forEach((option) =>
+            option.setAttribute("aria-pressed", String(option === button)));
+          updateStats();
+          newGame();
+        });
+      });
+      numberButtons.forEach((button) => {
+        button.addEventListener("click", () => enterNumber(Number(button.dataset.number)));
+      });
+      clearButton.addEventListener("click", clearSelected);
+      hintButton.addEventListener("click", showHint);
+      document.getElementById("new-game-button").addEventListener("click", newGame);
+      document.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || completed || hintInProgress) return;
+        if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+        if (event.key >= "1" && event.key <= "9") {
+          event.preventDefault();
+          enterNumber(Number(event.key));
+        } else if (event.key === "Backspace" || event.key === "Delete") {
+          event.preventDefault();
+          clearSelected();
+        }
+      });
+
+      const loadedRecords = loadBestTimes();
+      bestTimes = loadedRecords;
+      updateStats();
+      buildBoard();
+
+      const feedbackForm = document.querySelector('form[name="opiniones-sudoku"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingGroup = feedbackForm.querySelector(".rating-stars");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+
+      function renderRatingStars(highlightValue) {
+        const selectedValue = Number(feedbackRating.value) || 0;
+        const visibleValue = highlightValue === undefined ? selectedValue : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visibleValue);
+          star.setAttribute("aria-pressed", String(value === selectedValue));
+        });
+      }
+
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+      ratingGroup.addEventListener("mouseleave", () => renderRatingStars());
+      ratingGroup.addEventListener("focusout", (event) => {
+        if (!ratingGroup.contains(event.relatedTarget)) renderRatingStars();
+      });
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la calificación y sugerencia.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+
+      newGame();
+    })();
+  </script>
+</body>
+</html>

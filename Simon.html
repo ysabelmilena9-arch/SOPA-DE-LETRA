@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Simón Dice Pastel Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #263248;
+      --muted: #6d7888;
+      --pink: #f3a5bd;
+      --blue: #9bd5f1;
+      --yellow: #f6d87d;
+      --mint: #a9dec4;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+    button, a, input, textarea { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #6c91cd;
+      outline-offset: 3px;
+    }
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe, .quick-ad iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+    .page {
+      width: min(100%, 620px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: #e85c7b;
+      box-shadow: 0 4px 0 #cb4564;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+      touch-action: manipulation;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.gold { color: #67420c; background: var(--yellow); box-shadow: 0 4px 0 #dfbd5f; }
+    .button.secondary { color: #176d53; background: var(--mint); box-shadow: 0 4px 0 #8bc7a8; }
+    .button:disabled { opacity: .58; cursor: not-allowed; transform: none; }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.9rem, 7vw, 2.8rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    h1 span { color: #df4d70; }
+    .subtitle { margin: 8px 0 20px; color: var(--muted); text-align: center; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 12px 8px;
+      border: 1px solid #e4edf4;
+      border-radius: 16px;
+      background: rgba(255,255,255,.9);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .86rem; font-weight: 700; }
+    .stat strong { display: block; margin-top: 3px; font-size: clamp(1.25rem, 5vw, 1.65rem); }
+    .record-warning {
+      margin: 0 0 12px;
+      color: #a33245;
+      font-size: .9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .game-panel {
+      padding: clamp(14px, 4vw, 24px);
+      border: 3px solid #fff;
+      border-radius: 26px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(10px, 3vw, 16px);
+      width: min(100%, 430px);
+      aspect-ratio: 1;
+      margin: 0 auto;
+      padding: clamp(8px, 2.5vw, 14px);
+      border: 2px solid #fff;
+      border-radius: 28px;
+      background: #e5eef4;
+      box-shadow: inset 0 0 0 1px #cfdee8;
+    }
+    .pad {
+      min-width: 0;
+      min-height: 0;
+      border: 3px solid #ffffffd9;
+      border-radius: 24px;
+      color: #344052;
+      cursor: pointer;
+      font-size: clamp(2rem, 11vw, 4.1rem);
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 6px 0 #00000012, 0 10px 18px #36425812;
+      transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .pad:disabled { cursor: default; }
+    .pad-pink { background: var(--pink); }
+    .pad-blue { background: var(--blue); }
+    .pad-yellow { background: var(--yellow); }
+    .pad-mint { background: var(--mint); }
+    .pad.is-lit, .pad:active:not(:disabled) {
+      filter: brightness(1.12) saturate(1.08);
+      transform: scale(.96);
+      box-shadow: 0 2px 0 #00000012, 0 0 24px #fff9;
+    }
+    .pad:disabled:not(.is-lit) { filter: saturate(.82); }
+    .turn-status {
+      min-height: 48px;
+      margin: 15px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .game-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
+    .feedback-card {
+      width: min(calc(100% - 24px), 620px);
+      margin: 20px auto 28px;
+      padding: clamp(16px, 4vw, 24px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fff0f4, #eff8ff 58%, #effaf3);
+      box-shadow: 0 14px 38px #d5aeb233;
+    }
+    .feedback-card h2 { margin: 0 0 14px; font-family: Georgia, serif; text-align: center; }
+    .feedback-field { display: block; margin: 12px 0; font-weight: 700; }
+    .feedback-field span { display: block; margin-bottom: 6px; }
+    .feedback-field input, .feedback-field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d5e0e9;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+    .feedback-field textarea { min-height: 100px; resize: vertical; }
+    .feedback-card .button { width: 100%; }
+    .feedback-invitation, .feedback-status { margin: 12px 0 0; text-align: center; }
+    .feedback-invitation { color: var(--muted); }
+    .feedback-status[data-state="success"] { color: #238567; font-weight: 800; }
+    .feedback-status[data-state="error"] { color: #a33245; font-weight: 800; }
+    .overlay {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #1c263788;
+    }
+    .overlay[hidden] { display: none; }
+    .dialog {
+      width: min(100%, 440px);
+      padding: 22px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #fff6f8, #f3f9ff 58%, #effaf3);
+      box-shadow: 0 18px 55px #12182755;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 12px; font-family: Georgia, serif; }
+    .quick-ad {
+      display: flex;
+      width: min(100%, 300px);
+      min-height: 250px;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ffffffaa;
+    }
+    .countdown { margin: 14px 0 0; color: var(--muted); font-weight: 800; }
+
+    @media (max-width: 420px) {
+      .topbar { gap: 7px; }
+      .topbar .button { min-height: 42px; padding: 8px 10px; font-size: .82rem; }
+      .game-panel { padding: 10px; }
+      .board { gap: 8px; padding: 7px; border-radius: 22px; }
+      .pad { border-radius: 19px; }
+      .game-actions { gap: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" id="NativeBanner_1" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+    </nav>
+    <h1>Simón Dice <span>Pastel Isa ♥</span></h1>
+    <p class="subtitle">Mira la secuencia de colores y repítela en el mismo orden. ¡Cada ronda suma un color!</p>
+
+    <section class="stats" aria-label="Ronda actual y récord">
+      <div class="stat"><span>Ronda actual</span><strong id="current-round">0</strong></div>
+      <div class="stat"><span>Mejor ronda 🏆</span><strong id="best-round">0</strong></div>
+    </section>
+    <p class="record-warning" id="record-warning" role="status" hidden></p>
+
+    <section class="game-panel" aria-label="Juego Simón Dice">
+      <div class="board" id="board" role="group" aria-label="Cuatro botones de colores">
+        <button class="pad pad-pink" type="button" data-color="0" aria-label="Rosa" aria-pressed="false" disabled>●</button>
+        <button class="pad pad-blue" type="button" data-color="1" aria-label="Azul" aria-pressed="false" disabled>●</button>
+        <button class="pad pad-yellow" type="button" data-color="2" aria-label="Amarillo" aria-pressed="false" disabled>●</button>
+        <button class="pad pad-mint" type="button" data-color="3" aria-label="Menta" aria-pressed="false" disabled>●</button>
+      </div>
+      <p class="turn-status" id="turn-status" role="status" aria-live="polite">Pulsa «Empezar partida» cuando estés listo.</p>
+      <div class="game-actions">
+        <button class="button" id="start-button" type="button">Empezar partida</button>
+        <button class="button gold" id="help-button" type="button" disabled>Repetir secuencia 👀</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="ad-slot" id="728x90_1" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-simon" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" name="juego" value="Simon Dice">
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" autocomplete="name" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos qué te pareció..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="help-title">Repetir secuencia 👀</h2>
+      <div class="quick-ad" id="300x250_1" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="help-countdown" role="status" aria-live="polite">La secuencia se repetirá en 5 segundos.</p>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const recordKey = "isa-simon-dice-best-round-v1";
+      const frequencies = [261.63, 329.63, 392.00, 523.25];
+      const pads = [...document.querySelectorAll(".pad")];
+      const currentRoundElement = document.getElementById("current-round");
+      const bestRoundElement = document.getElementById("best-round");
+      const recordWarning = document.getElementById("record-warning");
+      const turnStatus = document.getElementById("turn-status");
+      const startButton = document.getElementById("start-button");
+      const helpButton = document.getElementById("help-button");
+      const helpModal = document.getElementById("help-modal");
+      const helpCountdown = document.getElementById("help-countdown");
+      const feedbackForm = document.querySelector('form[name="opiniones-simon"]');
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      let sequence = [];
+      let playerPosition = 0;
+      let currentRound = 0;
+      let bestRound = 0;
+      let phase = "idle";
+      let runId = 0;
+      let helpTimer = null;
+      let audioContext = null;
+      const flashTimers = new Map();
+
+      function showStorageError(error) {
+        console.error("No se pudo acceder al récord de Simón Dice.", error);
+        recordWarning.hidden = false;
+        recordWarning.textContent = "No se pudo guardar o leer tu récord en este navegador.";
+      }
+
+      function loadBestRound() {
+        try {
+          const saved = localStorage.getItem(recordKey);
+          if (saved === null) return 0;
+          const parsed = Number(saved);
+          if (!Number.isSafeInteger(parsed) || parsed < 0) throw new Error("El récord guardado no es válido.");
+          return parsed;
+        } catch (error) {
+          showStorageError(error);
+          return 0;
+        }
+      }
+
+      function saveBestRound() {
+        try {
+          localStorage.setItem(recordKey, String(bestRound));
+        } catch (error) {
+          showStorageError(error);
+        }
+      }
+
+      function renderState() {
+        currentRoundElement.textContent = String(currentRound);
+        bestRoundElement.textContent = String(bestRound);
+        const canPlay = phase === "input";
+        pads.forEach((pad) => { pad.disabled = !canPlay; });
+        helpButton.disabled = !canPlay;
+        startButton.textContent = phase === "idle" ? "Empezar partida" : "Nueva partida";
+      }
+
+      function getAudioContext() {
+        if (audioContext) return audioContext;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        try {
+          audioContext = new AudioContextClass();
+          return audioContext;
+        } catch (error) {
+          console.warn("El audio no está disponible en este navegador.", error);
+          return null;
+        }
+      }
+
+      function playTone(colorIndex, duration) {
+        const context = getAudioContext();
+        if (!context) return;
+        if (context.state === "suspended") context.resume().catch(() => {});
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        const startAt = context.currentTime;
+        const endAt = startAt + duration / 1000;
+        oscillator.type = "sine";
+        oscillator.frequency.value = frequencies[colorIndex];
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.exponentialRampToValueAtTime(0.22, startAt + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(startAt);
+        oscillator.stop(endAt + 0.015);
+      }
+
+      function flashPad(colorIndex, duration) {
+        const pad = pads[colorIndex];
+        const previousTimer = flashTimers.get(colorIndex);
+        if (previousTimer !== undefined) window.clearTimeout(previousTimer);
+        pad.classList.add("is-lit");
+        pad.setAttribute("aria-pressed", "true");
+        playTone(colorIndex, duration);
+        return new Promise((resolve) => {
+          const timer = window.setTimeout(() => {
+            pad.classList.remove("is-lit");
+            pad.setAttribute("aria-pressed", "false");
+            flashTimers.delete(colorIndex);
+            resolve();
+          }, duration);
+          flashTimers.set(colorIndex, timer);
+        });
+      }
+
+      function wait(milliseconds) {
+        return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+      }
+
+      async function playSequence(items, slow, id) {
+        const flashDuration = slow ? 650 : 390;
+        const pauseDuration = slow ? 360 : 190;
+        await wait(slow ? 350 : 550);
+        for (const colorIndex of items) {
+          if (id !== runId) return;
+          await flashPad(colorIndex, flashDuration);
+          if (id !== runId) return;
+          await wait(pauseDuration);
+        }
+      }
+
+      async function beginRound(id) {
+        if (id !== runId) return;
+        sequence.push(Math.floor(Math.random() * pads.length));
+        currentRound = sequence.length;
+        playerPosition = 0;
+        phase = "playing";
+        turnStatus.textContent = `Ronda ${currentRound}. Observa la secuencia…`;
+        renderState();
+        await playSequence(sequence.slice(), false, id);
+        if (id !== runId || phase !== "playing") return;
+        phase = "input";
+        turnStatus.textContent = `Tu turno: repite los ${sequence.length} colores en orden.`;
+        renderState();
+      }
+
+      function startGame() {
+        runId++;
+        if (helpTimer !== null) {
+          window.clearInterval(helpTimer);
+          helpTimer = null;
+        }
+        helpModal.hidden = true;
+        const context = getAudioContext();
+        if (context && context.state === "suspended") context.resume().catch(() => {});
+        sequence = [];
+        playerPosition = 0;
+        currentRound = 0;
+        phase = "playing";
+        turnStatus.textContent = "¡Presta atención a la secuencia!";
+        renderState();
+        beginRound(runId);
+      }
+
+      function handlePadPress(colorIndex) {
+        if (phase !== "input") return;
+        flashPad(colorIndex, 180);
+        if (sequence[playerPosition] !== colorIndex) {
+          phase = "over";
+          turnStatus.textContent = `¡Se acabó! Llegaste a la ronda ${currentRound}. Pulsa «Nueva partida» para intentarlo otra vez.`;
+          renderState();
+          return;
+        }
+        playerPosition++;
+        if (playerPosition !== sequence.length) return;
+
+        phase = "playing";
+        if (currentRound > bestRound) {
+          bestRound = currentRound;
+          saveBestRound();
+        }
+        turnStatus.textContent = `¡Muy bien! Completaste la ronda ${currentRound}.`;
+        renderState();
+        const id = runId;
+        window.setTimeout(() => beginRound(id), 700);
+      }
+
+      function repeatSequence() {
+        if (phase !== "input" || sequence.length === 0) return;
+        phase = "help";
+        const id = ++runId;
+        helpCountdown.textContent = "La secuencia se repetirá en 5 segundos.";
+        helpModal.hidden = false;
+        helpModal.querySelector(".dialog").focus();
+        turnStatus.textContent = "La repetición está en preparación. Espera un momento…";
+        renderState();
+        let remaining = 5;
+        const countdown = window.setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            helpCountdown.textContent = `La secuencia se repetirá en ${remaining} segundo${remaining === 1 ? "" : "s"}.`;
+            return;
+          }
+          window.clearInterval(countdown);
+          helpTimer = null;
+          if (id !== runId || phase !== "help") return;
+          helpModal.hidden = true;
+          turnStatus.textContent = "¡Mira de nuevo! La secuencia va más despacio…";
+          phase = "playing";
+          renderState();
+          playSequence(sequence.slice(), true, id).then(() => {
+            if (id !== runId || phase !== "playing") return;
+            phase = "input";
+            turnStatus.textContent = `Tu turno: repite los ${sequence.length} colores en orden.`;
+            renderState();
+            helpButton.focus();
+          });
+        }, 1000);
+        helpTimer = countdown;
+      }
+
+      pads.forEach((pad) => {
+        pad.addEventListener("click", () => handlePadPress(Number(pad.dataset.color)));
+      });
+      document.addEventListener("keydown", (event) => {
+        const keyColors = { "1": 0, "2": 1, "3": 2, "4": 3 };
+        if (!Object.prototype.hasOwnProperty.call(keyColors, event.key)) return;
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.target instanceof Element &&
+            event.target.closest("input, textarea, select, button, a, [contenteditable='true']")) return;
+        event.preventDefault();
+        handlePadPress(keyColors[event.key]);
+      });
+      startButton.addEventListener("click", startGame);
+      helpButton.addEventListener("click", repeatSequence);
+
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          feedbackForm.reset();
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por compartir tu opinión! ♥";
+        } catch (error) {
+          console.error("No se pudo enviar la opinión.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+
+      bestRound = loadBestRound();
+      renderState();
+    })();
+  </script>
+</body>
+</html>
