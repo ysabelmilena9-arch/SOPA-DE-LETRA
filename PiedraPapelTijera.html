@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Piedra, Papel o Tijera Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      --line: #dbe3ec;
+      --green: #238567;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #6c91cd; outline-offset: 3px; }
+
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+
+    .page {
+      width: min(100%, 820px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.joker { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+    .button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 5vw, 2.6rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    .title span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 18px; color: var(--muted); text-align: center; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 11px 8px;
+      border: 1px solid #e4edf4;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .86);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .82rem; }
+    .stat strong { display: block; margin-top: 4px; font-size: clamp(.95rem, 3.5vw, 1.2rem); }
+
+    .storage-message {
+      margin: 0 0 12px;
+      color: #a33245;
+      font-size: .9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .game-panel {
+      padding: clamp(14px, 3vw, 24px);
+      border: 3px solid #fff;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      margin: 0 auto 18px;
+      max-width: 580px;
+    }
+    .hand-card {
+      display: grid;
+      min-height: 125px;
+      align-content: center;
+      justify-items: center;
+      gap: 5px;
+      padding: 12px;
+      border: 2px solid #fff;
+      border-radius: 22px;
+      background: #eaf5ff;
+      box-shadow: 0 7px 0 #cddfeb;
+      text-align: center;
+    }
+    .hand-card.computer-hand { background: #ffe8ee; box-shadow: 0 7px 0 #f0c4d0; }
+    .hand-label { color: var(--muted); font-size: .85rem; font-weight: 800; }
+    .hand-emoji { font-size: clamp(2.8rem, 10vw, 4.2rem); line-height: 1.1; }
+    .hand-name { font-weight: 800; }
+    .versus { color: var(--pink-dark); font-size: 1.2rem; font-weight: 900; }
+
+    .game-status {
+      min-height: 30px;
+      margin: 8px 0 18px;
+      color: var(--ink);
+      font-weight: 800;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .game-status[data-result="win"] { color: var(--mint-dark); }
+    .game-status[data-result="loss"] { color: #b83e58; }
+    .game-status[data-result="draw"] { color: #806218; }
+
+    .choice-prompt {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .choice-card {
+      display: flex;
+      min-width: 0;
+      min-height: 150px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 8px;
+      border: 2px solid #fff;
+      border-radius: 23px;
+      color: var(--ink);
+      background: #eaf5ff;
+      box-shadow: 0 7px 0 #cddfeb;
+      cursor: pointer;
+      font-weight: 900;
+      transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+    }
+    .choice-card[data-choice="papel"] { background: #e2f6ec; box-shadow: 0 7px 0 #c5e7d5; }
+    .choice-card[data-choice="tijera"] { background: #fff3d4; box-shadow: 0 7px 0 #eddbab; }
+    .choice-card:hover:not(:disabled) { filter: brightness(.98); transform: translateY(-3px); }
+    .choice-card:active:not(:disabled) { transform: translateY(3px) scale(.97); }
+    .choice-card:disabled { cursor: not-allowed; opacity: .65; }
+    .choice-emoji { font-size: clamp(2.6rem, 9vw, 3.8rem); line-height: 1; }
+    .choice-name { font-size: clamp(1rem, 3vw, 1.2rem); }
+    .choice-card.is-picked { animation: choice-pop .36s ease-out; }
+    @keyframes choice-pop {
+      0% { transform: scale(.92); }
+      65% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .prediction-message {
+      margin: 16px 0 0;
+      padding: 12px 14px;
+      border: 1px solid #f0d47a;
+      border-radius: 14px;
+      color: #67420c;
+      background: #fff7db;
+      font-weight: 800;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    [hidden] { display: none !important; }
+    .overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #18243a88;
+    }
+    .dialog {
+      width: min(100%, 390px);
+      padding: 22px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: #fffefa;
+      box-shadow: 0 20px 60px #17283e55;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 8px; }
+    .quick-ad {
+      display: grid;
+      min-height: 250px;
+      place-items: center;
+      width: 300px;
+      max-width: 100%;
+      margin: 14px auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #f6f7fa;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { margin: 8px 0 0; color: var(--pink-dark); font-size: 1.1rem; font-weight: 900; }
+
+    .feedback-card {
+      width: min(100%, 760px);
+      margin: 24px auto 16px;
+      padding: clamp(18px, 3vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fffefa;
+      box-shadow: 0 10px 28px #23304712;
+    }
+
+    .feedback-card h2 {
+      margin: 0 0 18px;
+      color: #000000;
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      text-align: center;
+    }
+
+    form[name="opiniones-sopa"] {
+      display: grid;
+      gap: 14px;
+    }
+
+    .feedback-field {
+      display: grid;
+      gap: 6px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .feedback-field input,
+    .feedback-field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #ffffff;
+      font: inherit;
+      font-weight: 400;
+    }
+
+    .feedback-field textarea { min-height: 120px; resize: vertical; }
+    .feedback-stars { margin: 0; padding: 0; border: 0; }
+    .feedback-stars legend {
+      width: 100%;
+      margin-bottom: 5px;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+    }
+    .rating-stars { display: flex; justify-content: flex-start; gap: 4px; }
+    .feedback-invitation { margin: 0; color: var(--ink); font-weight: 700; text-align: center; }
+    .rating-star {
+      padding: 0 3px;
+      border: 0;
+      color: #b8c0ca;
+      background: transparent;
+      cursor: pointer;
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+    .rating-star.is-active { color: #e6ad23; }
+    .rating-star:focus-visible { outline: 2px solid #e6ad23; outline-offset: 2px; }
+    .feedback-status {
+      min-height: 1.5em;
+      margin: 0;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+    }
+    .feedback-status[data-state="success"] { color: var(--green); }
+    .feedback-status[data-state="error"] { color: #a33245; }
+
+    @media (max-width: 600px) {
+      .page { padding-right: 10px; padding-left: 10px; }
+      .topbar { gap: 6px; }
+      .topbar .button { min-height: 39px; padding: 8px 9px; font-size: .78rem; white-space: nowrap; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .game-panel { padding: 14px 10px; }
+      .arena { gap: 8px; }
+      .hand-card { min-height: 110px; padding: 8px 4px; }
+      .choice-grid { gap: 8px; }
+      .choice-card { min-height: 128px; padding: 12px 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .choice-card.is-picked { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación y predicción">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+      <button class="button joker" id="prediction-button" type="button">Predicción segura 🔮</button>
+    </nav>
+
+    <h1 class="title">Piedra, Papel o Tijera <span>Isa ♥</span></h1>
+    <p class="subtitle">Elige tu jugada y compite contra la computadora.</p>
+
+    <section class="stats" aria-label="Marcador y récords">
+      <div class="stat"><span>Jugador</span><strong id="player-score">0</strong></div>
+      <div class="stat"><span>Computadora</span><strong id="computer-score">0</strong></div>
+      <div class="stat"><span>Racha actual 🔥</span><strong id="streak-stat">0</strong></div>
+      <div class="stat"><span>Récord máximo 🏆</span><strong id="best-streak-stat">0</strong></div>
+    </section>
+    <p class="storage-message" id="storage-message" role="status" hidden></p>
+
+    <section class="game-panel" aria-label="Partida de Piedra, Papel o Tijera">
+      <div class="arena" aria-live="polite">
+        <div class="hand-card">
+          <span class="hand-label">Tú</span>
+          <span class="hand-emoji" id="player-emoji" aria-hidden="true">❔</span>
+          <span class="hand-name" id="player-choice-name">Elige una opción</span>
+        </div>
+        <span class="versus" aria-hidden="true">VS</span>
+        <div class="hand-card computer-hand">
+          <span class="hand-label">Computadora</span>
+          <span class="hand-emoji" id="computer-emoji" aria-hidden="true">🤖</span>
+          <span class="hand-name" id="computer-choice-name">Lista para jugar</span>
+        </div>
+      </div>
+      <p class="game-status" id="game-status" role="status" aria-live="polite">Toca una tarjeta para comenzar.</p>
+      <p class="choice-prompt">¿Qué eliges?</p>
+      <div class="choice-grid" id="choice-grid" role="group" aria-label="Elige piedra, papel o tijera">
+        <button class="choice-card" type="button" data-choice="piedra" aria-label="Elegir Piedra">
+          <span class="choice-emoji" aria-hidden="true">🪨</span>
+          <span class="choice-name">Piedra</span>
+        </button>
+        <button class="choice-card" type="button" data-choice="papel" aria-label="Elegir Papel">
+          <span class="choice-emoji" aria-hidden="true">📄</span>
+          <span class="choice-name">Papel</span>
+        </button>
+        <button class="choice-card" type="button" data-choice="tijera" aria-label="Elegir Tijera">
+          <span class="choice-emoji" aria-hidden="true">✂️</span>
+          <span class="choice-name">Tijera</span>
+        </button>
+      </div>
+      <p class="prediction-message" id="prediction-message" role="status" aria-live="polite" hidden></p>
+    </section>
+  </main>
+
+  <div class="ad-slot" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-sopa" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="Piedra Papel o Tijera" />
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos si te gustaría que cambiemos o agreguemos algo..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="prediction-modal" role="dialog" aria-modal="true" aria-labelledby="prediction-title" aria-describedby="prediction-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="prediction-title">Predicción segura 🔮</h2>
+      <div class="quick-ad" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="prediction-countdown" aria-live="polite">La predicción estará lista en 5 segundos.</p>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const choices = [
+        { id: "piedra", name: "Piedra", emoji: "🪨" },
+        { id: "papel", name: "Papel", emoji: "📄" },
+        { id: "tijera", name: "Tijera", emoji: "✂️" }
+      ];
+      const defeats = { piedra: "tijera", papel: "piedra", tijera: "papel" };
+      const storageKey = "isa-piedra-papel-tijera-records-v1";
+      const choiceButtons = [...document.querySelectorAll(".choice-card")];
+      const predictionButton = document.getElementById("prediction-button");
+      const predictionModal = document.getElementById("prediction-modal");
+      const predictionCountdown = document.getElementById("prediction-countdown");
+      const predictionMessage = document.getElementById("prediction-message");
+      const gameStatus = document.getElementById("game-status");
+      const playerEmoji = document.getElementById("player-emoji");
+      const playerChoiceName = document.getElementById("player-choice-name");
+      const computerEmoji = document.getElementById("computer-emoji");
+      const computerChoiceName = document.getElementById("computer-choice-name");
+      const playerScoreElement = document.getElementById("player-score");
+      const computerScoreElement = document.getElementById("computer-score");
+      const streakStat = document.getElementById("streak-stat");
+      const bestStreakStat = document.getElementById("best-streak-stat");
+      const storageMessage = document.getElementById("storage-message");
+
+      let playerScore = 0;
+      let computerScore = 0;
+      let streak = 0;
+      let bestStreak = 0;
+      let nextComputerChoice = null;
+      let predictionInProgress = false;
+      let predictionInterval = null;
+
+      function showStorageError(message, error) {
+        console.error(message, error);
+        storageMessage.hidden = false;
+        storageMessage.textContent = "No se pudieron guardar o leer tus récords en este navegador.";
+      }
+
+      function loadRecords() {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (!saved) return { playerScore: 0, computerScore: 0, streak: 0, bestStreak: 0 };
+          const parsed = JSON.parse(saved);
+          if (!parsed ||
+              !Number.isInteger(parsed.playerScore) || parsed.playerScore < 0 ||
+              !Number.isInteger(parsed.computerScore) || parsed.computerScore < 0 ||
+              !Number.isInteger(parsed.streak) || parsed.streak < 0 ||
+              !Number.isInteger(parsed.bestStreak) || parsed.bestStreak < parsed.streak) {
+            throw new Error("Los récords guardados no tienen un formato válido.");
+          }
+          return parsed;
+        } catch (error) {
+          showStorageError("No se pudieron leer los récords de Piedra, Papel o Tijera.", error);
+          return { playerScore: 0, computerScore: 0, streak: 0, bestStreak: 0 };
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({
+            playerScore,
+            computerScore,
+            streak,
+            bestStreak
+          }));
+        } catch (error) {
+          showStorageError("No se pudieron guardar los récords de Piedra, Papel o Tijera.", error);
+        }
+      }
+
+      function updateStats() {
+        playerScoreElement.textContent = String(playerScore);
+        computerScoreElement.textContent = String(computerScore);
+        streakStat.textContent = String(streak);
+        bestStreakStat.textContent = String(bestStreak);
+      }
+
+      function choiceById(id) {
+        return choices.find((choice) => choice.id === id);
+      }
+
+      function getRoundResult(player, computer) {
+        if (player.id === computer.id) return "draw";
+        return defeats[player.id] === computer.id ? "win" : "loss";
+      }
+
+      function randomComputerChoice() {
+        return choices[Math.floor(Math.random() * choices.length)];
+      }
+
+      function getWinningChoice(computer) {
+        return choices.find((choice) => defeats[choice.id] === computer.id);
+      }
+
+      function playRound(playerId, button) {
+        if (predictionInProgress) return;
+        const player = choiceById(playerId);
+        if (!player) return;
+
+        const computer = nextComputerChoice || randomComputerChoice();
+        nextComputerChoice = null;
+        predictionMessage.hidden = true;
+        predictionMessage.textContent = "";
+        predictionButton.disabled = false;
+        playerEmoji.textContent = player.emoji;
+        playerChoiceName.textContent = player.name;
+        computerEmoji.textContent = computer.emoji;
+        computerChoiceName.textContent = computer.name;
+        gameStatus.removeAttribute("data-result");
+
+        const result = getRoundResult(player, computer);
+        if (result === "win") {
+          playerScore++;
+          streak++;
+          bestStreak = Math.max(bestStreak, streak);
+          gameStatus.textContent = `¡Ganaste esta ronda! ${player.name} vence a ${computer.name}.`;
+          gameStatus.dataset.result = "win";
+        } else if (result === "loss") {
+          computerScore++;
+          streak = 0;
+          gameStatus.textContent = `Esta vez ganó la computadora: ${computer.name} vence a ${player.name}.`;
+          gameStatus.dataset.result = "loss";
+        } else {
+          streak = 0;
+          gameStatus.textContent = `¡Empate! Los dos eligieron ${player.name}.`;
+          gameStatus.dataset.result = "draw";
+        }
+
+        choiceButtons.forEach((choiceButton) => choiceButton.classList.remove("is-picked"));
+        void button.offsetWidth;
+        button.classList.add("is-picked");
+        updateStats();
+        saveRecords();
+      }
+
+      function showPrediction() {
+        if (predictionInProgress || nextComputerChoice || predictionInterval !== null) return;
+        predictionInProgress = true;
+        predictionButton.disabled = true;
+        choiceButtons.forEach((button) => {
+          button.disabled = true;
+        });
+
+        let remaining = 5;
+        predictionCountdown.textContent = `La predicción estará lista en ${remaining} segundos.`;
+        predictionModal.hidden = false;
+        predictionModal.querySelector(".dialog").focus();
+
+        predictionInterval = window.setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            predictionCountdown.textContent = `La predicción estará lista en ${remaining} segundos.`;
+            return;
+          }
+
+          window.clearInterval(predictionInterval);
+          predictionInterval = null;
+          predictionModal.hidden = true;
+          predictionInProgress = false;
+          nextComputerChoice = randomComputerChoice();
+          const counterChoice = getWinningChoice(nextComputerChoice);
+          predictionMessage.textContent =
+            `La computadora sacará ${nextComputerChoice.emoji} ${nextComputerChoice.name} en la próxima ronda. ` +
+            `Elige ${counterChoice.emoji} ${counterChoice.name} para ganarle.`;
+          predictionMessage.hidden = false;
+          choiceButtons.forEach((button) => {
+            button.disabled = false;
+          });
+          document.querySelector(`[data-choice="${counterChoice.id}"]`).focus();
+        }, 1000);
+      }
+
+      predictionButton.addEventListener("click", showPrediction);
+      choiceButtons.forEach((button) => {
+        button.addEventListener("click", () => playRound(button.dataset.choice, button));
+      });
+
+      const records = loadRecords();
+      playerScore = records.playerScore;
+      computerScore = records.computerScore;
+      streak = records.streak;
+      bestStreak = records.bestStreak;
+      updateStats();
+
+      const feedbackForm = document.querySelector('form[name="opiniones-sopa"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingGroup = feedbackForm.querySelector(".rating-stars");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+
+      function renderRatingStars(highlightValue) {
+        const selectedValue = Number(feedbackRating.value) || 0;
+        const visibleValue = highlightValue === undefined ? selectedValue : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visibleValue);
+          star.setAttribute("aria-pressed", String(value === selectedValue));
+        });
+      }
+
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+
+      ratingGroup.addEventListener("mouseleave", () => renderRatingStars());
+      ratingGroup.addEventListener("focusout", (event) => {
+        if (!ratingGroup.contains(event.relatedTarget)) renderRatingStars();
+      });
+
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) {
+            throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          }
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la calificación y sugerencia.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>3 en Raya Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      --line: #dbe3ec;
+      --green: #238567;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #6c91cd; outline-offset: 3px; }
+
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+
+    .page {
+      width: min(100%, 820px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.master { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+    .button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 5vw, 2.6rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    .title span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 18px; color: var(--muted); text-align: center; }
+
+    .mode-panel, .game-panel {
+      padding: clamp(14px, 3vw, 22px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+    .mode-panel { margin-bottom: 14px; }
+    .mode-title { margin: 0 0 10px; font-size: 1rem; text-align: center; }
+    .mode-options, .difficulty-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .selector-button {
+      min-height: 42px;
+      padding: 9px 13px;
+      border: 1px solid #dce5ed;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #f1f7fc;
+      cursor: pointer;
+      font-size: .92rem;
+      font-weight: 800;
+      transition: transform .15s, background .15s, border-color .15s;
+    }
+    .selector-button:hover { transform: translateY(-1px); }
+    .selector-button[aria-pressed="true"] {
+      border-color: #f0a8b7;
+      color: #a82f4b;
+      background: #ffe5eb;
+    }
+    .difficulty-panel { margin-top: 12px; }
+    .difficulty-title {
+      display: block;
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: .86rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .difficulty-button[aria-pressed="true"] {
+      border-color: #9dcbb5;
+      color: #176d53;
+      background: var(--mint);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 10px 7px;
+      border: 1px solid #e4edf4;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .9);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; font-weight: 700; }
+    .stat strong { display: block; margin-top: 3px; font-size: 1.15rem; }
+
+    .storage-message {
+      margin: 0 0 12px;
+      color: #a33245;
+      font-size: .9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .turn-status {
+      min-height: 28px;
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+    }
+    .board-wrap { width: min(100%, 460px); margin: 0 auto; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(8px, 2.5vw, 14px);
+      width: 100%;
+      aspect-ratio: 1;
+    }
+    .cell {
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      place-items: center;
+      padding: 0;
+      border: 2px solid #fff;
+      border-radius: 22px;
+      color: var(--ink);
+      background: #eaf5ff;
+      box-shadow: 0 6px 0 #cddfeb;
+      cursor: pointer;
+      font-size: clamp(2.6rem, 14vw, 5rem);
+      font-weight: 900;
+      line-height: 1;
+      transition: transform .14s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .cell:hover:not(:disabled) { transform: translateY(-2px); }
+    .cell:active:not(:disabled) { transform: translateY(2px) scale(.98); }
+    .cell:disabled { cursor: default; }
+    .cell.mark-x { color: var(--pink-dark); background: #fff0f4; }
+    .cell.mark-o { color: #438bb8; background: #eaf5ff; }
+    .cell.winning-cell {
+      border-color: #6dc49d;
+      color: #176d53;
+      background: #d7f3e7;
+      box-shadow: 0 0 0 3px #a4dfc2, 0 6px 0 #76c6a1;
+    }
+    .cell.master-cell {
+      border-color: #e6ad23;
+      box-shadow: 0 0 0 4px #f8d77a99, 0 6px 0 #dfbd5f;
+      animation: master-glow 1s ease-in-out infinite alternate;
+    }
+    @keyframes master-glow {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.08); }
+    }
+
+    .master-message {
+      margin: 16px 0 0;
+      padding: 10px 12px;
+      border: 1px solid #f0d47a;
+      border-radius: 13px;
+      color: #67420c;
+      background: #fff7db;
+      font-weight: 800;
+      text-align: center;
+    }
+    .game-actions { display: flex; justify-content: center; margin-top: 18px; }
+    .button.secondary { color: #43546b; background: #e7eef6; box-shadow: 0 4px 0 #cbd6e3; }
+    [hidden] { display: none !important; }
+
+    .overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #18243a88;
+    }
+    .dialog {
+      width: min(100%, 390px);
+      padding: 22px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: #fffefa;
+      box-shadow: 0 20px 60px #17283e55;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 8px; }
+    .quick-ad {
+      display: grid;
+      min-height: 250px;
+      place-items: center;
+      width: 300px;
+      max-width: 100%;
+      margin: 14px auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #f6f7fa;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { margin: 8px 0 0; color: var(--pink-dark); font-size: 1.1rem; font-weight: 900; }
+    .celebration {
+      margin: 8px 0 12px;
+      font-size: 2.4rem;
+      letter-spacing: .12em;
+      animation: celebrate .7s ease-in-out infinite alternate;
+    }
+    @keyframes celebrate {
+      from { transform: translateY(0) rotate(-3deg); }
+      to { transform: translateY(-4px) rotate(3deg); }
+    }
+    .result-text { margin: 0 0 18px; font-size: 1.25rem; font-weight: 900; line-height: 1.4; }
+
+    .feedback-card {
+      width: min(100%, 760px);
+      margin: 24px auto 16px;
+      padding: clamp(18px, 3vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fffefa;
+      box-shadow: 0 10px 28px #23304712;
+    }
+    .feedback-card h2 {
+      margin: 0 0 18px;
+      color: #000000;
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      text-align: center;
+    }
+    form[name="opiniones-sopa"] { display: grid; gap: 14px; }
+    .feedback-field { display: grid; gap: 6px; color: var(--ink); font-weight: 700; }
+    .feedback-field input,
+    .feedback-field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #ffffff;
+      font: inherit;
+      font-weight: 400;
+    }
+    .feedback-field textarea { min-height: 120px; resize: vertical; }
+    .feedback-stars { margin: 0; padding: 0; border: 0; }
+    .feedback-stars legend {
+      width: 100%;
+      margin-bottom: 5px;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+    }
+    .rating-stars { display: flex; justify-content: flex-start; gap: 4px; }
+    .feedback-invitation { margin: 0; color: var(--ink); font-weight: 700; text-align: center; }
+    .rating-star {
+      padding: 0 3px;
+      border: 0;
+      color: #b8c0ca;
+      background: transparent;
+      cursor: pointer;
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+    .rating-star.is-active { color: #e6ad23; }
+    .rating-star:focus-visible { outline: 2px solid #e6ad23; outline-offset: 2px; }
+    .feedback-status {
+      min-height: 1.5em;
+      margin: 0;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+    }
+    .feedback-status[data-state="success"] { color: var(--green); }
+    .feedback-status[data-state="error"] { color: #a33245; }
+
+    @media (max-width: 600px) {
+      .page { padding-right: 10px; padding-left: 10px; }
+      .topbar { gap: 6px; }
+      .topbar .button { min-height: 39px; padding: 8px 9px; font-size: .78rem; white-space: nowrap; }
+      .mode-panel, .game-panel { padding: 14px 10px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cell { border-radius: 16px; }
+      .cell.master-cell { box-shadow: 0 0 0 3px #f8d77a99, 0 5px 0 #dfbd5f; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .cell.master-cell, .celebration { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación y jugada maestra">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+      <button class="button master" id="master-button" type="button">Jugada maestra 💡</button>
+    </nav>
+
+    <h1 class="title">3 en Raya <span>Isa ♥</span></h1>
+    <p class="subtitle">Haz una línea de tres fichas antes que tu rival.</p>
+
+    <section class="mode-panel" aria-label="Modo de juego y dificultad">
+      <h2 class="mode-title">Elige cómo quieres jugar</h2>
+      <div class="mode-options" role="group" aria-label="Modo de juego">
+        <button class="selector-button" id="computer-mode" type="button" aria-pressed="true">🤖 Contra la Computadora</button>
+        <button class="selector-button" id="two-player-mode" type="button" aria-pressed="false">👥 2 Jugadores</button>
+      </div>
+      <div class="difficulty-panel" id="difficulty-panel">
+        <span class="difficulty-title">Nivel de la computadora</span>
+        <div class="difficulty-options" role="group" aria-label="Dificultad de la computadora">
+          <button class="selector-button difficulty-button" type="button" data-difficulty="easy" aria-pressed="true">Fácil</button>
+          <button class="selector-button difficulty-button" type="button" data-difficulty="medium" aria-pressed="false">Medio</button>
+          <button class="selector-button difficulty-button" type="button" data-difficulty="hard" aria-pressed="false">Difícil</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Marcador y récords">
+      <div class="stat"><span>Victorias de Isa</span><strong id="isa-wins">0</strong></div>
+      <div class="stat"><span id="rival-label">Victorias computadora</span><strong id="rival-wins">0</strong></div>
+      <div class="stat"><span>Empates</span><strong id="draw-count">0</strong></div>
+      <div class="stat"><span>Mejor racha 🏆</span><strong id="best-streak">0</strong></div>
+    </section>
+    <p class="storage-message" id="storage-message" role="status" hidden></p>
+
+    <section class="game-panel" aria-label="Tablero de 3 en Raya">
+      <p class="turn-status" id="turn-status" role="status" aria-live="polite"></p>
+      <div class="board-wrap">
+        <div class="board" id="board" role="group" aria-label="Tablero de tres por tres">
+          <button class="cell" type="button" data-cell="0" aria-label="Casilla 1 vacía"></button>
+          <button class="cell" type="button" data-cell="1" aria-label="Casilla 2 vacía"></button>
+          <button class="cell" type="button" data-cell="2" aria-label="Casilla 3 vacía"></button>
+          <button class="cell" type="button" data-cell="3" aria-label="Casilla 4 vacía"></button>
+          <button class="cell" type="button" data-cell="4" aria-label="Casilla 5 vacía"></button>
+          <button class="cell" type="button" data-cell="5" aria-label="Casilla 6 vacía"></button>
+          <button class="cell" type="button" data-cell="6" aria-label="Casilla 7 vacía"></button>
+          <button class="cell" type="button" data-cell="7" aria-label="Casilla 8 vacía"></button>
+          <button class="cell" type="button" data-cell="8" aria-label="Casilla 9 vacía"></button>
+        </div>
+      </div>
+      <p class="master-message" id="master-message" role="status" aria-live="polite" hidden></p>
+      <div class="game-actions">
+        <button class="button secondary" id="new-game-button" type="button">Nueva partida</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="ad-slot" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-sopa" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="3 en Raya" />
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos si te gustaría que cambiemos o agreguemos algo..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="master-modal" role="dialog" aria-modal="true" aria-labelledby="master-title" aria-describedby="master-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="master-title">Jugada maestra 💡</h2>
+      <div class="quick-ad" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="master-countdown" aria-live="polite">La jugada maestra estará lista en 5 segundos.</p>
+    </section>
+  </div>
+
+  <div class="overlay" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+    <section class="dialog" tabindex="-1">
+      <div class="celebration" aria-hidden="true">🎉 ✨ ⭐</div>
+      <h2 id="result-title">Fin de la partida</h2>
+      <p class="result-text" id="result-text"></p>
+      <button class="button" id="result-new-game" type="button">Jugar otra vez</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const winningLines = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+      ];
+      const storageKey = "isa-tres-en-raya-records-v1";
+      const cells = [...document.querySelectorAll(".cell")];
+      const computerModeButton = document.getElementById("computer-mode");
+      const twoPlayerModeButton = document.getElementById("two-player-mode");
+      const difficultyPanel = document.getElementById("difficulty-panel");
+      const difficultyButtons = [...document.querySelectorAll(".difficulty-button")];
+      const masterButton = document.getElementById("master-button");
+      const masterModal = document.getElementById("master-modal");
+      const masterCountdown = document.getElementById("master-countdown");
+      const masterMessage = document.getElementById("master-message");
+      const newGameButton = document.getElementById("new-game-button");
+      const resultModal = document.getElementById("result-modal");
+      const resultTitle = document.getElementById("result-title");
+      const resultText = document.getElementById("result-text");
+      const resultNewGameButton = document.getElementById("result-new-game");
+      const turnStatus = document.getElementById("turn-status");
+      const isaWinsElement = document.getElementById("isa-wins");
+      const rivalWinsElement = document.getElementById("rival-wins");
+      const rivalLabel = document.getElementById("rival-label");
+      const drawCountElement = document.getElementById("draw-count");
+      const bestStreakElement = document.getElementById("best-streak");
+      const storageMessage = document.getElementById("storage-message");
+
+      let board = Array(9).fill(null);
+      let currentPlayer = "X";
+      let gameMode = "computer";
+      let difficulty = "easy";
+      let gameOver = false;
+      let computerThinking = false;
+      let hintInProgress = false;
+      let hintInterval = null;
+      let computerTimeout = null;
+      let winningCells = [];
+      let masterCell = null;
+      let isaWins = 0;
+      let computerWins = 0;
+      let player2Wins = 0;
+      let draws = 0;
+      let currentStreak = 0;
+      let bestStreak = 0;
+
+      function showStorageError(message, error) {
+        console.error(message, error);
+        storageMessage.hidden = false;
+        storageMessage.textContent = "No se pudieron guardar o leer tus récords en este navegador.";
+      }
+
+      function loadRecords() {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (!saved) {
+            return { isaWins: 0, computerWins: 0, player2Wins: 0, draws: 0, currentStreak: 0, bestStreak: 0 };
+          }
+          const parsed = JSON.parse(saved);
+          const fields = ["isaWins", "computerWins", "player2Wins", "draws", "currentStreak", "bestStreak"];
+          if (!parsed || fields.some((field) => !Number.isInteger(parsed[field]) || parsed[field] < 0) ||
+              parsed.bestStreak < parsed.currentStreak) {
+            throw new Error("Los récords guardados no tienen un formato válido.");
+          }
+          return parsed;
+        } catch (error) {
+          showStorageError("No se pudieron leer los récords de 3 en Raya.", error);
+          return { isaWins: 0, computerWins: 0, player2Wins: 0, draws: 0, currentStreak: 0, bestStreak: 0 };
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({
+            isaWins,
+            computerWins,
+            player2Wins,
+            draws,
+            currentStreak,
+            bestStreak
+          }));
+        } catch (error) {
+          showStorageError("No se pudieron guardar los récords de 3 en Raya.", error);
+        }
+      }
+
+      function updateStats() {
+        isaWinsElement.textContent = String(isaWins);
+        rivalWinsElement.textContent = String(gameMode === "computer" ? computerWins : player2Wins);
+        rivalLabel.textContent = gameMode === "computer" ? "Victorias computadora" : "Victorias Jugador 2";
+        drawCountElement.textContent = String(draws);
+        bestStreakElement.textContent = String(bestStreak);
+      }
+
+      function findWinningLine(mark, currentBoard = board) {
+        return winningLines.find((line) => line.every((index) => currentBoard[index] === mark)) || null;
+      }
+
+      function findWinningMove(mark, currentBoard = board) {
+        for (let index = 0; index < currentBoard.length; index++) {
+          if (currentBoard[index] !== null) continue;
+          currentBoard[index] = mark;
+          const line = findWinningLine(mark, currentBoard);
+          currentBoard[index] = null;
+          if (line) return index;
+        }
+        return null;
+      }
+
+      function isBoardFull(currentBoard) {
+        return currentBoard.every((mark) => mark !== null);
+      }
+
+      function getWinner(currentBoard) {
+        for (const mark of ["X", "O"]) {
+          if (findWinningLine(mark, currentBoard)) return mark;
+        }
+        return null;
+      }
+
+      function minimax(currentBoard, maximizing, depth) {
+        const winner = getWinner(currentBoard);
+        if (winner === "O") return 10 - depth;
+        if (winner === "X") return depth - 10;
+        if (isBoardFull(currentBoard)) return 0;
+
+        if (maximizing) {
+          let bestScore = -Infinity;
+          for (let index = 0; index < currentBoard.length; index++) {
+            if (currentBoard[index] !== null) continue;
+            currentBoard[index] = "O";
+            bestScore = Math.max(bestScore, minimax(currentBoard, false, depth + 1));
+            currentBoard[index] = null;
+          }
+          return bestScore;
+        }
+
+        let bestScore = Infinity;
+        for (let index = 0; index < currentBoard.length; index++) {
+          if (currentBoard[index] !== null) continue;
+          currentBoard[index] = "X";
+          bestScore = Math.min(bestScore, minimax(currentBoard, true, depth + 1));
+          currentBoard[index] = null;
+        }
+        return bestScore;
+      }
+
+      function chooseHardMove() {
+        let bestScore = -Infinity;
+        let bestMoves = [];
+        for (let index = 0; index < board.length; index++) {
+          if (board[index] !== null) continue;
+          board[index] = "O";
+          const score = minimax(board, false, 1);
+          board[index] = null;
+          if (score > bestScore) {
+            bestScore = score;
+            bestMoves = [index];
+          } else if (score === bestScore) {
+            bestMoves.push(index);
+          }
+        }
+        return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+      }
+
+      function chooseComputerMove() {
+        const available = board.map((mark, index) => mark === null ? index : null)
+          .filter((index) => index !== null);
+        if (difficulty === "easy") {
+          return available[Math.floor(Math.random() * available.length)];
+        }
+        const winningMove = findWinningMove("O");
+        if (winningMove !== null) return winningMove;
+        const blockingMove = findWinningMove("X");
+        if (blockingMove !== null) return blockingMove;
+        if (difficulty === "hard") return chooseHardMove();
+        if (board[4] === null && Math.random() < .75) return 4;
+        const openCorners = [0, 2, 6, 8].filter((index) => board[index] === null);
+        if (openCorners.length) return openCorners[Math.floor(Math.random() * openCorners.length)];
+        return available[Math.floor(Math.random() * available.length)];
+      }
+
+      function getMasterMove() {
+        const winningMove = findWinningMove(currentPlayer);
+        if (winningMove !== null) return { index: winningMove, reason: "ganar la partida" };
+        const opponent = currentPlayer === "X" ? "O" : "X";
+        const blockingMove = findWinningMove(opponent);
+        if (blockingMove !== null) return { index: blockingMove, reason: "bloquear al rival" };
+        if (board[4] === null) return { index: 4, reason: "controlar el centro" };
+        const openCorners = [0, 2, 6, 8].filter((index) => board[index] === null);
+        if (openCorners.length) return { index: openCorners[0], reason: "ocupar una esquina" };
+        const openSide = [1, 3, 5, 7].find((index) => board[index] === null);
+        return openSide === undefined ? null : { index: openSide, reason: "ocupar un lado" };
+      }
+
+      function updateTurnStatus() {
+        if (gameOver) return;
+        if (hintInProgress) {
+          turnStatus.textContent = "Tu jugada maestra estará lista en un momento…";
+        } else if (computerThinking) {
+          turnStatus.textContent = "La computadora está pensando…";
+        } else if (gameMode === "two-player") {
+          turnStatus.textContent = currentPlayer === "X" ? "Turno de Jugador 1 · ❌" : "Turno de Jugador 2 · ⭕";
+        } else {
+          turnStatus.textContent = "Tu turno · ❌";
+        }
+      }
+
+      function renderBoard() {
+        cells.forEach((cell, index) => {
+          const mark = board[index];
+          cell.textContent = mark === "X" ? "❌" : mark === "O" ? "⭕" : "";
+          cell.classList.toggle("mark-x", mark === "X");
+          cell.classList.toggle("mark-o", mark === "O");
+          cell.classList.toggle("winning-cell", winningCells.includes(index));
+          cell.classList.toggle("master-cell", masterCell === index && !gameOver);
+          const label = mark === "X" ? "ficha X" : mark === "O" ? "ficha O" : "vacía";
+          const extra = winningCells.includes(index) ? ", parte de la línea ganadora" :
+            masterCell === index ? ", jugada maestra sugerida" : "";
+          cell.setAttribute("aria-label", `Casilla ${index + 1}, ${label}${extra}`);
+          cell.disabled = gameOver || computerThinking || hintInProgress || mark !== null ||
+            (gameMode === "computer" && currentPlayer === "O");
+        });
+        masterButton.disabled = gameOver || computerThinking || hintInProgress;
+        updateTurnStatus();
+      }
+
+      function showResult(winner) {
+        if (winner === "X") {
+          resultTitle.textContent = "¡Línea de tres! 🎉";
+          resultText.textContent = "¡Felicidades Isa, ganaste! 🎉";
+        } else if (winner === "O" && gameMode === "two-player") {
+          resultTitle.textContent = "¡Línea de tres! 🎉";
+          resultText.textContent = "¡Felicidades Jugador 2, ganaste! 🎉";
+        } else if (winner === "O") {
+          resultTitle.textContent = "Fin de la partida";
+          resultText.textContent = "Esta vez ganó la computadora 🤖";
+        } else {
+          resultTitle.textContent = "¡Empate! 🤝";
+          resultText.textContent = "¡Buena partida! Nadie logró hacer una línea.";
+        }
+        resultModal.hidden = false;
+        resultModal.querySelector(".dialog").focus();
+      }
+
+      function finishGame(winner, line) {
+        gameOver = true;
+        winningCells = line || [];
+        masterCell = null;
+        masterMessage.hidden = true;
+        if (computerTimeout !== null) {
+          window.clearTimeout(computerTimeout);
+          computerTimeout = null;
+        }
+
+        if (winner === "X") {
+          isaWins++;
+          currentStreak++;
+          bestStreak = Math.max(bestStreak, currentStreak);
+        } else if (winner === "O") {
+          if (gameMode === "two-player") player2Wins++;
+          else computerWins++;
+          currentStreak = 0;
+        } else {
+          draws++;
+          currentStreak = 0;
+        }
+
+        updateStats();
+        saveRecords();
+        renderBoard();
+        showResult(winner);
+      }
+
+      function scheduleComputerMove() {
+        computerThinking = true;
+        renderBoard();
+        computerTimeout = window.setTimeout(() => {
+          computerTimeout = null;
+          computerThinking = false;
+          const move = chooseComputerMove();
+          if (move !== undefined && move !== null) makeMove(move);
+        }, 420);
+      }
+
+      function makeMove(index) {
+        if (gameOver || hintInProgress || board[index] !== null) return;
+        board[index] = currentPlayer;
+        masterCell = null;
+        masterMessage.hidden = true;
+
+        const line = findWinningLine(currentPlayer);
+        if (line) {
+          finishGame(currentPlayer, line);
+          return;
+        }
+        if (isBoardFull(board)) {
+          finishGame(null, []);
+          return;
+        }
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        renderBoard();
+        if (gameMode === "computer" && currentPlayer === "O") scheduleComputerMove();
+      }
+
+      function resetBoard() {
+        if (computerTimeout !== null) {
+          window.clearTimeout(computerTimeout);
+          computerTimeout = null;
+        }
+        if (hintInterval !== null) {
+          window.clearInterval(hintInterval);
+          hintInterval = null;
+        }
+        hintInProgress = false;
+        computerThinking = false;
+        gameOver = false;
+        board = Array(9).fill(null);
+        currentPlayer = "X";
+        winningCells = [];
+        masterCell = null;
+        masterMessage.hidden = true;
+        resultModal.hidden = true;
+        renderBoard();
+      }
+
+      function setMode(mode) {
+        if (hintInProgress || gameMode === mode) return;
+        gameMode = mode;
+        computerModeButton.setAttribute("aria-pressed", String(mode === "computer"));
+        twoPlayerModeButton.setAttribute("aria-pressed", String(mode === "two-player"));
+        difficultyPanel.hidden = mode !== "computer";
+        updateStats();
+        resetBoard();
+      }
+
+      function setDifficulty(value) {
+        if (hintInProgress || difficulty === value) return;
+        difficulty = value;
+        difficultyButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.difficulty === value));
+        });
+        resetBoard();
+      }
+
+      function showMasterHint() {
+        if (gameOver || computerThinking || hintInProgress || hintInterval !== null) return;
+        hintInProgress = true;
+        masterCell = null;
+        masterMessage.hidden = true;
+        renderBoard();
+
+        let remaining = 5;
+        masterCountdown.textContent = `La jugada maestra estará lista en ${remaining} segundos.`;
+        masterModal.hidden = false;
+        masterModal.querySelector(".dialog").focus();
+
+        hintInterval = window.setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            masterCountdown.textContent = `La jugada maestra estará lista en ${remaining} segundos.`;
+            return;
+          }
+
+          window.clearInterval(hintInterval);
+          hintInterval = null;
+          masterModal.hidden = true;
+          hintInProgress = false;
+          const suggestion = getMasterMove();
+          if (!suggestion) {
+            renderBoard();
+            return;
+          }
+          masterCell = suggestion.index;
+          masterMessage.textContent =
+            `Jugada maestra: casilla ${suggestion.index + 1} para ${suggestion.reason}.`;
+          masterMessage.hidden = false;
+          renderBoard();
+          cells[suggestion.index].focus();
+        }, 1000);
+      }
+
+      computerModeButton.addEventListener("click", () => setMode("computer"));
+      twoPlayerModeButton.addEventListener("click", () => setMode("two-player"));
+      difficultyButtons.forEach((button) => {
+        button.addEventListener("click", () => setDifficulty(button.dataset.difficulty));
+      });
+      cells.forEach((cell) => {
+        cell.addEventListener("click", () => {
+          if (gameMode === "computer" && currentPlayer !== "X") return;
+          makeMove(Number(cell.dataset.cell));
+        });
+      });
+      masterButton.addEventListener("click", showMasterHint);
+      newGameButton.addEventListener("click", resetBoard);
+      resultNewGameButton.addEventListener("click", resetBoard);
+
+      const records = loadRecords();
+      isaWins = records.isaWins;
+      computerWins = records.computerWins;
+      player2Wins = records.player2Wins;
+      draws = records.draws;
+      currentStreak = records.currentStreak;
+      bestStreak = records.bestStreak;
+      computerModeButton.setAttribute("aria-pressed", "true");
+      twoPlayerModeButton.setAttribute("aria-pressed", "false");
+      difficultyButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.difficulty === difficulty));
+      });
+      updateStats();
+      renderBoard();
+
+      const feedbackForm = document.querySelector('form[name="opiniones-sopa"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingGroup = feedbackForm.querySelector(".rating-stars");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+
+      function renderRatingStars(highlightValue) {
+        const selectedValue = Number(feedbackRating.value) || 0;
+        const visibleValue = highlightValue === undefined ? selectedValue : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visibleValue);
+          star.setAttribute("aria-pressed", String(value === selectedValue));
+        });
+      }
+
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+
+      ratingGroup.addEventListener("mouseleave", () => renderRatingStars());
+      ratingGroup.addEventListener("focusout", (event) => {
+        if (!ratingGroup.contains(event.relatedTarget)) renderRatingStars();
+      });
+
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) {
+            throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          }
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la calificación y sugerencia.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
