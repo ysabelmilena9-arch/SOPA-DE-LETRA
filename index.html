@@ -1718,7 +1718,10 @@
         game.hidden = false;
         if (completionModalOpen) launchConfetti();
         startTimer();
-        window.location.hash = "juego";
+        const gameUrl = new URL(window.location.href);
+        gameUrl.searchParams.delete("menu");
+        gameUrl.hash = "juego";
+        window.history.replaceState(null, "", gameUrl.href);
         document.getElementById("juego").scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
@@ -1729,7 +1732,10 @@
         gameMenu.hidden = false;
         clickStartCell = null;
         pointerStart = null;
-        window.location.hash = "";
+        const menuUrl = new URL(window.location.href);
+        menuUrl.searchParams.set("menu", "1");
+        menuUrl.hash = "";
+        window.history.replaceState(null, "", menuUrl.href);
         window.scrollTo({ top: 0, behavior: "smooth" });
         document.getElementById("sopa-menu-button").focus();
       });
@@ -1862,6 +1868,11 @@
       document.addEventListener("pointercancel", finishSelection);
 
       restoreProgress();
+      if (new URLSearchParams(window.location.search).get("menu") === "1") {
+        cover.hidden = true;
+        gameMenu.hidden = false;
+        game.hidden = true;
+      }
     })();
   </script>
 </body>
