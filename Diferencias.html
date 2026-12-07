@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fdf2f8">
+  <meta name="description" content="Encuentra las siete diferencias en escenas ilustradas y pastel.">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch((error) => {
+        console.error("No se pudo registrar el modo sin conexión.", error);
+      });
+    }
+  </script>
+  <title>Las 7 Diferencias Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #263248;
+      --muted: #6d7888;
+      --pink: #f3a5bd;
+      --pink-dark: #df4d70;
+      --blue: #9bd5f1;
+      --yellow: #f6d87d;
+      --mint: #a9dec4;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+    button, a, input, textarea { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #6c91cd;
+      outline-offset: 3px;
+    }
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe, .quick-ad iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+    .page {
+      width: min(100%, 900px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 18px; }
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: #e85c7b;
+      box-shadow: 0 4px 0 #cb4564;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+      touch-action: manipulation;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.gold { color: #67420c; background: var(--yellow); box-shadow: 0 4px 0 #dfbd5f; }
+    .button.secondary { color: #176d53; background: var(--mint); box-shadow: 0 4px 0 #8bc7a8; }
+    .button:disabled { opacity: .58; cursor: not-allowed; transform: none; }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.9rem, 7vw, 2.8rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    h1 span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 20px; color: var(--muted); text-align: center; line-height: 1.5; }
+    .level-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 0 auto 14px; }
+    .level-button {
+      width: 39px;
+      height: 39px;
+      border: 2px solid #fff;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #ffffffb8;
+      box-shadow: 0 3px 9px #d5aeb222;
+      cursor: pointer;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+    .level-button[aria-pressed="true"] { border-color: #e85c7b; background: #fff0f4; }
+    .level-button:disabled { opacity: .45; cursor: not-allowed; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 10px 7px;
+      border: 2px solid #fff;
+      border-radius: 15px;
+      background: #ffffffa8;
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .78rem; }
+    .stat strong { display: block; margin-top: 3px; font-size: 1.08rem; }
+    .game-panel {
+      padding: clamp(10px, 2.6vw, 20px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: #ffffff9c;
+      box-shadow: 0 14px 38px #d5aeb233;
+    }
+    .scene-heading { margin: 0 0 10px; text-align: center; font: 800 1rem Georgia, serif; }
+    .scene-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .scene-card {
+      min-width: 0;
+      padding: 8px;
+      border: 2px solid #fff;
+      border-radius: 19px;
+      background: linear-gradient(145deg, #fff4f7, #f1f9ff);
+      box-shadow: 0 5px 15px #8faac21c;
+    }
+    .scene-card h2 { margin: 2px 0 6px; color: #526178; font-size: .88rem; text-align: center; }
+    .scene-svg {
+      display: block;
+      width: 100%;
+      aspect-ratio: 9 / 7;
+      overflow: hidden;
+      border: 1px solid #ffffffdb;
+      border-radius: 13px;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .hotspot { fill: #000; fill-opacity: 0; stroke: transparent; stroke-width: 3; pointer-events: all; cursor: pointer; }
+    .hotspot:focus-visible { fill-opacity: .12; stroke: #5274b8; outline: none; }
+    .result-ring { fill: none; stroke: #4bc58a; stroke-width: 5; filter: drop-shadow(0 0 5px #36cd85); pointer-events: none; }
+    .hint-ring { fill: #ffd87522; stroke: #e0a51c; stroke-width: 5; stroke-dasharray: 6 3; filter: drop-shadow(0 0 5px #edbd43); pointer-events: none; animation: pulse 1s ease-in-out infinite alternate; }
+    @keyframes pulse { to { stroke-width: 8; opacity: .68; } }
+    .miss-mark { font-size: 31px; font-weight: 900; paint-order: stroke; stroke: #fff; stroke-width: 2px; pointer-events: none; }
+    .turn-status { min-height: 2.9em; margin: 12px 0 0; color: #526178; font-weight: 700; line-height: 1.45; text-align: center; }
+    .game-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+    .feedback-card {
+      width: min(calc(100% - 24px), 700px);
+      margin: 20px auto 28px;
+      padding: clamp(16px, 4vw, 24px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fff0f4, #eff8ff 58%, #effaf3);
+      box-shadow: 0 14px 38px #d5aeb233;
+    }
+    .feedback-card h2 { margin: 0 0 14px; font-family: Georgia, serif; text-align: center; }
+    .feedback-field { display: block; margin: 12px 0; font-weight: 700; }
+    .feedback-field span { display: block; margin-bottom: 6px; }
+    .feedback-field input, .feedback-field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d5e0e9;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+    .feedback-field textarea { min-height: 100px; resize: vertical; }
+    .feedback-stars { border: 0; margin: 0; padding: 0; text-align: center; }
+    .feedback-stars legend { width: 100%; margin-bottom: 4px; color: var(--muted); font-weight: 700; }
+    .rating-stars { display: flex; justify-content: center; gap: 6px; }
+    .rating-star { border: 0; padding: 0 3px; color: #d4cbd9; background: transparent; font-size: 2rem; cursor: pointer; }
+    .rating-star.is-active { color: #e6ad23; }
+    .feedback-card .button { width: 100%; }
+    .feedback-invitation, .feedback-status { margin: 12px 0 0; text-align: center; }
+    .feedback-invitation { color: var(--muted); }
+    .feedback-status[data-state="success"] { color: #238567; font-weight: 800; }
+    .feedback-status[data-state="error"] { color: #a33245; font-weight: 800; }
+    .overlay {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #1c263788;
+    }
+    .overlay[hidden] { display: none; }
+    .dialog {
+      width: min(100%, 440px);
+      max-height: min(94vh, 680px);
+      overflow: auto;
+      padding: 22px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #fff6f8, #f3f9ff 58%, #effaf3);
+      box-shadow: 0 18px 55px #12182755;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 12px; font-family: Georgia, serif; }
+    .quick-ad {
+      display: flex;
+      width: min(100%, 300px);
+      min-height: 250px;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ffffffaa;
+    }
+    .countdown { margin: 14px 0 0; color: var(--muted); font-weight: 800; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 15px; }
+    @media (max-width: 600px) {
+      .topbar { align-items: stretch; }
+      .topbar .button { padding: 9px 10px; font-size: .88rem; }
+      .scene-pair { grid-template-columns: 1fr; }
+      .scene-card { width: min(100%, 440px); margin: 0 auto; }
+      .scene-svg { aspect-ratio: 9 / 6.7; }
+      .stats { gap: 5px; }
+      .stat { padding: 8px 4px; }
+      .game-actions { gap: 10px; }
+      .game-actions .button { padding: 9px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" id="NativeBanner_1" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+      <button class="button gold" id="hint-button" type="button">Mostrar diferencia 💡</button>
+    </nav>
+    <h1>Las 7 Diferencias <span>Isa ♥</span></h1>
+    <p class="subtitle">Observa las dos escenas y toca las siete diferencias en cualquiera de los dibujos. ¡Cada nivel es una nueva aventura!</p>
+
+    <nav class="level-picker" id="level-picker" aria-label="Niveles desbloqueados"></nav>
+
+    <section class="stats" aria-label="Estadísticas">
+      <div class="stat"><span>Nivel actual</span><strong id="level-stat">1 / 10</strong></div>
+      <div class="stat"><span>Encontradas</span><strong id="found-stat">0 / 7</strong></div>
+      <div class="stat"><span>Mejor tiempo 🏆</span><strong id="best-time">—</strong></div>
+    </section>
+    <div class="stat" style="margin-bottom:14px"><span>Progreso desbloqueado</span><strong id="progress-stat">1 / 10</strong></div>
+
+    <section class="game-panel" aria-label="Escena de las diferencias">
+      <h2 class="scene-heading" id="scene-title"></h2>
+      <div class="scene-pair" id="scene-pair"></div>
+      <p class="turn-status" id="turn-status" role="status" aria-live="polite">Busca las siete diferencias en ambas imágenes.</p>
+      <div class="game-actions">
+        <button class="button secondary" id="restart-level" type="button">Reiniciar nivel ↻</button>
+        <button class="button" id="next-level" type="button" disabled>Siguiente nivel →</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="ad-slot" id="728x90_1" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-diferencias" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="7 Diferencias">
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" autocomplete="name" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos qué te pareció..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="help-title">Una ayudita pastel 💡</h2>
+      <div class="quick-ad" id="300x250_1" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="help-countdown" role="status" aria-live="polite">Tu ayuda estará lista en 5 segundos.</p>
+      <div class="dialog-actions">
+        <button class="button secondary" id="close-help" type="button">Cerrar</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "isa-diferencias-progress-v1";
+      const TOTAL_LEVELS = 10;
+      const POSITIONS = [
+        [42, 187], [88, 132], [134, 202], [180, 139],
+        [226, 202], [272, 132], [318, 187]
+      ];
+      const CHANGE_TYPES = ["symbol", "color", "missing", "size", "shape", "symbol", "color"];
+      const BADGE_COLORS = ["#ffdce8", "#d9efff", "#fff0b8", "#d9f3e5", "#e7defc", "#ffe4c8", "#d7f0ed"];
+
+      function makeScene(title, sky, ground, backdrop, glyphs, alternatives, alternateColors) {
+        const items = glyphs.map((glyph, index) => ({
+          x: POSITIONS[index][0],
+          y: POSITIONS[index][1],
+          glyph,
+          alternate: alternatives[index],
+          type: CHANGE_TYPES[index],
+          color: BADGE_COLORS[index],
+          alternateColor: alternateColors[index]
+        }));
+        return { title, sky, ground, backdrop, items };
+      }
+
+      const scenes = [
+        makeScene("Día soleado en la playa", "#bdeafa", "#f7dfa8",
+          '<circle cx="305" cy="48" r="24" fill="#ffe280"/><path d="M0 164 Q55 148 110 164 T220 164 T360 164V280H0Z" fill="#8ed9e7"/><path d="M0 203 Q70 188 140 203 T280 203 T420 203" fill="none" stroke="#fff" stroke-width="7" opacity=".8"/><path d="M0 231 Q70 216 140 231 T280 231 T420 231" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>',
+          ["🏖️", "🐚", "🪣", "⭐", "⚓", "🏐", "⛵"],
+          ["⛱️", "🦀", "🧺", "🌟", "🛟", "🏀", "🚤"],
+          ["#f3bfd0", "#f5d998", "#f2c8a9", "#fff6cf", "#a9d8e8", "#f0d7ed", "#b9e8d4"]),
+        makeScene("Jardín de mariposas", "#dff4ff", "#a9dfaa",
+          '<circle cx="53" cy="49" r="20" fill="#fff0a8"/><path d="M0 190 Q75 151 145 185 T290 178 T390 190V280H0Z" fill="#9dd995"/><path d="M0 222 Q80 201 160 222 T320 219 T400 225V280H0Z" fill="#79c989"/><path d="M38 85q18-20 36 0m228 17q17-19 34 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>',
+          ["🌷", "🦋", "🐝", "🌻", "🐞", "🪴", "🐌"],
+          ["🌹", "🐛", "🦋", "🌼", "🐜", "🌱", "🐢"],
+          ["#f7cbd8", "#d8d1ff", "#ffe7a7", "#fde1a5", "#f3c7d2", "#c5e8d1", "#e5d7b8"]),
+        makeScene("Casita en el bosque", "#cde8f4", "#9dce9b",
+          '<path d="M0 170 Q72 128 144 168 T288 165 T432 166V280H0Z" fill="#87bd83"/><path d="M23 171l28-90 29 90zm245 1 32-104 32 104z" fill="#5a9a77"/><path d="M42 169h20M292 172h21" stroke="#d7f0cb" stroke-width="8"/>',
+          ["🏡", "🌲", "🍄", "🦊", "🦉", "🪵", "🏮"],
+          ["🏠", "🎄", "🌷", "🐺", "🦅", "🪨", "🔦"],
+          ["#f6d7bd", "#c4ead6", "#f5c5d3", "#f4d0b1", "#d9d4f4", "#d6c6b7", "#ffe5a0"]),
+        makeScene("Aventura por el espacio", "#243c78", "#5a65a7",
+          '<circle cx="53" cy="51" r="2.5" fill="#fff"/><circle cx="117" cy="38" r="3" fill="#ffe68c"/><circle cx="242" cy="57" r="2.5" fill="#fff"/><circle cx="331" cy="45" r="3" fill="#fff"/><circle cx="185" cy="41" r="2" fill="#ffe68c"/><path d="M0 229 Q90 185 180 230 T360 227V280H0Z" fill="#394b92"/>',
+          ["🚀", "🪐", "🌙", "⭐", "👽", "🛰️", "☄️"],
+          ["🛸", "🪨", "🌛", "✨", "🤖", "📡", "🌠"],
+          ["#ffcedd", "#d4c8ff", "#fff0b6", "#fff0b6", "#c7f1cf", "#d5e9ff", "#ffd9a8"]),
+        makeScene("Pastelería de Isa", "#ffe9d7", "#f2cfae",
+          '<rect x="22" y="52" width="316" height="177" rx="18" fill="#fff8ef" stroke="#e9b9b2" stroke-width="5"/><path d="M22 104h316v29H22z" fill="#f3a8bd"/><path d="M36 104l22 29 22-29 22 29 22-29 22 29 22-29 22 29 22-29 22 29 22-29 22 29 22-29 22 29" fill="none" stroke="#fff6f7" stroke-width="8"/><rect x="132" y="62" width="96" height="34" rx="10" fill="#fff" stroke="#e7c7c3" stroke-width="3"/><text x="180" y="85" text-anchor="middle" font-size="16" font-family="sans-serif" fill="#b85c73">DULCE</text>',
+          ["🧁", "🍰", "🍞", "🍩", "👩‍🍳", "🥐", "🥨"],
+          ["🎂", "🥧", "🥖", "🍪", "👨‍🍳", "🥯", "🥞"],
+          ["#ffdce8", "#f6d5bd", "#e8c99e", "#f7c8d7", "#d8ecff", "#f3d9b1", "#dfc5a5"]),
+        makeScene("Mundo bajo el mar", "#9bdcf0", "#4b9fb9",
+          '<path d="M0 202 Q75 177 150 202 T300 200 T450 200V280H0Z" fill="#5cb6c5"/><path d="M0 229 Q80 205 160 229 T320 226 T440 230" fill="none" stroke="#c8f4f3" stroke-width="6"/><path d="M22 220q8-30 16 0m10 0q8-42 16 0m245 0q8-36 16 0" fill="none" stroke="#e9a6bc" stroke-width="8" stroke-linecap="round"/><circle cx="70" cy="58" r="10" fill="none" stroke="#e6fbff" stroke-width="4"/><circle cx="290" cy="76" r="7" fill="none" stroke="#e6fbff" stroke-width="3"/>',
+          ["🐠", "🪸", "🐢", "🪼", "🐚", "🐬", "🦀"],
+          ["🐡", "🌿", "🐊", "🪸", "🦪", "🐳", "🦞"],
+          ["#d0efff", "#f5bdce", "#c4e7b5", "#dfd3ff", "#f5e1c0", "#b8e4f6", "#f3c6b3"]),
+        makeScene("Paseo por la ciudad", "#d9efff", "#d5e6bf",
+          '<rect x="18" y="94" width="64" height="104" rx="5" fill="#f2bbcf"/><rect x="91" y="65" width="69" height="133" rx="5" fill="#b9d8f2"/><rect x="169" y="108" width="62" height="90" rx="5" fill="#ffe0a6"/><rect x="240" y="78" width="94" height="120" rx="5" fill="#c3e6cf"/><g fill="#fff6d2"><path d="M31 110h12v14H31zm24 0h12v14H55zm48-28h14v14h-14zm26 0h14v14h-14zm-26 29h14v14h-14zm27 0h14v14h-14zm77 11h12v14h-12zm25 0h12v14h-12zm-88 17h12v14h-12z"/></g><path d="M0 200h360v80H0z" fill="#9caec2"/><path d="M0 233h360" stroke="#fff" stroke-width="5" stroke-dasharray="18 15"/>',
+          ["🏢", "🚌", "🚲", "🕒", "🚦", "🌳", "🎈"],
+          ["🏬", "🚕", "🛵", "⏰", "🚥", "🌲", "🪁"],
+          ["#f2cbd8", "#e4d5a8", "#d1e8f4", "#f6e4aa", "#f5c5d2", "#cce8cd", "#f6d4a0"]),
+        makeScene("Una mañana en la granja", "#d7efff", "#96ce8d",
+          '<path d="M0 188 Q80 159 160 188 T320 187 T420 190V280H0Z" fill="#a5d992"/><path d="M56 172V99l66-42 66 42v73z" fill="#ee9c91" stroke="#fff0dc" stroke-width="5"/><path d="M45 102l77-51 77 51" fill="none" stroke="#b65c67" stroke-width="10"/><path d="M98 172v-40h47v40" fill="#f9d898"/><path d="M25 218q18-30 36 0m220 10q18-32 36 0" fill="none" stroke="#fff3c8" stroke-width="6"/>',
+          ["🏠", "🐄", "🐓", "🌾", "🚜", "🐑", "🌻"],
+          ["🏚️", "🐂", "🐔", "🌽", "🚛", "🐐", "🌼"],
+          ["#f4d2bf", "#fff0df", "#f6d9bb", "#e9d39b", "#c3e4f2", "#f5e8dc", "#ffe69e"]),
+        makeScene("Campamento en la montaña", "#c9e8fa", "#9ccf9a",
+          '<path d="M0 208 95 78l68 94 64-112 133 148v72H0Z" fill="#92bdd0"/><path d="m52 137 43-59 35 49-22-9-13 9-13-8-12 10zM181 122l46-62 47 67-28-12-17 10-19-9-15 12z" fill="#fff"/><path d="M0 224 Q90 198 180 224 T360 221V280H0Z" fill="#7fba85"/>',
+          ["🏔️", "⛺", "🎒", "🥾", "🌲", "🦅", "🔥"],
+          ["⛰️", "🛖", "🧳", "👟", "🌳", "🦉", "🏕️"],
+          ["#f4f1e2", "#f6d2df", "#d8d2f3", "#dcc6ad", "#c3e8d2", "#e7e5ed", "#ffdaa0"]),
+        makeScene("Invierno nevado", "#c8e7ff", "#eaf5ff",
+          '<circle cx="54" cy="50" r="23" fill="#fff9db"/><path d="M0 186 74 112l50 53 73-83 70 87 49-45 75 78v78H0Z" fill="#dbeaf4"/><path d="m154 120 43-38 39 48-25-10-14 8-14-10-15 8z" fill="#fff"/><path d="M0 216 Q80 198 160 216 T320 214 T430 218V280H0Z" fill="#fff"/><path d="M37 63l12-12m0 12L37 51m244 34 12-12m0 12-12-12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+          ["⛄", "🏠", "🌲", "🎁", "☕", "🛷", "🐧"],
+          ["☃️", "🏚️", "🎄", "🎀", "🍵", "🛹", "🐦"],
+          ["#e8f5ff", "#f5d2df", "#c2e8d1", "#ffdcba", "#f2d5b9", "#d7e8f4", "#c9e4f3"])
+      ];
+
+      const levelPicker = document.getElementById("level-picker");
+      const scenePair = document.getElementById("scene-pair");
+      const sceneTitle = document.getElementById("scene-title");
+      const levelStat = document.getElementById("level-stat");
+      const foundStat = document.getElementById("found-stat");
+      const bestTimeStat = document.getElementById("best-time");
+      const progressStat = document.getElementById("progress-stat");
+      const status = document.getElementById("turn-status");
+      const hintButton = document.getElementById("hint-button");
+      const nextButton = document.getElementById("next-level");
+      const modal = document.getElementById("help-modal");
+      const countdown = document.getElementById("help-countdown");
+      const closeHelpButton = document.getElementById("close-help");
+      const feedbackForm = document.querySelector('form[name="opiniones-diferencias"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+      let level = 0;
+      let found = new Set();
+      let hintedId = null;
+      let missMarker = null;
+      let missTimer = 0;
+      let startedAt = performance.now();
+      let elapsedBeforeStart = 0;
+      let countdownTimer = 0;
+      let audioContext = null;
+
+      function loadProgress() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          const unlocked = Number.isInteger(saved && saved.unlocked) ? Math.min(TOTAL_LEVELS, Math.max(1, saved.unlocked)) : 1;
+          const bestTimes = {};
+          if (saved && saved.bestTimes && typeof saved.bestTimes === "object") {
+            Object.entries(saved.bestTimes).forEach(([key, value]) => {
+              const levelNumber = Number(key);
+              if (Number.isInteger(levelNumber) && levelNumber >= 1 && levelNumber <= TOTAL_LEVELS && Number.isFinite(value) && value > 0) {
+                bestTimes[levelNumber] = value;
+              }
+            });
+          }
+          return { unlocked, bestTimes };
+        } catch (error) {
+          console.error("No se pudo leer el progreso guardado.", error);
+          return { unlocked: 1, bestTimes: {} };
+        }
+      }
+
+      let progress = loadProgress();
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (error) {
+          console.error("No se pudo guardar el progreso.", error);
+          status.textContent = "No se pudo guardar el progreso en este dispositivo.";
+        }
+      }
+
+      function formatTime(milliseconds) {
+        const total = Math.floor(milliseconds / 1000);
+        return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+      }
+
+      function elapsedTime() {
+        return elapsedBeforeStart + performance.now() - startedAt;
+      }
+
+      function renderLevelPicker() {
+        levelPicker.replaceChildren();
+        for (let index = 0; index < TOTAL_LEVELS; index += 1) {
+          const button = document.createElement("button");
+          const isUnlocked = index < progress.unlocked;
+          button.type = "button";
+          button.className = "level-button";
+          button.textContent = String(index + 1);
+          button.disabled = !isUnlocked;
+          button.setAttribute("aria-label", `Nivel ${index + 1}${isUnlocked ? "" : ", bloqueado"}`);
+          button.setAttribute("aria-pressed", String(index === level));
+          button.addEventListener("click", () => startLevel(index));
+          levelPicker.append(button);
+        }
+        progressStat.textContent = `${progress.unlocked} / ${TOTAL_LEVELS}`;
+      }
+
+      function renderItem(item, index, modified) {
+        const isDifferent = modified;
+        const isMissing = isDifferent && item.type === "missing";
+        if (isMissing) return "";
+        let glyph = item.glyph;
+        let color = item.color;
+        let fontSize = 25;
+        let badge;
+        if (isDifferent) {
+          if (item.type === "symbol") glyph = item.alternate;
+          if (item.type === "color") color = item.alternateColor;
+          if (item.type === "size") fontSize = 33;
+        }
+        const x = item.x;
+        const y = item.y;
+        if (isDifferent && item.type === "shape") {
+          badge = `<rect x="${x - 20}" y="${y - 20}" width="40" height="40" rx="8" fill="${color}" stroke="#fff" stroke-width="2"/>`;
+        } else {
+          badge = `<circle cx="${x}" cy="${y}" r="20" fill="${color}" stroke="#fff" stroke-width="2"/>`;
+        }
+        return `<g aria-hidden="true">${badge}<text x="${x}" y="${y + 9}" text-anchor="middle" font-size="${fontSize}" font-family="Apple Color Emoji, Segoe UI Emoji, sans-serif">${glyph}</text></g>`;
+      }
+
+      function renderScene(scene, panel, modified) {
+        const diffMarks = scene.items.map((item, index) => {
+          const isFound = found.has(index);
+          const isHinted = hintedId === index && !isFound;
+          const ring = isFound
+            ? `<circle class="result-ring" cx="${item.x}" cy="${item.y}" r="25"/>`
+            : isHinted ? `<circle class="hint-ring" cx="${item.x}" cy="${item.y}" r="25"/>` : "";
+          return `${ring}<circle class="hotspot" data-difference="${index}" cx="${item.x}" cy="${item.y}" r="25" tabindex="0" role="button" aria-label="Diferencia ${index + 1}${isFound ? ", encontrada" : ""}"/>`;
+        }).join("");
+        const miss = missMarker && missMarker.panel === panel
+          ? `<text class="miss-mark" x="${missMarker.x}" y="${missMarker.y}" text-anchor="middle">❌</text>` : "";
+        const artwork = scene.items.map((item, index) => renderItem(item, index, modified)).join("");
+        const side = modified ? "Dibujo modificado" : "Original";
+        return `<article class="scene-card"><h2>${side}</h2><svg class="scene-svg" viewBox="0 0 360 280" role="group" aria-label="${side}: ${scene.title}" data-panel="${panel}"><title>${side}: ${scene.title}</title><rect width="360" height="280" fill="${scene.sky}"/>${scene.backdrop}<path d="M0 254 Q90 244 180 254 T360 254V280H0Z" fill="${scene.ground}" opacity=".72"/>${artwork}${diffMarks}${miss}</svg></article>`;
+      }
+
+      function renderScenes() {
+        const scene = scenes[level];
+        scenePair.innerHTML = renderScene(scene, "original", false) + renderScene(scene, "modified", true);
+        sceneTitle.textContent = `Nivel ${level + 1}: ${scene.title}`;
+      }
+
+      function renderStats() {
+        levelStat.textContent = `${level + 1} / ${TOTAL_LEVELS}`;
+        foundStat.textContent = `${found.size} / 7`;
+        const best = progress.bestTimes[level + 1];
+        bestTimeStat.textContent = Number.isFinite(best) ? formatTime(best) : "—";
+        hintButton.disabled = found.size === 7;
+      }
+
+      function startLevel(index) {
+        if (index < 0 || index >= progress.unlocked) return;
+        level = index;
+        found = new Set();
+        hintedId = null;
+        missMarker = null;
+        window.clearTimeout(missTimer);
+        elapsedBeforeStart = 0;
+        startedAt = performance.now();
+        nextButton.disabled = true;
+        nextButton.textContent = index === TOTAL_LEVELS - 1 ? "¡Todos los niveles!" : "Siguiente nivel →";
+        status.textContent = "Busca las siete diferencias en ambas imágenes.";
+        renderLevelPicker();
+        renderScenes();
+        renderStats();
+      }
+
+      function playSuccessTone() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioContext = audioContext || new AudioContextClass();
+          if (audioContext.state === "suspended") audioContext.resume();
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(660, audioContext.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(880, audioContext.currentTime + 0.11);
+          gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.12, audioContext.currentTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.18);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start();
+          oscillator.stop(audioContext.currentTime + 0.19);
+        } catch (error) {
+          console.error("No se pudo reproducir el sonido.", error);
+        }
+      }
+
+      function finishLevel() {
+        const elapsed = elapsedTime();
+        const levelNumber = level + 1;
+        if (!progress.bestTimes[levelNumber] || elapsed < progress.bestTimes[levelNumber]) {
+          progress.bestTimes[levelNumber] = elapsed;
+          saveProgress();
+        }
+        if (progress.unlocked < TOTAL_LEVELS && levelNumber === progress.unlocked) {
+          progress.unlocked += 1;
+          saveProgress();
+        }
+        renderLevelPicker();
+        renderStats();
+        if (level < TOTAL_LEVELS - 1) {
+          nextButton.disabled = false;
+          status.textContent = `¡Encontraste las 7 diferencias en ${formatTime(elapsed)}! Se desbloqueó el nivel ${level + 2}. 🎉`;
+        } else {
+          nextButton.disabled = true;
+          status.textContent = `¡Completaste los 10 niveles en ${formatTime(elapsed)}! ¡Felicidades, Isa! 🎉`;
+        }
+      }
+
+      function showMiss(svg, clientX, clientY) {
+        const rect = svg.getBoundingClientRect();
+        const scale = Math.min(rect.width / 360, rect.height / 280);
+        const offsetX = (rect.width - 360 * scale) / 2;
+        const offsetY = (rect.height - 280 * scale) / 2;
+        const x = Math.max(18, Math.min(342, (clientX - rect.left - offsetX) / scale));
+        const y = Math.max(30, Math.min(250, (clientY - rect.top - offsetY) / scale));
+        missMarker = { panel: svg.dataset.panel, x, y };
+        renderScenes();
+        window.clearTimeout(missTimer);
+        missTimer = window.setTimeout(() => {
+          missMarker = null;
+          renderScenes();
+        }, 950);
+        status.textContent = "¡Uy, ahí no hay una diferencia! Sigue buscando.";
+      }
+
+      function chooseDifference(svg, target) {
+        const id = Number(target.dataset.difference);
+        if (found.has(id)) {
+          status.textContent = "¡Esa diferencia ya la encontraste!";
+          return;
+        }
+        found.add(id);
+        hintedId = null;
+        missMarker = null;
+        playSuccessTone();
+        renderScenes();
+        renderStats();
+        if (found.size === 7) finishLevel();
+        else status.textContent = `¡Muy bien! Llevas ${found.size} de 7 diferencias.`;
+      }
+
+      scenePair.addEventListener("click", (event) => {
+        const svg = event.target.closest(".scene-svg");
+        if (!svg || found.size === 7) return;
+        const target = event.target.closest("[data-difference]");
+        if (target) chooseDifference(svg, target);
+        else showMiss(svg, event.clientX, event.clientY);
+      });
+
+      scenePair.addEventListener("keydown", (event) => {
+        const target = event.target.closest("[data-difference]");
+        if (!target || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        const svg = target.closest(".scene-svg");
+        if (svg) chooseDifference(svg, target);
+      });
+
+      function closeModal() {
+        window.clearInterval(countdownTimer);
+        countdownTimer = 0;
+        modal.hidden = true;
+        hintButton.focus();
+      }
+
+      function revealHint() {
+        const remaining = scenes[level].items.map((_, index) => index).filter((index) => !found.has(index));
+        if (!remaining.length) return;
+        hintedId = remaining[0];
+        renderScenes();
+        status.textContent = "La diferencia pendiente con el círculo dorado es una pista. ¡Tócala para encontrarla!";
+      }
+
+      function openHintModal() {
+        if (found.size === 7 || countdownTimer) return;
+        modal.hidden = false;
+        document.querySelector(".dialog").focus();
+        let seconds = 5;
+        countdown.textContent = `Tu ayuda estará lista en ${seconds} segundos.`;
+        countdownTimer = window.setInterval(() => {
+          seconds -= 1;
+          if (seconds > 0) {
+            countdown.textContent = `Tu ayuda estará lista en ${seconds} ${seconds === 1 ? "segundo" : "segundos"}.`;
+            return;
+          }
+          window.clearInterval(countdownTimer);
+          countdownTimer = 0;
+          modal.hidden = true;
+          hintButton.focus();
+          revealHint();
+        }, 1000);
+      }
+
+      hintButton.addEventListener("click", openHintModal);
+      closeHelpButton.addEventListener("click", closeModal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !modal.hidden) closeModal();
+      });
+      document.getElementById("restart-level").addEventListener("click", () => startLevel(level));
+      nextButton.addEventListener("click", () => {
+        if (!nextButton.disabled && level < TOTAL_LEVELS - 1) startLevel(level + 1);
+      });
+
+      function renderRatingStars(highlightValue) {
+        const selected = Number(feedbackRating.value) || 0;
+        const visible = highlightValue === undefined ? selected : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visible);
+          star.setAttribute("aria-pressed", String(value === selected));
+        });
+      }
+
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+      feedbackForm.querySelector(".rating-stars").addEventListener("mouseleave", () => renderRatingStars());
+      feedbackForm.querySelector(".rating-stars").addEventListener("focusout", (event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) renderRatingStars();
+      });
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la opinión.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+
+      renderLevelPicker();
+      renderScenes();
+      renderStats();
+    })();
+  </script>
+</body>
+</html>
