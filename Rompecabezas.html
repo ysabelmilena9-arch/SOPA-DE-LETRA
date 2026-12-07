@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fdf2f8">
+  <meta name="description" content="Desliza las piezas y completa un rompecabezas pastel.">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch((error) => {
+        console.error("No se pudo registrar el modo sin conexión.", error);
+      });
+    }
+  </script>
+  <title>Rompecabezas Pastel Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #263248;
+      --muted: #6d7888;
+      --pink: #f3a5bd;
+      --pink-dark: #df4d70;
+      --blue: #9bd5f1;
+      --yellow: #f6d87d;
+      --mint: #a9dec4;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+    button, a, input, textarea { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #6c91cd;
+      outline-offset: 3px;
+    }
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe, .quick-ad iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+    .page {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+    .topbar { display: flex; align-items: center; gap: 10px; margin: 12px 0 18px; }
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: #e85c7b;
+      box-shadow: 0 4px 0 #cb4564;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+      touch-action: manipulation;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.gold { color: #67420c; background: var(--yellow); box-shadow: 0 4px 0 #dfbd5f; }
+    .button.secondary { color: #176d53; background: var(--mint); box-shadow: 0 4px 0 #8bc7a8; }
+    .button:disabled { opacity: .58; cursor: not-allowed; transform: none; }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.9rem, 7vw, 2.8rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    h1 span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 20px; color: var(--muted); text-align: center; line-height: 1.5; }
+    .levels {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+    .level-button {
+      min-width: 0;
+      min-height: 56px;
+      padding: 7px 4px;
+      border: 2px solid #fff;
+      border-radius: 14px;
+      color: var(--ink);
+      background: #ffffffb8;
+      box-shadow: 0 4px 12px #d5aeb222;
+      cursor: pointer;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+    .level-button span { display: block; font-size: .72rem; font-weight: 600; }
+    .level-button[aria-pressed="true"] { border-color: #e85c7b; background: #fff0f4; }
+    .mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 0 0 14px;
+    }
+    .mode-label { color: var(--muted); font-weight: 800; }
+    .mode-button {
+      min-height: 40px;
+      padding: 7px 13px;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      color: var(--ink);
+      background: #ffffffb8;
+      cursor: pointer;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+    .mode-button[aria-pressed="true"] { border-color: #91c9e6; background: #eaf7ff; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      margin: 0 0 14px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 10px 5px;
+      border: 1px solid #e4edf4;
+      border-radius: 15px;
+      background: rgba(255,255,255,.9);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: clamp(.62rem, 2.8vw, .82rem); font-weight: 700; }
+    .stat strong { display: block; margin-top: 3px; font-size: clamp(.95rem, 4.8vw, 1.45rem); }
+    .game-panel {
+      padding: clamp(10px, 3.5vw, 22px);
+      border: 3px solid #fff;
+      border-radius: 26px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+    .board {
+      --size: 3;
+      display: grid;
+      grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+      gap: clamp(3px, 1.15vw, 8px);
+      width: min(100%, 560px);
+      aspect-ratio: 1;
+      margin: 0 auto;
+      padding: clamp(5px, 1.5vw, 10px);
+      border: 2px solid #fff;
+      border-radius: 23px;
+      background: #e5eef4;
+      box-shadow: inset 0 0 0 1px #cfdee8;
+      touch-action: manipulation;
+    }
+    .tile {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      border: 2px solid #ffffffdd;
+      border-radius: clamp(6px, 1.8vw, 15px);
+      color: #334054;
+      background: #f7c3d4;
+      box-shadow: 0 3px 0 #00000012, 0 6px 12px #36425812;
+      cursor: pointer;
+      font-size: clamp(.8rem, calc(23vw / var(--size)), 2rem);
+      font-weight: 900;
+      line-height: 1;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .1s ease, filter .1s ease;
+    }
+    .tile:nth-child(4n+2) { background-color: #b8e4f5; }
+    .tile:nth-child(4n+3) { background-color: #f8e6a8; }
+    .tile:nth-child(4n) { background-color: #c3ead4; }
+    .tile:not(:disabled):hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .tile:not(:disabled):active { transform: scale(.96); }
+    .tile:disabled { cursor: default; }
+    .tile.blank { border: 2px dashed #c9d8e2; background: #e5eef4; box-shadow: none; }
+    .tile.mosaic { border-color: #ffffffd9; background-repeat: no-repeat; background-color: #f4d8e4; }
+    .tile.mosaic.blank { border: 2px dashed #c9d8e2; background: #e5eef4 !important; box-shadow: none; }
+    .turn-status {
+      min-height: 27px;
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .game-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
+    .feedback-card {
+      width: min(calc(100% - 24px), 700px);
+      margin: 20px auto 28px;
+      padding: clamp(16px, 4vw, 24px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fff0f4, #eff8ff 58%, #effaf3);
+      box-shadow: 0 14px 38px #d5aeb233;
+    }
+    .feedback-card h2 { margin: 0 0 14px; font-family: Georgia, serif; text-align: center; }
+    .feedback-field { display: block; margin: 12px 0; font-weight: 700; }
+    .feedback-field span { display: block; margin-bottom: 6px; }
+    .feedback-field input, .feedback-field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d5e0e9;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+    .feedback-field textarea { min-height: 100px; resize: vertical; }
+    .feedback-stars { border: 0; margin: 0; padding: 0; text-align: center; }
+    .feedback-stars legend { width: 100%; margin-bottom: 4px; color: var(--muted); font-weight: 700; }
+    .rating-stars { display: flex; justify-content: center; gap: 6px; }
+    .rating-star { border: 0; padding: 0 3px; color: #d4cbd9; background: transparent; font-size: 2rem; cursor: pointer; }
+    .rating-star.is-active { color: #e6ad23; }
+    .feedback-card .button { width: 100%; }
+    .feedback-invitation, .feedback-status { margin: 12px 0 0; text-align: center; }
+    .feedback-invitation { color: var(--muted); }
+    .feedback-status[data-state="success"] { color: #238567; font-weight: 800; }
+    .feedback-status[data-state="error"] { color: #a33245; font-weight: 800; }
+    .overlay {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #1c263788;
+    }
+    .overlay[hidden] { display: none; }
+    .dialog {
+      width: min(100%, 440px);
+      max-height: min(94vh, 680px);
+      overflow: auto;
+      padding: 22px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #fff6f8, #f3f9ff 58%, #effaf3);
+      box-shadow: 0 18px 55px #12182755;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 12px; font-family: Georgia, serif; }
+    .quick-ad {
+      display: flex;
+      width: min(100%, 300px);
+      min-height: 250px;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ffffffaa;
+    }
+    .countdown { margin: 14px 0 0; color: var(--muted); font-weight: 800; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 15px; }
+    .confetti {
+      position: fixed;
+      z-index: 50;
+      top: -20px;
+      width: 10px;
+      height: 15px;
+      pointer-events: none;
+      animation: fall 2.7s linear forwards;
+    }
+    @keyframes fall { to { transform: translate3d(var(--drift), 110vh, 0) rotate(760deg); opacity: .15; } }
+    @media (max-width: 520px) {
+      .levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .level-button { min-height: 49px; }
+      .stats { gap: 5px; }
+      .game-panel { padding: 8px; }
+      .board { gap: 3px; padding: 5px; border-radius: 17px; }
+      .tile { border-width: 1px; }
+      .game-actions { gap: 10px; }
+      .game-actions .button { padding: 9px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" id="NativeBanner_1" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+    </nav>
+    <h1>Rompecabezas <span>Pastel Isa ♥</span></h1>
+    <p class="subtitle">Desliza las piezas junto al espacio vacío para ordenar el dibujo. ¡Cada movimiento cuenta!</p>
+
+    <section class="levels" id="levels" aria-label="Dificultad">
+      <button class="level-button" type="button" data-size="3" aria-pressed="true">Fácil<span>3x3 · 8 piezas</span></button>
+      <button class="level-button" type="button" data-size="4" aria-pressed="false">Medio<span>4x4 · 15 piezas</span></button>
+      <button class="level-button" type="button" data-size="5" aria-pressed="false">Difícil<span>5x5 · 24 piezas</span></button>
+      <button class="level-button" type="button" data-size="6" aria-pressed="false">Experto<span>6x6 · 35 piezas</span></button>
+      <button class="level-button" type="button" data-size="7" aria-pressed="false">Súper Difícil<span>7x7 · 48 piezas</span></button>
+    </section>
+
+    <div class="mode-row" role="group" aria-label="Estilo de las piezas">
+      <span class="mode-label">Estilo:</span>
+      <button class="mode-button" type="button" data-mode="numbers" aria-pressed="true">🔢 Números pastel</button>
+      <button class="mode-button" type="button" data-mode="mosaic" aria-pressed="false">🎨 Mosaico emoji</button>
+    </div>
+
+    <section class="stats" aria-label="Estadísticas de la partida">
+      <div class="stat"><span>Tiempo</span><strong id="timer">00:00</strong></div>
+      <div class="stat"><span>Movimientos</span><strong id="moves">0</strong></div>
+      <div class="stat"><span>Mejor tiempo 🏆</span><strong id="best-time">—</strong></div>
+      <div class="stat"><span>Menos movimientos</span><strong id="fewest-moves">—</strong></div>
+    </section>
+
+    <section class="game-panel" aria-label="Tablero del rompecabezas">
+      <div class="board" id="board" role="group" aria-label="Rompecabezas"></div>
+      <p class="turn-status" id="turn-status" role="status" aria-live="polite">Elige una dificultad y desliza una pieza.</p>
+      <div class="game-actions">
+        <button class="button" id="new-game" type="button">Mezclar de nuevo 🔀</button>
+        <button class="button gold" id="help-button" type="button">Ordenar 2 piezas 💡</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="ad-slot" id="728x90_1" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-rompecabezas" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="Rompecabezas">
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" autocomplete="name" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos qué te pareció..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="help-title">Una ayudita pastel 💡</h2>
+      <div class="quick-ad" id="300x250_1" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="help-countdown" role="status" aria-live="polite">Tu ayuda estará lista en 5 segundos.</p>
+      <div class="dialog-actions">
+        <button class="button gold" id="apply-hint" type="button" disabled>Ordenar 2 piezas 💡</button>
+        <button class="button secondary" id="close-help" type="button">Volver al juego</button>
+      </div>
+    </section>
+  </div>
+  <div id="confetti-zone" aria-hidden="true"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const levels = [
+        { size: 3, name: "Fácil" },
+        { size: 4, name: "Medio" },
+        { size: 5, name: "Difícil" },
+        { size: 6, name: "Experto" },
+        { size: 7, name: "Súper Difícil" }
+      ];
+      const palette = ["#f3a5bd", "#9bd5f1", "#f6d87d", "#a9dec4", "#c5b8ee", "#ffc9a9"];
+      const boardElement = document.getElementById("board");
+      const timerElement = document.getElementById("timer");
+      const movesElement = document.getElementById("moves");
+      const bestTimeElement = document.getElementById("best-time");
+      const fewestMovesElement = document.getElementById("fewest-moves");
+      const statusElement = document.getElementById("turn-status");
+      const helpButton = document.getElementById("help-button");
+      const helpModal = document.getElementById("help-modal");
+      const helpCountdown = document.getElementById("help-countdown");
+      const applyHintButton = document.getElementById("apply-hint");
+      const closeHelpButton = document.getElementById("close-help");
+      const feedbackForm = document.querySelector('form[name="opiniones-rompecabezas"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingGroup = feedbackForm.querySelector(".rating-stars");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+      const mosaicArtwork = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#bde7f5"/><stop offset="1" stop-color="#fff0d9"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h700v700H0z"/><circle cx="350" cy="275" r="118" fill="#ffd978"/><path d="M200 320a150 150 0 0 1 300 0" fill="none" stroke="#f08eaf" stroke-width="24" stroke-linecap="round"/><path d="M230 320a120 120 0 0 1 240 0" fill="none" stroke="#a9dec4" stroke-width="22" stroke-linecap="round"/><path d="M0 470q160-120 330 0t370-15v245H0z" fill="#a9dec4"/><path d="M0 555q170-90 350 0t350-12v157H0z" fill="#84c9a6"/><g fill="#fff"><path d="M115 210c-42 0-48-57-7-68 5-46 70-52 85-10 43-7 55 58 13 73z"/><path d="M490 180c-35 0-40-48-6-57 4-38 59-44 72-9 36-6 46 49 11 62z"/></g><g fill="#f3a5bd"><path d="M570 420c-20-24-54 2-31 25l47 44 43-47c22-25-13-48-34-21-9-11-18-11-25-1z"/><circle cx="148" cy="520" r="12"/><circle cx="188" cy="492" r="10"/><circle cx="222" cy="530" r="13"/></g><g fill="#fff6c8"><circle cx="148" cy="520" r="4"/><circle cx="188" cy="492" r="4"/><circle cx="222" cy="530" r="4"/></g><g fill="#fff" opacity=".8"><circle cx="102" cy="378" r="5"/><circle cx="570" cy="286" r="6"/><circle cx="540" cy="367" r="4"/><circle cx="310" cy="166" r="5"/></g></svg>'
+      );
+
+      let size = 3;
+      let board = [];
+      let mode = "numbers";
+      let moves = 0;
+      let startedAt = 0;
+      let elapsedBeforeStart = 0;
+      let timerInterval = 0;
+      let helpInterval = 0;
+      let helpRemaining = 0;
+      let gameFinished = false;
+      let bestRecords = {};
+
+      function recordKey(levelSize) {
+        return `isa-rompecabezas-records-v1-${levelSize}`;
+      }
+
+      function loadRecords() {
+        try {
+          const value = JSON.parse(localStorage.getItem(recordKey(size)) || "{}");
+          bestRecords = value && typeof value === "object" ? value : {};
+        } catch (error) {
+          bestRecords = {};
+          console.warn("No se pudieron leer los récords locales.", error);
+        }
+        renderRecords();
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(recordKey(size), JSON.stringify(bestRecords));
+        } catch (error) {
+          console.warn("No se pudieron guardar los récords locales.", error);
+        }
+      }
+
+      function formatTime(milliseconds) {
+        const totalSeconds = Math.floor(milliseconds / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        const hours = Math.floor(minutes / 60);
+        if (hours) return `${hours}:${String(minutes % 60).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+        return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      }
+
+      function currentElapsed() {
+        return startedAt ? elapsedBeforeStart + performance.now() - startedAt : elapsedBeforeStart;
+      }
+
+      function renderTimer() {
+        timerElement.textContent = formatTime(currentElapsed());
+      }
+
+      function renderRecords() {
+        bestTimeElement.textContent = Number.isFinite(bestRecords.bestTime) ? formatTime(bestRecords.bestTime) : "—";
+        fewestMovesElement.textContent = Number.isInteger(bestRecords.fewestMoves) ? String(bestRecords.fewestMoves) : "—";
+      }
+
+      function renderStats() {
+        movesElement.textContent = String(moves);
+        renderTimer();
+      }
+
+      function isSolved() {
+        return board.every((tile, index) => tile === (index === board.length - 1 ? 0 : index + 1));
+      }
+
+      function neighbors(index) {
+        const row = Math.floor(index / size);
+        const col = index % size;
+        const result = [];
+        if (row > 0) result.push(index - size);
+        if (row < size - 1) result.push(index + size);
+        if (col > 0) result.push(index - 1);
+        if (col < size - 1) result.push(index + 1);
+        return result;
+      }
+
+      function drawBoard() {
+        boardElement.style.setProperty("--size", String(size));
+        boardElement.replaceChildren();
+        const blank = board.indexOf(0);
+        board.forEach((tile, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "tile";
+          button.disabled = gameFinished || tile === 0 || !neighbors(blank).includes(index);
+          if (tile === 0) {
+            button.classList.add("blank");
+            button.setAttribute("aria-label", "Espacio vacío");
+          } else {
+            button.setAttribute("aria-label", mode === "numbers"
+              ? `Pieza ${tile}, mover al espacio vacío`
+              : `Pieza ${tile} del mosaico, mover al espacio vacío`);
+            if (mode === "numbers") {
+              button.textContent = String(tile);
+              button.style.backgroundColor = palette[(tile - 1) % palette.length];
+            } else {
+              const goalIndex = tile - 1;
+              const row = Math.floor(goalIndex / size);
+              const col = goalIndex % size;
+              const percentage = size > 1 ? 100 / (size - 1) : 0;
+              button.classList.add("mosaic");
+              button.style.backgroundImage = `url("${mosaicArtwork}")`;
+              button.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+              button.style.backgroundPosition = `${col * percentage}% ${row * percentage}%`;
+            }
+          }
+          button.addEventListener("click", () => moveTile(index, false));
+          boardElement.append(button);
+        });
+      }
+
+      function moveTile(index, fromHint) {
+        if (gameFinished) return false;
+        const blank = board.indexOf(0);
+        if (!neighbors(blank).includes(index)) return false;
+        [board[blank], board[index]] = [board[index], board[blank]];
+        moves += 1;
+        if (!startedAt) startedAt = performance.now();
+        drawBoard();
+        renderStats();
+        if (isSolved()) finishGame(fromHint);
+        return true;
+      }
+
+      function startClock() {
+        clearInterval(timerInterval);
+        timerInterval = window.setInterval(renderTimer, 250);
+      }
+
+      function newGame() {
+        clearInterval(helpInterval);
+        closeHelp();
+        gameFinished = false;
+        helpButton.disabled = false;
+        moves = 0;
+        elapsedBeforeStart = 0;
+        startedAt = 0;
+        clearInterval(timerInterval);
+        board = Array.from({ length: size * size }, (_, index) => index === size * size - 1 ? 0 : index + 1);
+        let previousBlank = -1;
+        const shuffleMoves = size * size * 24;
+        for (let step = 0; step < shuffleMoves; step += 1) {
+          const blank = board.indexOf(0);
+          const options = neighbors(blank).filter((index) => index !== previousBlank);
+          const next = options[Math.floor(Math.random() * options.length)];
+          [board[blank], board[next]] = [board[next], board[blank]];
+          previousBlank = blank;
+        }
+        if (isSolved()) {
+          const blank = board.indexOf(0);
+          const next = neighbors(blank)[0];
+          [board[blank], board[next]] = [board[next], board[blank]];
+        }
+        statusElement.textContent = `¡${levels.find((level) => level.size === size).name}! Desliza una pieza que toque el espacio vacío.`;
+        loadRecords();
+        renderStats();
+        drawBoard();
+        startClock();
+      }
+
+      function finishGame(fromHint) {
+        gameFinished = true;
+        helpButton.disabled = true;
+        clearInterval(timerInterval);
+        const elapsed = currentElapsed();
+        let timeRecord = false;
+        let movesRecord = false;
+        if (!Number.isFinite(bestRecords.bestTime) || elapsed < bestRecords.bestTime) {
+          bestRecords.bestTime = Math.round(elapsed);
+          timeRecord = true;
+        }
+        if (!Number.isInteger(bestRecords.fewestMoves) || moves < bestRecords.fewestMoves) {
+          bestRecords.fewestMoves = moves;
+          movesRecord = true;
+        }
+        saveRecords();
+        renderRecords();
+        drawBoard();
+        statusElement.textContent = `¡Lo lograste en ${formatTime(elapsed)} y ${moves} movimientos!${timeRecord || movesRecord ? " ¡Nuevo récord! 🏆" : ""}${fromHint ? " ¡La pista te ayudó a terminar!" : ""}`;
+        celebrate();
+      }
+
+      function celebrate() {
+        const zone = document.getElementById("confetti-zone");
+        const colors = ["#f3a5bd", "#9bd5f1", "#f6d87d", "#a9dec4", "#c5b8ee"];
+        for (let index = 0; index < 110; index += 1) {
+          const piece = document.createElement("i");
+          piece.className = "confetti";
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.backgroundColor = colors[index % colors.length];
+          piece.style.setProperty("--drift", `${Math.round(Math.random() * 180 - 90)}px`);
+          piece.style.animationDelay = `${Math.random() * .7}s`;
+          zone.append(piece);
+          window.setTimeout(() => piece.remove(), 3600);
+        }
+      }
+
+      function setLevel(nextSize) {
+        size = nextSize;
+        document.querySelectorAll(".level-button").forEach((button) => {
+          button.setAttribute("aria-pressed", String(Number(button.dataset.size) === size));
+        });
+        newGame();
+      }
+
+      function closeHelp() {
+        helpModal.hidden = true;
+        applyHintButton.disabled = true;
+        clearInterval(helpInterval);
+      }
+
+      function openHelp() {
+        if (gameFinished) return;
+        helpRemaining = 5;
+        applyHintButton.disabled = true;
+        helpModal.hidden = false;
+        helpCountdown.textContent = "Tu ayuda estará lista en 5 segundos.";
+        closeHelpButton.focus();
+        clearInterval(helpInterval);
+        helpInterval = window.setInterval(() => {
+          helpRemaining -= 1;
+          if (helpRemaining > 0) {
+            helpCountdown.textContent = `Tu ayuda estará lista en ${helpRemaining} segundo${helpRemaining === 1 ? "" : "s"}.`;
+            return;
+          }
+          clearInterval(helpInterval);
+          helpCountdown.textContent = "¡Lista! Ordenaremos hasta dos piezas con movimientos legales.";
+          applyHintButton.disabled = false;
+          applyHint();
+        }, 1000);
+      }
+
+      function patternPath(state, allowed, trackedTiles, goals) {
+        const blankPosition = state.indexOf(0);
+        const positions = [blankPosition, ...trackedTiles.map((tile) => state.indexOf(tile))];
+        if (positions.slice(1).every((position, index) => position === goals[index])) return [];
+        const keyOf = (positionsToEncode) => positionsToEncode.join(",");
+        const startKey = keyOf(positions);
+        const queue = [positions];
+        const previous = new Map([[startKey, null]]);
+        let endKey = null;
+        let head = 0;
+        while (head < queue.length) {
+          const current = queue[head++];
+          const currentKey = keyOf(current);
+          const blank = current[0];
+          for (const next of neighborsForSize(blank, size)) {
+            if (!allowed.has(next)) continue;
+            const nextPositions = current.slice();
+            nextPositions[0] = next;
+            const trackedIndex = current.indexOf(next, 1);
+            if (trackedIndex !== -1) nextPositions[trackedIndex] = blank;
+            const nextKey = keyOf(nextPositions);
+            if (previous.has(nextKey)) continue;
+            previous.set(nextKey, { from: currentKey, move: next });
+            if (nextPositions.slice(1).every((position, index) => position === goals[index])) {
+              endKey = nextKey;
+              break;
+            }
+            queue.push(nextPositions);
+          }
+          if (endKey) break;
+        }
+        if (!endKey) throw new Error("No se encontró una ruta legal para la pista.");
+        const path = [];
+        let cursor = endKey;
+        while (cursor !== startKey) {
+          const step = previous.get(cursor);
+          path.push(step.move);
+          cursor = step.from;
+        }
+        return path.reverse();
+      }
+
+      function neighborsForSize(index, boardSize) {
+        const row = Math.floor(index / boardSize);
+        const col = index % boardSize;
+        const result = [];
+        if (row > 0) result.push(index - boardSize);
+        if (row < boardSize - 1) result.push(index + boardSize);
+        if (col > 0) result.push(index - 1);
+        if (col < boardSize - 1) result.push(index + 1);
+        return result;
+      }
+
+      function applyPlannedPath(state, path) {
+        let blank = state.indexOf(0);
+        for (const next of path) {
+          if (!neighborsForSize(blank, size).includes(next)) {
+            throw new Error("La pista produjo un movimiento no adyacente.");
+          }
+          [state[blank], state[next]] = [state[next], state[blank]];
+          blank = next;
+        }
+      }
+
+      function solveToCompletion(initialState) {
+        const state = initialState.slice();
+        const solution = [];
+        const allCells = Array.from({ length: state.length }, (_, index) => index);
+        const rowAllowed = (firstRow, firstColumn) => new Set(allCells.filter((index) => {
+          const row = Math.floor(index / size);
+          const col = index % size;
+          return row >= firstRow && !(row === firstRow && col < firstColumn);
+        }));
+        const addPattern = (allowed, tiles, goals) => {
+          const path = patternPath(state, allowed, tiles, goals);
+          solution.push(...path);
+          applyPlannedPath(state, path);
+        };
+
+        for (let row = 0; row < size - 2; row += 1) {
+          for (let col = 0; col < size - 2; col += 1) {
+            const goal = row * size + col;
+            addPattern(rowAllowed(row, col), [goal + 1], [goal]);
+          }
+          const allowed = new Set(allCells.filter((index) => {
+            const currentRow = Math.floor(index / size);
+            return currentRow > row || (currentRow === row && index % size >= size - 2);
+          }));
+          const goalA = row * size + size - 2;
+          const goalB = row * size + size - 1;
+          addPattern(allowed, [goalA + 1, goalB + 1], [goalA, goalB]);
+        }
+
+        for (let col = 0; col < size - 2; col += 1) {
+          const allowed = new Set(allCells.filter((index) => Math.floor(index / size) >= size - 2 && index % size >= col));
+          const goalA = (size - 2) * size + col;
+          const goalB = (size - 1) * size + col;
+          addPattern(allowed, [goalA + 1], [goalA]);
+          addPattern(allowed, [goalA + 1, goalB + 1], [goalA, goalB]);
+        }
+
+        const finalGoals = [
+          (size - 2) * size + size - 2,
+          (size - 2) * size + size - 1,
+          (size - 1) * size + size - 2
+        ];
+        const finalTiles = finalGoals.map((goal) => goal + 1);
+        const finalAllowed = new Set(allCells.filter((index) => Math.floor(index / size) >= size - 2 && index % size >= size - 2));
+        addPattern(finalAllowed, finalTiles, finalGoals);
+        if (!state.every((tile, index) => tile === (index === state.length - 1 ? 0 : index + 1))) {
+          throw new Error("No se pudo completar la ruta de solución.");
+        }
+        return solution;
+      }
+
+      function applyHint() {
+        if (gameFinished) {
+          closeHelp();
+          return;
+        }
+        applyHintButton.disabled = true;
+        helpCountdown.textContent = "Buscando una secuencia legal…";
+        window.setTimeout(() => {
+          try {
+            const initialCorrect = board.reduce((count, tile, index) =>
+              count + (tile !== 0 && tile === index + 1 ? 1 : 0), 0);
+            const path = solveToCompletion(board);
+            let blank = board.indexOf(0);
+            let applied = 0;
+            let correct = initialCorrect;
+            for (const next of path) {
+              [board[blank], board[next]] = [board[next], board[blank]];
+              blank = next;
+              applied += 1;
+              correct = board.reduce((count, tile, index) =>
+                count + (tile !== 0 && tile === index + 1 ? 1 : 0), 0);
+              if (correct >= initialCorrect + 2 || isSolved()) break;
+            }
+            moves += applied;
+            if (applied > 0 && !startedAt) startedAt = performance.now();
+            closeHelp();
+            drawBoard();
+            renderStats();
+            if (isSolved()) {
+              finishGame(true);
+            } else {
+              const added = correct - initialCorrect;
+              statusElement.textContent = `¡Pista aplicada! ${added > 0 ? `Ahora hay ${added} pieza${added === 1 ? "" : "s"} más en su lugar.` : "Avanzaste por una ruta de solución legal."} Puedes seguir jugando.`;
+            }
+          } catch (error) {
+            console.error("No se pudo calcular la pista.", error);
+            helpCountdown.textContent = "No se pudo calcular la pista. Cierra y vuelve a intentarlo.";
+            applyHintButton.disabled = false;
+          }
+        }, 20);
+      }
+
+      document.querySelectorAll(".level-button").forEach((button) => {
+        button.addEventListener("click", () => setLevel(Number(button.dataset.size)));
+      });
+      document.querySelectorAll(".mode-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          mode = button.dataset.mode;
+          document.querySelectorAll(".mode-button").forEach((option) => {
+            option.setAttribute("aria-pressed", String(option === button));
+          });
+          drawBoard();
+        });
+      });
+      document.getElementById("new-game").addEventListener("click", newGame);
+      helpButton.addEventListener("click", openHelp);
+      closeHelpButton.addEventListener("click", closeHelp);
+      applyHintButton.addEventListener("click", applyHint);
+      helpModal.addEventListener("click", (event) => {
+        if (event.target === helpModal) closeHelp();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !helpModal.hidden) closeHelp();
+      });
+
+      function renderRatingStars(highlightValue) {
+        const selected = Number(feedbackRating.value) || 0;
+        const visible = highlightValue === undefined ? selected : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visible);
+          star.setAttribute("aria-pressed", String(value === selected));
+        });
+      }
+
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+      ratingGroup.addEventListener("mouseleave", () => renderRatingStars());
+      ratingGroup.addEventListener("focusout", (event) => {
+        if (!ratingGroup.contains(event.relatedTarget)) renderRatingStars();
+      });
+
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la opinión.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+
+      newGame();
+    })();
+  </script>
+</body>
+</html>

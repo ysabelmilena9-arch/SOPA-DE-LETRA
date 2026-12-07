@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fdf2f8">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch((error) => {
+        console.error('No se pudo registrar el modo sin conexión.', error);
+      });
+    }
+  </script>
+  <title>Buscaminas Pastel Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #6c91cd; outline-offset: 3px; }
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+    .page {
+      width: min(100%, 740px);
+      margin: 0 auto;
+      padding: 12px clamp(10px, 3vw, 26px) 28px;
+    }
+    .topbar { display: flex; margin: 12px 0 17px; }
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.gold { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+    .button.secondary { color: #176d53; background: var(--mint); box-shadow: 0 4px 0 #a9dbc2; }
+    .button:disabled { opacity: .58; cursor: not-allowed; transform: none; }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    h1 span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 17px; color: var(--muted); text-align: center; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .difficulty-button {
+      min-height: 42px;
+      padding: 8px 14px;
+      border: 1px solid #dce5ed;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #f1f7fc;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .difficulty-button[aria-pressed="true"] {
+      border-color: #9dcbb5;
+      color: #176d53;
+      background: var(--mint);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 9px 5px;
+      border: 1px solid #e4edf4;
+      border-radius: 14px;
+      background: rgba(255,255,255,.9);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .79rem; font-weight: 700; }
+    .stat strong { display: block; margin-top: 3px; font-size: clamp(.98rem, 3.8vw, 1.18rem); }
+    .game-panel {
+      padding: clamp(10px, 2.7vw, 20px);
+      border: 3px solid #fff;
+      border-radius: 23px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+    .mode-toggle {
+      display: flex;
+      width: min(100%, 430px);
+      min-height: 58px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 0 auto 13px;
+      padding: 12px 16px;
+      border: 3px solid #badfcf;
+      border-radius: 17px;
+      color: #176d53;
+      background: var(--mint);
+      box-shadow: 0 4px 0 #a9dbc2;
+      cursor: pointer;
+      font-size: 1.08rem;
+      font-weight: 900;
+      touch-action: manipulation;
+    }
+    .mode-toggle[data-mode="flag"] {
+      border-color: #f4c4cf;
+      color: #a33245;
+      background: #ffe4eb;
+      box-shadow: 0 4px 0 #edb5c2;
+    }
+    .board-wrap { width: min(100%, 560px); margin: 0 auto; }
+    .board {
+      display: grid;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 2px solid #8291a3;
+      border-radius: 12px;
+      background: #cbd6e1;
+      gap: 1px;
+    }
+    .cell {
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      color: #376d98;
+      background: #eaf5ff;
+      cursor: pointer;
+      font-size: clamp(.64rem, 4vw, 1.45rem);
+      font-weight: 900;
+      line-height: 1;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .cell:hover:not(.revealed) { background: #dceefa; }
+    .cell.revealed { background: #fff; cursor: default; }
+    .cell.flagged { color: #b53856; background: #ffe4eb; }
+    .cell.mine { color: #a33245; background: #ffd1d9; }
+    .cell.wrong-flag { background: #ffe7b0; }
+    .cell:disabled { opacity: 1; }
+    .number-1 { color: #2874bd; }
+    .number-2 { color: #238567; }
+    .number-3 { color: #d34b60; }
+    .number-4 { color: #7657b3; }
+    .number-5, .number-6, .number-7, .number-8 { color: #a3542c; }
+    .turn-status {
+      min-height: 26px;
+      margin: 13px 0 8px;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+    }
+    .game-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .feedback-card {
+      width: min(calc(100% - 24px), 650px);
+      margin: 0 auto 24px;
+      padding: 20px;
+      border: 2px solid #fff;
+      border-radius: 20px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 12px 30px #d5aeb222;
+    }
+    .feedback-card h2 { margin: 0 0 14px; font-size: 1.28rem; text-align: center; }
+    .feedback-field { display: grid; gap: 6px; margin: 12px 0; font-weight: 700; }
+    .feedback-field input, .feedback-field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #dce5ed;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+    .feedback-field textarea { min-height: 100px; resize: vertical; }
+    .feedback-stars { border: 0; margin: 0; padding: 0; text-align: center; }
+    .feedback-stars legend { width: 100%; margin-bottom: 4px; color: var(--muted); font-weight: 700; }
+    .rating-stars { display: flex; justify-content: center; gap: 6px; }
+    .rating-star { border: 0; padding: 0 3px; color: #d4cbd9; background: transparent; font-size: 2rem; cursor: pointer; }
+    .rating-star.is-active { color: #e6ad23; }
+    .feedback-card form > .button { display: flex; width: 100%; margin-top: 14px; }
+    .feedback-invitation { margin: 12px 0 0; color: var(--muted); text-align: center; }
+    .feedback-status { min-height: 22px; margin: 8px 0 0; text-align: center; }
+    .feedback-status[data-state="success"] { color: #176d53; font-weight: 800; }
+    .feedback-status[data-state="error"] { color: #a33245; font-weight: 800; }
+    .overlay {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(35,48,71,.52);
+    }
+    .overlay[hidden] { display: none; }
+    .dialog {
+      width: min(100%, 390px);
+      padding: 20px;
+      border: 3px solid #fff;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #fff6f8, #f1f9ff);
+      box-shadow: 0 20px 60px #17243b55;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 12px; font-size: 1.35rem; }
+    .quick-ad {
+      display: flex;
+      min-height: 250px;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { min-height: 25px; margin: 12px 0; color: var(--muted); font-weight: 800; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+    @media (max-width: 370px) {
+      .stats { gap: 4px; }
+      .stat span { font-size: .68rem; }
+      .cell { font-size: clamp(.58rem, 4.3vw, 1rem); }
+      .game-panel { padding: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" id="NativeBanner_1" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+    </nav>
+    <h1>Buscaminas <span>Pastel Isa ♥</span></h1>
+    <p class="subtitle">Encuentra todas las casillas seguras y evita las minas. ¡Tu primer descubrimiento siempre es seguro!</p>
+
+    <div class="controls" role="group" aria-label="Dificultad">
+      <button class="difficulty-button" type="button" data-level="easy" aria-pressed="true">Fácil · 8×8</button>
+      <button class="difficulty-button" type="button" data-level="medium" aria-pressed="false">Medio · 10×10</button>
+      <button class="difficulty-button" type="button" data-level="hard" aria-pressed="false">Difícil · 12×12</button>
+    </div>
+
+    <section class="stats" aria-label="Estado de la partida">
+      <div class="stat"><span>Minas por marcar</span><strong id="mine-count">10</strong></div>
+      <div class="stat"><span>Tiempo</span><strong id="timer">00:00</strong></div>
+      <div class="stat"><span>Mejor tiempo 🏆</span><strong id="best-time">—</strong></div>
+    </section>
+
+    <section class="game-panel" aria-label="Tablero de Buscaminas">
+      <button class="mode-toggle" id="mode-toggle" type="button" aria-pressed="false" data-mode="uncover">
+        <span aria-hidden="true">🔎</span><span id="mode-label">Modo: descubrir</span>
+      </button>
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="Tablero de Buscaminas"></div>
+      </div>
+      <p class="turn-status" id="turn-status" role="status" aria-live="polite">Descubre una casilla para empezar. Puedes cambiar el modo con el botón grande.</p>
+      <div class="game-actions">
+        <button class="button" id="restart-button" type="button">Nueva partida ↻</button>
+        <button class="button gold" id="scanner-button" type="button" disabled>Escáner seguro 💡</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="ad-slot" id="728x90_1" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-buscaminas" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="Buscaminas">
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" autocomplete="name" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos qué te pareció..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="scanner-modal" role="dialog" aria-modal="true" aria-labelledby="scanner-title" aria-describedby="scanner-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="scanner-title">Escáner seguro 💡</h2>
+      <div class="quick-ad" id="300x250_1" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="scanner-countdown" role="status" aria-live="polite">El escáner estará listo en 5 segundos.</p>
+      <div class="dialog-actions">
+        <button class="button gold" id="scanner-confirm" type="button" disabled>Escáner seguro 💡</button>
+        <button class="button secondary" id="scanner-cancel" type="button">Cancelar</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const levels = {
+        easy: { name: "Fácil", size: 8, mines: 10 },
+        medium: { name: "Medio", size: 10, mines: 15 },
+        hard: { name: "Difícil", size: 12, mines: 25 }
+      };
+      const bestTimePrefix = "isa-buscaminas-best-time-v1-";
+      const boardElement = document.getElementById("board");
+      const mineCountElement = document.getElementById("mine-count");
+      const timerElement = document.getElementById("timer");
+      const bestTimeElement = document.getElementById("best-time");
+      const statusElement = document.getElementById("turn-status");
+      const modeToggle = document.getElementById("mode-toggle");
+      const modeLabel = document.getElementById("mode-label");
+      const restartButton = document.getElementById("restart-button");
+      const scannerButton = document.getElementById("scanner-button");
+      const scannerModal = document.getElementById("scanner-modal");
+      const scannerDialog = scannerModal.querySelector(".dialog");
+      const scannerCountdown = document.getElementById("scanner-countdown");
+      const scannerConfirm = document.getElementById("scanner-confirm");
+      const scannerCancel = document.getElementById("scanner-cancel");
+      const feedbackForm = document.querySelector('form[name="opiniones-buscaminas"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingGroup = feedbackForm.querySelector(".rating-stars");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+      let levelKey = "easy";
+      let cells = [];
+      let minesPlaced = false;
+      let gameState = "ready";
+      let mode = "uncover";
+      let startedAt = null;
+      let timerInterval = null;
+      let bestTime = null;
+      let scannerInterval = null;
+      let scannerOpener = null;
+
+      function currentLevel() {
+        return levels[levelKey];
+      }
+
+      function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
+        const remainder = (seconds % 60).toString().padStart(2, "0");
+        return `${minutes}:${remainder}`;
+      }
+
+      function elapsedSeconds() {
+        return startedAt === null ? 0 : Math.floor((Date.now() - startedAt) / 1000);
+      }
+
+      function loadBestTime() {
+        try {
+          const savedValue = localStorage.getItem(bestTimePrefix + levelKey);
+          if (savedValue === null) return null;
+          const value = Number(savedValue);
+          return Number.isInteger(value) && value >= 0 ? value : null;
+        } catch (error) {
+          console.error("No se pudo leer el mejor tiempo de Buscaminas.", error);
+          return null;
+        }
+      }
+
+      function saveBestTime(seconds) {
+        try {
+          localStorage.setItem(bestTimePrefix + levelKey, String(seconds));
+          return true;
+        } catch (error) {
+          console.error("No se pudo guardar el mejor tiempo de Buscaminas.", error);
+          return false;
+        }
+      }
+
+      function renderStats() {
+        const flagCount = cells.reduce((total, cell) => total + Number(cell.flagged), 0);
+        mineCountElement.textContent = String(currentLevel().mines - flagCount);
+        timerElement.textContent = formatTime(elapsedSeconds());
+        bestTimeElement.textContent = bestTime === null ? "—" : formatTime(bestTime);
+      }
+
+      function adjacentIndices(index) {
+        const size = currentLevel().size;
+        const row = Math.floor(index / size);
+        const column = index % size;
+        const indices = [];
+        for (let rowOffset = -1; rowOffset <= 1; rowOffset += 1) {
+          for (let columnOffset = -1; columnOffset <= 1; columnOffset += 1) {
+            if (rowOffset === 0 && columnOffset === 0) continue;
+            const nextRow = row + rowOffset;
+            const nextColumn = column + columnOffset;
+            if (nextRow >= 0 && nextRow < size && nextColumn >= 0 && nextColumn < size) {
+              indices.push(nextRow * size + nextColumn);
+            }
+          }
+        }
+        return indices;
+      }
+
+      function cellDescription(cell, index) {
+        const size = currentLevel().size;
+        const coordinate = `fila ${Math.floor(index / size) + 1}, columna ${index % size + 1}`;
+        if (cell.revealed && cell.mine) return `${coordinate}: mina`;
+        if (cell.revealed) return cell.count ? `${coordinate}: ${cell.count} ${cell.count === 1 ? "mina cercana" : "minas cercanas"}` : `${coordinate}: vacía`;
+        if (cell.flagged) return `${coordinate}: marcada con bandera`;
+        return `${coordinate}: cubierta`;
+      }
+
+      function renderBoard() {
+        const size = currentLevel().size;
+        boardElement.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+        boardElement.setAttribute("aria-label", `Tablero ${size} por ${size}, ${currentLevel().mines} minas`);
+        const focusedIndex = document.activeElement && document.activeElement.classList.contains("cell")
+          ? Number(document.activeElement.dataset.index)
+          : null;
+        const fragment = document.createDocumentFragment();
+        cells.forEach((cell, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "cell";
+          button.dataset.index = String(index);
+          button.setAttribute("role", "gridcell");
+          button.setAttribute("aria-label", cellDescription(cell, index));
+          button.setAttribute("aria-rowindex", String(Math.floor(index / size) + 1));
+          button.setAttribute("aria-colindex", String(index % size + 1));
+          if (cell.revealed) {
+            button.classList.add("revealed");
+            button.disabled = true;
+            if (cell.mine) {
+              button.classList.add("mine");
+              button.textContent = "💣";
+            } else if (cell.count > 0) {
+              button.classList.add(`number-${cell.count}`);
+              button.textContent = String(cell.count);
+            }
+          } else if (cell.flagged) {
+            button.classList.add("flagged");
+            button.textContent = "🚩";
+          }
+          if (gameState === "lost" && cell.flagged && !cell.mine) {
+            button.classList.add("wrong-flag");
+          }
+          button.disabled = gameState === "won" || gameState === "lost";
+          button.addEventListener("click", () => handleCell(index));
+          fragment.append(button);
+        });
+        boardElement.replaceChildren(fragment);
+        if (focusedIndex !== null) {
+          const focusTarget = boardElement.querySelector(`[data-index="${focusedIndex}"]`);
+          if (focusTarget && !focusTarget.disabled) focusTarget.focus({ preventScroll: true });
+        }
+      }
+
+      function renderMode() {
+        const flagMode = mode === "flag";
+        modeToggle.dataset.mode = mode;
+        modeToggle.setAttribute("aria-pressed", String(flagMode));
+        modeToggle.setAttribute("aria-label", `Modo ${flagMode ? "marcar banderas" : "descubrir casillas"}. Activar para cambiar.`);
+        modeLabel.textContent = flagMode ? "Modo: marcar 🚩" : "Modo: descubrir";
+        modeToggle.querySelector("[aria-hidden]").textContent = flagMode ? "🚩" : "🔎";
+      }
+
+      function render() {
+        renderStats();
+        renderMode();
+        renderBoard();
+        scannerButton.disabled = gameState !== "playing";
+      }
+
+      function stopTimer() {
+        if (timerInterval !== null) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startTimer() {
+        if (startedAt !== null) return;
+        startedAt = Date.now();
+        timerInterval = window.setInterval(() => {
+          timerElement.textContent = formatTime(elapsedSeconds());
+        }, 250);
+      }
+
+      function placeMines(safeIndex) {
+        const total = currentLevel().size ** 2;
+        const candidates = Array.from({ length: total }, (_, index) => index).filter((index) => index !== safeIndex);
+        for (let i = candidates.length - 1; i > 0; i -= 1) {
+          const swapIndex = Math.floor(Math.random() * (i + 1));
+          [candidates[i], candidates[swapIndex]] = [candidates[swapIndex], candidates[i]];
+        }
+        for (const index of candidates.slice(0, currentLevel().mines)) {
+          cells[index].mine = true;
+        }
+        cells.forEach((cell, index) => {
+          if (!cell.mine) {
+            cell.count = adjacentIndices(index).reduce((total, adjacentIndex) => total + Number(cells[adjacentIndex].mine), 0);
+          }
+        });
+        minesPlaced = true;
+      }
+
+      function checkForWin() {
+        if (cells.some((cell) => !cell.mine && !cell.revealed)) return false;
+        gameState = "won";
+        stopTimer();
+        const seconds = elapsedSeconds();
+        let recordMessage = "";
+        if (bestTime === null || seconds < bestTime) {
+          bestTime = seconds;
+          if (saveBestTime(seconds)) {
+            recordMessage = " ¡Nuevo mejor tiempo!";
+          } else {
+            bestTime = loadBestTime();
+            recordMessage = " No se pudo guardar el récord en este navegador.";
+          }
+        }
+        statusElement.textContent = `¡Ganaste! Encontraste las casillas seguras en ${formatTime(seconds)}.${recordMessage}`;
+        render();
+        return true;
+      }
+
+      function loseGame() {
+        gameState = "lost";
+        stopTimer();
+        cells.forEach((cell) => {
+          if (cell.mine) cell.revealed = true;
+        });
+        statusElement.textContent = "¡Encontraste una mina! Puedes iniciar otra partida cuando quieras.";
+        render();
+      }
+
+      function revealCell(index) {
+        const target = cells[index];
+        if (!target || target.revealed || target.flagged || gameState !== "playing") return false;
+        if (target.mine) {
+          loseGame();
+          return true;
+        }
+        const queue = [index];
+        const queued = new Uint8Array(cells.length);
+        queued[index] = 1;
+        for (let cursor = 0; cursor < queue.length; cursor += 1) {
+          const currentIndex = queue[cursor];
+          const cell = cells[currentIndex];
+          if (cell.revealed || cell.flagged || cell.mine) continue;
+          cell.revealed = true;
+          if (cell.count === 0) {
+            for (const adjacentIndex of adjacentIndices(currentIndex)) {
+              const adjacentCell = cells[adjacentIndex];
+              if (!queued[adjacentIndex] && !adjacentCell.revealed && !adjacentCell.flagged && !adjacentCell.mine) {
+                queued[adjacentIndex] = 1;
+                queue.push(adjacentIndex);
+              }
+            }
+          }
+        }
+        if (!checkForWin()) {
+          statusElement.textContent = "Casilla segura. Sigue descubriendo o marca las minas sospechosas.";
+          render();
+        }
+        return true;
+      }
+
+      function handleCell(index) {
+        if (gameState === "won" || gameState === "lost") return;
+        const cell = cells[index];
+        if (mode === "flag") {
+          if (!cell.revealed) {
+            cell.flagged = !cell.flagged;
+            statusElement.textContent = cell.flagged ? "Bandera colocada." : "Bandera retirada.";
+            render();
+          }
+          return;
+        }
+        if (cell.revealed || cell.flagged) return;
+        if (!minesPlaced) {
+          placeMines(index);
+          gameState = "playing";
+          scannerButton.disabled = false;
+          startTimer();
+        }
+        revealCell(index);
+      }
+
+      function resetGame() {
+        closeScannerModal();
+        stopTimer();
+        startedAt = null;
+        minesPlaced = false;
+        gameState = "ready";
+        mode = "uncover";
+        cells = Array.from({ length: currentLevel().size ** 2 }, () => ({
+          mine: false,
+          count: 0,
+          revealed: false,
+          flagged: false
+        }));
+        bestTime = loadBestTime();
+        statusElement.textContent = "Descubre una casilla para empezar. Puedes cambiar el modo con el botón grande.";
+        render();
+      }
+
+      function openScannerModal() {
+        if (gameState !== "playing") return;
+        scannerOpener = document.activeElement;
+        scannerModal.hidden = false;
+        scannerConfirm.disabled = true;
+        const deadline = Date.now() + 5000;
+        const updateCountdown = () => {
+          const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+          if (remaining === 0) {
+            clearInterval(scannerInterval);
+            scannerInterval = null;
+            scannerConfirm.disabled = false;
+            useScanner();
+          } else {
+            scannerCountdown.textContent = `El escáner estará listo en ${remaining} ${remaining === 1 ? "segundo" : "segundos"}.`;
+          }
+        };
+        scannerCountdown.textContent = "El escáner estará listo en 5 segundos.";
+        scannerInterval = window.setInterval(updateCountdown, 200);
+        scannerDialog.focus();
+      }
+
+      function closeScannerModal() {
+        if (scannerInterval !== null) {
+          clearInterval(scannerInterval);
+          scannerInterval = null;
+        }
+        scannerModal.hidden = true;
+        if (scannerOpener && scannerOpener.isConnected) scannerOpener.focus();
+        scannerOpener = null;
+      }
+
+      function useScanner() {
+        if (scannerConfirm.disabled || gameState !== "playing") return;
+        closeScannerModal();
+        const safeCells = cells.map((cell, index) => ({ cell, index }))
+          .filter(({ cell }) => !cell.mine && !cell.revealed);
+        if (safeCells.length > 0) {
+          const choice = safeCells[Math.floor(Math.random() * safeCells.length)];
+          choice.cell.flagged = false;
+          revealCell(choice.index);
+          if (gameState === "playing") {
+            statusElement.textContent = "El escáner descubrió una casilla segura por ti. ¡Sigue jugando!";
+          }
+          render();
+          return;
+        }
+        const coveredMine = cells.find((cell) => cell.mine && !cell.revealed && !cell.flagged);
+        if (coveredMine) {
+          coveredMine.flagged = true;
+          statusElement.textContent = "No quedaban casillas seguras cubiertas: el escáner marcó una mina.";
+          render();
+          return;
+        }
+        statusElement.textContent = "El escáner no encontró ninguna casilla cubierta disponible.";
+        render();
+      }
+
+      document.querySelectorAll(".difficulty-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          levelKey = button.dataset.level;
+          document.querySelectorAll(".difficulty-button").forEach((choice) => {
+            choice.setAttribute("aria-pressed", String(choice === button));
+          });
+          resetGame();
+        });
+      });
+      modeToggle.addEventListener("click", () => {
+        mode = mode === "uncover" ? "flag" : "uncover";
+        renderMode();
+      });
+      restartButton.addEventListener("click", resetGame);
+      scannerButton.addEventListener("click", openScannerModal);
+      scannerCancel.addEventListener("click", closeScannerModal);
+      scannerConfirm.addEventListener("click", useScanner);
+      scannerModal.addEventListener("click", (event) => {
+        if (event.target === scannerModal) closeScannerModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !scannerModal.hidden) closeScannerModal();
+      });
+
+      function renderRatingStars(highlightValue) {
+        const selected = Number(feedbackRating.value) || 0;
+        const visible = highlightValue === undefined ? selected : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visible);
+          star.setAttribute("aria-pressed", String(value === selected));
+        });
+      }
+
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+      ratingGroup.addEventListener("mouseleave", () => renderRatingStars());
+      ratingGroup.addEventListener("focusout", (event) => {
+        if (!ratingGroup.contains(event.relatedTarget)) renderRatingStars();
+      });
+
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la opinión.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+
+      resetGame();
+    })();
+  </script>
+</body>
+</html>
