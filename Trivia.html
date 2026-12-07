@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Trivia Cultura General Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      --line: #dbe3ec;
+      --green: #238567;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #6c91cd; outline-offset: 3px; }
+
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+
+    .page {
+      width: min(100%, 900px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.joker { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+    .button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 5vw, 2.6rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    .title span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 18px; color: var(--muted); text-align: center; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 10px 7px;
+      border: 1px solid #e4edf4;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, .86);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .82rem; }
+    .stat strong { display: block; margin-top: 3px; font-size: clamp(.95rem, 3.5vw, 1.15rem); }
+
+    .storage-message {
+      margin: 0 0 12px;
+      color: #a33245;
+      font-size: .9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .category-panel, .quiz-panel {
+      padding: clamp(14px, 3vw, 22px);
+      border: 3px solid #fff;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+    .category-panel { margin-bottom: 14px; }
+    .category-panel h2 { margin: 0 0 10px; font-size: 1.05rem; text-align: center; }
+    .category-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .category-button {
+      min-height: 44px;
+      padding: 8px 7px;
+      border: 1px solid #dce5ed;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #f1f7fc;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 800;
+      transition: transform .15s, background .15s, border-color .15s;
+    }
+    .category-button:hover { transform: translateY(-1px); }
+    .category-button[aria-pressed="true"] { border-color: var(--pink); color: #a82f4b; background: #ffe5eb; }
+    .category-button.random-category { color: #67420c; background: #fff3d4; }
+    .category-button.random-category[aria-pressed="true"] { border-color: #dfbd5f; color: #67420c; background: #ffe7a3; }
+
+    .question-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 800;
+    }
+    .category-tag {
+      padding: 6px 11px;
+      border-radius: 999px;
+      color: #41647f;
+      background: #eaf5ff;
+    }
+    .question-text {
+      min-height: 70px;
+      margin: 0 0 18px;
+      font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+      font-weight: 800;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .answer-option {
+      display: flex;
+      min-height: 62px;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border: 2px solid #dce5ed;
+      border-radius: 15px;
+      color: var(--ink);
+      background: #f7fbff;
+      cursor: pointer;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: left;
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .answer-option:hover:not(:disabled) { border-color: #9eb8cc; background: #edf6fc; transform: translateY(-1px); }
+    .answer-letter {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      border-radius: 9px;
+      color: #49657a;
+      background: #e2edf5;
+      font-weight: 900;
+    }
+    .answer-option.correct {
+      border-color: #88caae;
+      background: #d7f3e7;
+    }
+    .answer-option.correct .answer-letter { color: #fff; background: #55ae8b; }
+    .answer-option.incorrect {
+      border-color: #f1aebe;
+      background: #ffe1e8;
+    }
+    .answer-option.incorrect .answer-letter { color: #fff; background: #e78298; }
+    .answer-option:disabled { cursor: default; }
+
+    .feedback {
+      min-height: 28px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+    }
+    .feedback[data-state="correct"] { color: var(--mint-dark); }
+    .feedback[data-state="incorrect"] { color: #a33245; }
+    [hidden] { display: none !important; }
+
+    .overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #18243a88;
+    }
+    .dialog {
+      width: min(100%, 390px);
+      padding: 22px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: #fffefa;
+      box-shadow: 0 20px 60px #17283e55;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 8px; }
+    .quick-ad {
+      display: grid;
+      min-height: 250px;
+      place-items: center;
+      width: 300px;
+      max-width: 100%;
+      margin: 14px auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #f6f7fa;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { margin: 8px 0 0; color: var(--pink-dark); font-size: 1.1rem; font-weight: 900; }
+
+    @media (max-width: 600px) {
+      .page { padding-right: 10px; padding-left: 10px; }
+      .topbar { gap: 6px; }
+      .topbar .button { min-height: 39px; padding: 8px 9px; font-size: .79rem; white-space: nowrap; }
+      .category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .category-panel, .quiz-panel { padding: 12px 9px; }
+      .answers { grid-template-columns: 1fr; gap: 8px; }
+      .answer-option { min-height: 52px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+
+    .feedback-card {
+      width: min(100%, 760px);
+      margin: 24px auto 16px;
+      padding: clamp(18px, 3vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fffefa;
+      box-shadow: 0 10px 28px #23304712;
+    }
+
+    .feedback-card h2 {
+      margin: 0 0 18px;
+      color: #000000;
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      text-align: center;
+    }
+
+    form[name="opiniones-sopa"] {
+      display: grid;
+      gap: 14px;
+    }
+
+    .feedback-field {
+      display: grid;
+      gap: 6px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .feedback-field input,
+    .feedback-field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #ffffff;
+      font: inherit;
+      font-weight: 400;
+    }
+
+    .feedback-field textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .feedback-stars {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .feedback-stars legend {
+      width: 100%;
+      margin-bottom: 5px;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .rating-stars {
+      display: flex;
+      justify-content: flex-start;
+      gap: 4px;
+    }
+
+    .feedback-invitation {
+      margin: 0;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .rating-star {
+      padding: 0 3px;
+      border: 0;
+      color: #b8c0ca;
+      background: transparent;
+      cursor: pointer;
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+
+    .rating-star.is-active { color: #e6ad23; }
+    .rating-star:focus-visible { outline: 2px solid #e6ad23; outline-offset: 2px; }
+
+    .feedback-status {
+      min-height: 1.5em;
+      margin: 0;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .feedback-status[data-state="success"] { color: var(--green); }
+    .feedback-status[data-state="error"] { color: #a33245; }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación y comodín">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+      <button class="button joker" id="joker-button" type="button">Comodín 50/50 💡</button>
+    </nav>
+
+    <h1 class="title">Trivia Cultura General <span>Isa ♥</span></h1>
+    <p class="subtitle">Pon a prueba tus conocimientos y suma puntos con cada respuesta correcta.</p>
+
+    <section class="stats" aria-label="Récords personales">
+      <div class="stat"><span>Racha actual 🔥</span><strong id="streak-stat">0</strong></div>
+      <div class="stat"><span>Récord máximo 🏆</span><strong id="best-streak-stat">0</strong></div>
+      <div class="stat"><span>Puntos acumulados</span><strong id="points-stat">0</strong></div>
+    </section>
+    <p class="storage-message" id="storage-message" role="status" hidden></p>
+
+    <section class="category-panel" aria-labelledby="category-title">
+      <h2 id="category-title">Elige una categoría</h2>
+      <div class="category-list" id="category-list" role="group" aria-labelledby="category-title"></div>
+    </section>
+
+    <section class="quiz-panel" aria-label="Pregunta de trivia">
+      <div class="question-meta">
+        <span class="category-tag" id="question-category"></span>
+        <span id="question-counter"></span>
+      </div>
+      <h2 class="question-text" id="question-text"></h2>
+      <div class="answers" id="answers" role="group" aria-label="Opciones de respuesta"></div>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <div class="ad-slot" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-sopa" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="Trivia" />
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos si te gustaría que cambiemos o agreguemos algo..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="joker-modal" role="dialog" aria-modal="true" aria-labelledby="joker-title" aria-describedby="joker-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="joker-title">Comodín 50/50 💡</h2>
+      <div class="quick-ad" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="joker-countdown" aria-live="polite">El comodín estará listo en 5 segundos.</p>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const categories = [
+        {
+          name: "Geografía",
+          icon: "🌎",
+          questions: [
+            { text: "¿Cuál es la capital de Australia?", options: ["Sídney", "Canberra", "Perth", "Melbourne"], answer: 1 },
+            { text: "¿Qué continente tiene más países?", options: ["África", "Asia", "Europa", "América del Sur"], answer: 0 },
+            { text: "¿Cuál es la capital de Canadá?", options: ["Toronto", "Vancouver", "Ottawa", "Montreal"], answer: 2 },
+            { text: "¿Qué océano está entre África y Australia?", options: ["Atlántico", "Pacífico", "Índico", "Ártico"], answer: 2 },
+            { text: "¿En qué país se encuentra Machu Picchu?", options: ["Chile", "Perú", "Bolivia", "Ecuador"], answer: 1 },
+            { text: "¿Cuál es el país más extenso del mundo?", options: ["Rusia", "Canadá", "China", "Estados Unidos"], answer: 0 },
+            { text: "¿Cuál es la montaña más alta sobre el nivel del mar?", options: ["Kilimanjaro", "Aconcagua", "Everest", "Mont Blanc"], answer: 2 },
+            { text: "¿Qué línea divide la Tierra en hemisferios norte y sur?", options: ["El ecuador", "El meridiano de Greenwich", "El trópico de Cáncer", "El círculo polar"], answer: 0 },
+            { text: "¿Qué río atraviesa París?", options: ["Rin", "Támesis", "Sena", "Danubio"], answer: 2 },
+            { text: "¿Qué país tiene forma de bota?", options: ["Grecia", "Italia", "Portugal", "Croacia"], answer: 1 },
+            { text: "¿Cuál es la capital de Egipto?", options: ["Alejandría", "Luxor", "El Cairo", "Giza"], answer: 2 },
+            { text: "¿Qué estrecho separa España de Marruecos?", options: ["Gibraltar", "Bósforo", "Magallanes", "Dover"], answer: 0 },
+            { text: "¿Cuál es la capital de Nueva Zelanda?", options: ["Auckland", "Wellington", "Christchurch", "Hamilton"], answer: 1 },
+            { text: "¿En qué país se encuentra principalmente el desierto de Atacama?", options: ["Perú", "Chile", "Argentina", "México"], answer: 1 },
+            { text: "¿Cuál es el continente más pequeño por superficie?", options: ["Europa", "Antártida", "América del Sur", "Australia"], answer: 3 }
+          ]
+        },
+        {
+          name: "Ciencia",
+          icon: "🔬",
+          questions: [
+            { text: "¿Cuál es el símbolo químico del oxígeno?", options: ["Ox", "O", "Og", "X"], answer: 1 },
+            { text: "¿Cómo se llama el satélite natural de la Tierra?", options: ["Fobos", "Europa", "La Luna", "Titán"], answer: 2 },
+            { text: "¿Qué gas absorben las plantas durante la fotosíntesis?", options: ["Oxígeno", "Dióxido de carbono", "Helio", "Hidrógeno"], answer: 1 },
+            { text: "¿Cuál es la unidad básica de los seres vivos?", options: ["Átomo", "Tejido", "Célula", "Órgano"], answer: 2 },
+            { text: "¿Cuál es la fórmula química del agua?", options: ["CO₂", "H₂O", "O₂", "NaCl"], answer: 1 },
+            { text: "¿Qué planeta está más cerca del Sol?", options: ["Venus", "Marte", "Mercurio", "La Tierra"], answer: 2 },
+            { text: "¿A qué temperatura hierve el agua al nivel del mar?", options: ["50 °C", "90 °C", "100 °C", "120 °C"], answer: 2 },
+            { text: "¿Qué fuerza nos atrae hacia la superficie de la Tierra?", options: ["Magnetismo", "Gravedad", "Fricción", "Presión"], answer: 1 },
+            { text: "¿Qué molécula contiene gran parte de la información genética?", options: ["ADN", "Almidón", "Oxígeno", "Colágeno"], answer: 0 },
+            { text: "¿Cuántas cavidades tiene el corazón humano?", options: ["Dos", "Tres", "Cuatro", "Seis"], answer: 2 },
+            { text: "¿Cuál es el gas más abundante en la atmósfera terrestre?", options: ["Oxígeno", "Nitrógeno", "Dióxido de carbono", "Argón"], answer: 1 },
+            { text: "¿Qué planeta es famoso por sus anillos visibles?", options: ["Saturno", "Mercurio", "Marte", "Venus"], answer: 0 },
+            { text: "¿Qué instrumento se usa para medir la temperatura?", options: ["Barómetro", "Termómetro", "Anemómetro", "Brújula"], answer: 1 },
+            { text: "¿Qué células de la sangre transportan oxígeno?", options: ["Glóbulos rojos", "Plaquetas", "Neuronas", "Glóbulos blancos"], answer: 0 },
+            { text: "¿Cuántos huesos tiene aproximadamente una persona adulta?", options: ["106", "206", "306", "406"], answer: 1 }
+          ]
+        },
+        {
+          name: "Historia",
+          icon: "📜",
+          questions: [
+            { text: "¿En qué civilización se construyeron las pirámides de Guiza?", options: ["Romana", "Egipcia", "Maya", "Persa"], answer: 1 },
+            { text: "¿A quién se atribuye la difusión de la imprenta de tipos móviles en Europa?", options: ["Johannes Gutenberg", "Leonardo da Vinci", "Galileo Galilei", "Marco Polo"], answer: 0 },
+            { text: "¿Quién fue el primer ser humano en caminar sobre la Luna?", options: ["Yuri Gagarin", "Buzz Aldrin", "Neil Armstrong", "John Glenn"], answer: 2 },
+            { text: "¿En qué año comenzó la Revolución francesa?", options: ["1492", "1776", "1789", "1815"], answer: 2 },
+            { text: "¿Cuál fue la capital del Imperio inca?", options: ["Quito", "Cusco", "Lima", "La Paz"], answer: 1 },
+            { text: "¿En qué año terminó la Segunda Guerra Mundial?", options: ["1918", "1939", "1945", "1950"], answer: 2 },
+            { text: "¿En qué país se encuentra la Gran Muralla?", options: ["India", "Japón", "China", "Corea"], answer: 2 },
+            { text: "¿En qué país comenzó el Renacimiento europeo?", options: ["Italia", "Francia", "Inglaterra", "Alemania"], answer: 0 },
+            { text: "¿En qué año se firmó la Carta Magna inglesa?", options: ["1066", "1215", "1492", "1649"], answer: 1 },
+            { text: "¿Cómo se llamaba la capital del Imperio azteca?", options: ["Tenochtitlan", "Teotihuacán", "Chichén Itzá", "Palenque"], answer: 0 },
+            { text: "¿Quién es considerado el primer emperador romano?", options: ["Julio César", "Nerón", "Augusto", "Trajano"], answer: 2 },
+            { text: "¿En qué año se aprobó la Declaración de Independencia de Estados Unidos?", options: ["1492", "1776", "1789", "1812"], answer: 1 },
+            { text: "¿De qué antiguo reino fue reina Cleopatra VII?", options: ["Egipto", "Macedonia", "Persia", "Cartago"], answer: 0 },
+            { text: "¿En qué civilización nacieron los antiguos Juegos Olímpicos?", options: ["Griega", "Egipcia", "China", "Romana"], answer: 0 },
+            { text: "¿En qué año se hundió el Titanic?", options: ["1905", "1912", "1918", "1925"], answer: 1 }
+          ]
+        },
+        {
+          name: "Arte y Cine",
+          icon: "🎨",
+          questions: [
+            { text: "¿Quién pintó la Mona Lisa?", options: ["Pablo Picasso", "Leonardo da Vinci", "Claude Monet", "Salvador Dalí"], answer: 1 },
+            { text: "¿Quién pintó La noche estrellada?", options: ["Vincent van Gogh", "Rembrandt", "Edvard Munch", "Henri Matisse"], answer: 0 },
+            { text: "¿Qué artista pintó el Guernica?", options: ["Joan Miró", "Pablo Picasso", "Diego Velázquez", "Francisco de Goya"], answer: 1 },
+            { text: "¿Quién dirigió la película E.T. el extraterrestre?", options: ["George Lucas", "Steven Spielberg", "James Cameron", "Tim Burton"], answer: 1 },
+            { text: "¿Qué estudio produjo la película animada Toy Story?", options: ["Pixar", "DreamWorks", "Studio Ghibli", "Aardman"], answer: 0 },
+            { text: "¿Quién esculpió la famosa estatua David del Renacimiento?", options: ["Donatello", "Auguste Rodin", "Miguel Ángel", "Bernini"], answer: 2 },
+            { text: "¿Quién dirigió la película Titanic de 1997?", options: ["James Cameron", "Peter Jackson", "Ridley Scott", "Ron Howard"], answer: 0 },
+            { text: "¿Quién creó la saga cinematográfica Star Wars?", options: ["George Lucas", "Stanley Kubrick", "Alfred Hitchcock", "Francis Ford Coppola"], answer: 0 },
+            { text: "¿Quién compuso el ballet El lago de los cisnes?", options: ["Mozart", "Tchaikovsky", "Beethoven", "Vivaldi"], answer: 1 },
+            { text: "¿Qué movimiento artístico se asocia con Pablo Picasso y Georges Braque?", options: ["Impresionismo", "Cubismo", "Surrealismo", "Barroco"], answer: 1 },
+            { text: "¿De qué país fue la pintora Frida Kahlo?", options: ["España", "México", "Argentina", "Chile"], answer: 1 },
+            { text: "¿Quién creó la escultura El pensador?", options: ["Auguste Rodin", "Salvador Dalí", "Henry Moore", "Claude Monet"], answer: 0 },
+            { text: "¿Quién dirigió la película El padrino?", options: ["Martin Scorsese", "Francis Ford Coppola", "Woody Allen", "Billy Wilder"], answer: 1 },
+            { text: "¿Quién escribió Romeo y Julieta?", options: ["Charles Dickens", "William Shakespeare", "Jane Austen", "Oscar Wilde"], answer: 1 },
+            { text: "¿Quién pintó El grito?", options: ["Edvard Munch", "Paul Cézanne", "Diego Rivera", "Gustav Klimt"], answer: 0 }
+          ]
+        },
+        {
+          name: "Deportes",
+          icon: "⚽",
+          questions: [
+            { text: "¿Cuántos jugadores por equipo hay en la cancha en un partido de fútbol?", options: ["9", "10", "11", "12"], answer: 2 },
+            { text: "¿Cuántos torneos forman el Grand Slam de tenis?", options: ["Dos", "Tres", "Cuatro", "Cinco"], answer: 2 },
+            { text: "¿Cuántos anillos tiene el símbolo olímpico?", options: ["Cuatro", "Cinco", "Seis", "Siete"], answer: 1 },
+            { text: "¿Cuántos puntos vale un lanzamiento de baloncesto desde detrás de la línea?", options: ["Uno", "Dos", "Tres", "Cuatro"], answer: 2 },
+            { text: "¿Cuál es la distancia oficial de un maratón?", options: ["21,1 km", "40 km", "42,195 km", "50 km"], answer: 2 },
+            { text: "¿En qué deporte se golpea un volante?", options: ["Bádminton", "Tenis", "Squash", "Béisbol"], answer: 0 },
+            { text: "¿En qué deporte compiten los participantes del Tour de Francia?", options: ["Atletismo", "Ciclismo", "Automovilismo", "Esquí"], answer: 1 },
+            { text: "¿Cada cuántos años se disputa normalmente la Copa Mundial masculina de fútbol?", options: ["Cada dos", "Cada tres", "Cada cuatro", "Cada cinco"], answer: 2 },
+            { text: "¿Qué estilo de natación suele ser el más rápido en competición?", options: ["Espalda", "Braza", "Mariposa", "Crol"], answer: 3 },
+            { text: "¿Cuántas entradas tiene normalmente un partido profesional de béisbol?", options: ["7", "8", "9", "10"], answer: 2 },
+            { text: "¿En qué país se originó el judo?", options: ["China", "Japón", "Corea", "Tailandia"], answer: 1 },
+            { text: "¿Cuántos jugadores por equipo están en la cancha en rugby union?", options: ["11", "13", "15", "18"], answer: 2 },
+            { text: "¿Qué objeto se desliza sobre el hielo en el hockey?", options: ["Volante", "Disco", "Pelota ovalada", "Bocha"], answer: 1 },
+            { text: "¿Cuántos jugadores por equipo están en la cancha en voleibol?", options: ["5", "6", "7", "8"], answer: 1 },
+            { text: "¿En qué superficie se juega tradicionalmente Wimbledon?", options: ["Arcilla", "Cemento", "Hierba", "Madera"], answer: 2 }
+          ]
+        }
+      ];
+      const storageKey = "isa-trivia-records-v1";
+      const letters = ["A", "B", "C", "D"];
+      const categoryList = document.getElementById("category-list");
+      const questionCategory = document.getElementById("question-category");
+      const questionCounter = document.getElementById("question-counter");
+      const questionText = document.getElementById("question-text");
+      const answersElement = document.getElementById("answers");
+      const feedback = document.getElementById("feedback");
+      const jokerButton = document.getElementById("joker-button");
+      const jokerModal = document.getElementById("joker-modal");
+      const jokerCountdown = document.getElementById("joker-countdown");
+      const streakStat = document.getElementById("streak-stat");
+      const bestStreakStat = document.getElementById("best-streak-stat");
+      const pointsStat = document.getElementById("points-stat");
+      const storageMessage = document.getElementById("storage-message");
+
+      let selectedCategory = null;
+      let questionDeck = [];
+      let roundLength = 0;
+      let currentQuestion = null;
+      let lastQuestionText = "";
+      let questionLocked = false;
+      let jokerUsed = false;
+      let jokerInterval = null;
+      let advanceTimeout = null;
+      let streak = 0;
+      let bestStreak = 0;
+      let points = 0;
+
+      function showStorageError(message, error) {
+        console.error(message, error);
+        storageMessage.hidden = false;
+        storageMessage.textContent = "No se pudieron guardar o leer tus récords en este navegador.";
+      }
+
+      function loadRecords() {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (!saved) return { streak: 0, bestStreak: 0, points: 0 };
+          const parsed = JSON.parse(saved);
+          if (!parsed || !Number.isInteger(parsed.streak) || parsed.streak < 0 ||
+              !Number.isInteger(parsed.bestStreak) || parsed.bestStreak < parsed.streak ||
+              !Number.isInteger(parsed.points) || parsed.points < 0) {
+            throw new Error("Los récords guardados no tienen un formato válido.");
+          }
+          return parsed;
+        } catch (error) {
+          showStorageError("No se pudieron leer los récords de Trivia.", error);
+          return { streak: 0, bestStreak: 0, points: 0 };
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ streak, bestStreak, points }));
+        } catch (error) {
+          showStorageError("No se pudieron guardar los récords de Trivia.", error);
+        }
+      }
+
+      function updateStats() {
+        streakStat.textContent = String(streak);
+        bestStreakStat.textContent = String(bestStreak);
+        pointsStat.textContent = String(points);
+      }
+
+      function updateFeedback(message, state) {
+        feedback.textContent = message;
+        if (state) feedback.dataset.state = state;
+        else feedback.removeAttribute("data-state");
+      }
+
+      function shuffle(items) {
+        for (let index = items.length - 1; index > 0; index--) {
+          const otherIndex = Math.floor(Math.random() * (index + 1));
+          [items[index], items[otherIndex]] = [items[otherIndex], items[index]];
+        }
+        return items;
+      }
+
+      function currentQuestionBank() {
+        if (selectedCategory) {
+          return selectedCategory.questions.map((question) => ({
+            ...question,
+            category: selectedCategory.name
+          }));
+        }
+        return categories.flatMap((category) =>
+          category.questions.map((question) => ({ ...question, category: category.name }))
+        );
+      }
+
+      function refillQuestionDeck() {
+        questionDeck = shuffle(currentQuestionBank());
+        roundLength = questionDeck.length;
+        const nextIndex = questionDeck.length - 1;
+        if (questionDeck.length > 1 && questionDeck[nextIndex].text === lastQuestionText) {
+          const swapIndex = questionDeck.findIndex((question, index) =>
+            index < nextIndex && question.text !== lastQuestionText
+          );
+          if (swapIndex !== -1) {
+            [questionDeck[nextIndex], questionDeck[swapIndex]] =
+              [questionDeck[swapIndex], questionDeck[nextIndex]];
+          }
+        }
+      }
+
+      function renderCategories() {
+        categoryList.replaceChildren();
+        const options = [
+          { name: "Aleatorio", icon: "🎲", category: null },
+          ...categories.map((category) => ({ name: category.name, icon: category.icon, category }))
+        ];
+        options.forEach((option) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `category-button${option.category === null ? " random-category" : ""}`;
+          button.setAttribute("aria-pressed", String(option.category === selectedCategory));
+          button.textContent = `${option.icon} ${option.name}`;
+          button.addEventListener("click", () => {
+            if (!jokerModal.hidden) return;
+            selectedCategory = option.category;
+            questionDeck = [];
+            startQuestion();
+          });
+          categoryList.append(button);
+        });
+      }
+
+      function renderAnswers() {
+        answersElement.replaceChildren();
+        currentQuestion.options.forEach((answer, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "answer-option";
+          button.dataset.answer = String(index);
+          const letter = document.createElement("span");
+          letter.className = "answer-letter";
+          letter.textContent = letters[index];
+          const text = document.createElement("span");
+          text.className = "answer-text";
+          text.textContent = answer;
+          button.append(letter, text);
+          button.addEventListener("click", () => chooseAnswer(index));
+          answersElement.append(button);
+        });
+      }
+
+      function startQuestion() {
+        if (advanceTimeout !== null) {
+          window.clearTimeout(advanceTimeout);
+          advanceTimeout = null;
+        }
+        if (!questionDeck.length) refillQuestionDeck();
+        currentQuestion = questionDeck.pop();
+        lastQuestionText = currentQuestion.text;
+        questionLocked = false;
+        jokerUsed = false;
+        jokerButton.disabled = false;
+        questionCategory.textContent = currentQuestion.category;
+        questionCounter.textContent = `Pregunta ${roundLength - questionDeck.length} de ${roundLength}`;
+        questionText.textContent = currentQuestion.text;
+        updateFeedback("", "");
+        renderAnswers();
+      }
+
+      function chooseAnswer(index) {
+        if (questionLocked || !jokerModal.hidden) return;
+        questionLocked = true;
+        const isCorrect = index === currentQuestion.answer;
+        const options = [...answersElement.querySelectorAll(".answer-option")];
+        options.forEach((button, optionIndex) => {
+          button.disabled = true;
+          if (optionIndex === currentQuestion.answer) button.classList.add("correct");
+          else if (optionIndex === index) button.classList.add("incorrect");
+        });
+        if (isCorrect) {
+          streak++;
+          bestStreak = Math.max(bestStreak, streak);
+          points += 10;
+          updateFeedback("¡Correcto! +10 puntos 🎉", "correct");
+        } else {
+          streak = 0;
+          updateFeedback(
+            `No es correcto. La respuesta era ${letters[currentQuestion.answer]}: ${currentQuestion.options[currentQuestion.answer]}.`,
+            "incorrect"
+          );
+        }
+        saveRecords();
+        updateStats();
+        jokerButton.disabled = true;
+        advanceTimeout = window.setTimeout(() => {
+          advanceTimeout = null;
+          startQuestion();
+        }, 1200);
+      }
+
+      function showJoker() {
+        if (questionLocked || jokerUsed || jokerInterval !== null) return;
+        jokerButton.disabled = true;
+        let remaining = 5;
+        jokerCountdown.textContent = `El comodín estará listo en ${remaining} segundos.`;
+        jokerModal.hidden = false;
+        jokerModal.querySelector(".dialog").focus();
+        [...answersElement.querySelectorAll(".answer-option")].forEach((button) => {
+          button.disabled = true;
+        });
+        jokerInterval = window.setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            jokerCountdown.textContent = `El comodín estará listo en ${remaining} segundos.`;
+            return;
+          }
+          window.clearInterval(jokerInterval);
+          jokerInterval = null;
+          jokerModal.hidden = true;
+          jokerUsed = true;
+          const wrongOptions = currentQuestion.options
+            .map((_, index) => index)
+            .filter((index) => index !== currentQuestion.answer);
+          shuffle(wrongOptions).slice(0, 2).forEach((index) => {
+            const option = answersElement.querySelector(`[data-answer="${index}"]`);
+            option.hidden = true;
+            option.disabled = true;
+          });
+          [...answersElement.querySelectorAll(".answer-option:not([hidden])")].forEach((button) => {
+            button.disabled = false;
+          });
+          updateFeedback("Comodín activado: quedan dos opciones.", "");
+          jokerButton.disabled = true;
+          jokerButton.focus();
+        }, 1000);
+      }
+
+      categoryList.addEventListener("click", (event) => {
+        if (!jokerModal.hidden) event.preventDefault();
+      });
+      jokerButton.addEventListener("click", showJoker);
+
+      const records = loadRecords();
+      streak = records.streak;
+      bestStreak = records.bestStreak;
+      points = records.points;
+      updateStats();
+      renderCategories();
+      startQuestion();
+    })();
+  </script>
+  <script>
+    (() => {
+      "use strict";
+
+      const feedbackForm = document.querySelector('form[name="opiniones-sopa"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingGroup = feedbackForm.querySelector(".rating-stars");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+
+      function renderRatingStars(highlightValue) {
+        const selectedValue = Number(feedbackRating.value) || 0;
+        const visibleValue = highlightValue === undefined ? selectedValue : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visibleValue);
+          star.setAttribute("aria-pressed", String(value === selectedValue));
+        });
+      }
+
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+
+      ratingGroup.addEventListener("mouseleave", () => renderRatingStars());
+      ratingGroup.addEventListener("focusout", (event) => {
+        if (!ratingGroup.contains(event.relatedTarget)) renderRatingStars();
+      });
+
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) {
+            throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          }
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la calificación y sugerencia.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

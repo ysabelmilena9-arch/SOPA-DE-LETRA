@@ -154,7 +154,7 @@
 
     .game-choices {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
     }
 
@@ -183,6 +183,8 @@
     .game-choice.memory-choice { background: #ffe8ee; box-shadow: 0 7px 0 #f0c4d0; }
     .game-choice.word-choice { background: #e2f6ec; box-shadow: 0 7px 0 #c5e7d5; }
     .game-choice.hangman-choice { background: #fff3d4; box-shadow: 0 7px 0 #eddbab; }
+    .game-choice.trivia-choice { background: #eee8ff; box-shadow: 0 7px 0 #d5c9f0; }
+    .game-choice:last-child:nth-child(3n + 2) { grid-column: 2; }
     .game-choice .choice-icon { font-size: 2.6rem; line-height: 1; }
 
     .game-menu .storage-warning {
@@ -611,6 +613,7 @@
     @media (max-width: 500px) {
       .game-menu { padding: 16px; }
       .game-choices { grid-template-columns: 1fr; }
+      .game-choice:last-child:nth-child(3n + 2) { grid-column: auto; }
       .game-choice { min-height: 120px; }
       .actions { justify-content: center; }
       .actions .button { min-height: 40px; padding: 9px 12px; font-size: .86rem; }
@@ -778,6 +781,10 @@
         <a class="game-choice hangman-choice" href="Ahorcado.html">
           <span class="choice-icon" aria-hidden="true">🎯</span>
           <span>El Ahorcado</span>
+        </a>
+        <a class="game-choice trivia-choice" href="Trivia.html">
+          <span class="choice-icon" aria-hidden="true">🧠</span>
+          <span>Trivia General</span>
         </a>
       </div>
       <p class="storage-warning" id="startup-message" role="status" hidden></p>

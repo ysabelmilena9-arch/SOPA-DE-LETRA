@@ -16,6 +16,8 @@
       --mint: #d7f3e7;
       --mint-dark: #238567;
       --gold: #f8d77a;
+      --line: #dbe3ec;
+      --green: #238567;
       font-family: "Trebuchet MS", "Segoe UI", sans-serif;
     }
 
@@ -283,6 +285,103 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
+
+    .feedback-card {
+      width: min(100%, 760px);
+      margin: 24px auto 16px;
+      padding: clamp(18px, 3vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fffefa;
+      box-shadow: 0 10px 28px #23304712;
+    }
+
+    .feedback-card h2 {
+      margin: 0 0 18px;
+      color: #000000;
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      text-align: center;
+    }
+
+    form[name="opiniones-sopa"] {
+      display: grid;
+      gap: 14px;
+    }
+
+    .feedback-field {
+      display: grid;
+      gap: 6px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .feedback-field input,
+    .feedback-field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: #ffffff;
+      font: inherit;
+      font-weight: 400;
+    }
+
+    .feedback-field textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .feedback-stars {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .feedback-stars legend {
+      width: 100%;
+      margin-bottom: 5px;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .rating-stars {
+      display: flex;
+      justify-content: flex-start;
+      gap: 4px;
+    }
+
+    .feedback-invitation {
+      margin: 0;
+      color: var(--ink);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .rating-star {
+      padding: 0 3px;
+      border: 0;
+      color: #b8c0ca;
+      background: transparent;
+      cursor: pointer;
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+
+    .rating-star.is-active { color: #e6ad23; }
+    .rating-star:focus-visible { outline: 2px solid #e6ad23; outline-offset: 2px; }
+
+    .feedback-status {
+      min-height: 1.5em;
+      margin: 0;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .feedback-status[data-state="success"] { color: var(--green); }
+    .feedback-status[data-state="error"] { color: #a33245; }
   </style>
 </head>
 <body>
@@ -362,6 +461,35 @@
     </script>
     <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
   </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-sopa" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="Ahorcado" />
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos si te gustaría que cambiemos o agreguemos algo..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
 
   <div class="overlay" id="hint-modal" role="dialog" aria-modal="true" aria-labelledby="hint-title" aria-describedby="hint-countdown" hidden>
     <section class="dialog" tabindex="-1">
@@ -891,6 +1019,80 @@
       updateStats();
       renderCategories();
       startRound();
+    })();
+  </script>
+  <script>
+    (() => {
+      "use strict";
+
+      const feedbackForm = document.querySelector('form[name="opiniones-sopa"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingGroup = feedbackForm.querySelector(".rating-stars");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+
+      function renderRatingStars(highlightValue) {
+        const selectedValue = Number(feedbackRating.value) || 0;
+        const visibleValue = highlightValue === undefined ? selectedValue : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visibleValue);
+          star.setAttribute("aria-pressed", String(value === selectedValue));
+        });
+      }
+
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+
+      ratingGroup.addEventListener("mouseleave", () => renderRatingStars());
+      ratingGroup.addEventListener("focusout", (event) => {
+        if (!ratingGroup.contains(event.relatedTarget)) renderRatingStars();
+      });
+
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) {
+            throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          }
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la calificación y sugerencia.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
     })();
   </script>
 </body>
