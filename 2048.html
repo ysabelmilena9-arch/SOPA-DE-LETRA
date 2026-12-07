@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>2048 Pastel Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #6c91cd; outline-offset: 3px; }
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+    .page {
+      width: min(100%, 680px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.gold { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+    .button.secondary { color: #176d53; background: var(--mint); box-shadow: 0 4px 0 #a9dbc2; }
+    .button:disabled { opacity: .58; cursor: not-allowed; transform: none; }
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 6vw, 2.7rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    h1 span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 18px; color: var(--muted); text-align: center; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin: 0 0 14px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 10px 7px;
+      border: 1px solid #e4edf4;
+      border-radius: 15px;
+      background: rgba(255,255,255,.9);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .79rem; font-weight: 700; }
+    .stat strong { display: block; margin-top: 3px; font-size: clamp(1rem, 4vw, 1.25rem); }
+    .record-warning {
+      margin: 0 0 12px;
+      color: #a33245;
+      font-size: .9rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .game-panel {
+      padding: clamp(12px, 3vw, 22px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(6px, 2vw, 11px);
+      width: min(100%, 440px);
+      aspect-ratio: 1;
+      margin: 0 auto;
+      padding: clamp(7px, 2vw, 12px);
+      border: 2px solid #fff;
+      border-radius: 22px;
+      background: #dceaf2;
+      box-shadow: inset 0 0 0 1px #cfdee8;
+      touch-action: none;
+      user-select: none;
+    }
+    .tile {
+      display: grid;
+      min-width: 0;
+      min-height: 0;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid #ffffffb8;
+      border-radius: clamp(8px, 2vw, 15px);
+      font-size: clamp(1.05rem, 7vw, 2rem);
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 3px 0 #0000000c;
+      transition: transform .12s ease, background .15s ease;
+    }
+    .tile.empty { background: #ffffff94; box-shadow: none; }
+    .tile-2 { color: #675a67; background: #fff0d9; }
+    .tile-4 { color: #735b76; background: #f6e8ff; }
+    .tile-8 { color: #8a4c55; background: #ffd9df; }
+    .tile-16 { color: #78512f; background: #ffe4c5; }
+    .tile-32 { color: #28664d; background: #c9efda; }
+    .tile-64 { color: #27657a; background: #cbeeff; }
+    .tile-128 { color: #5c4d86; background: #dfd6ff; }
+    .tile-256 { color: #795414; background: #ffe79c; }
+    .tile-512 { color: #8a3d66; background: #fbd3eb; }
+    .tile-1024 { color: #245c65; background: #c7f1e8; }
+    .tile-2048 { color: #6e4300; background: #ffe27a; box-shadow: 0 0 0 2px #fff3bd, 0 4px 12px #f0c84b88; }
+    .tile-super { color: #fff; background: linear-gradient(135deg, #8b78d8, #df75a9); }
+    .turn-status {
+      min-height: 24px;
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: center;
+    }
+    .game-actions { display: flex; justify-content: center; margin-top: 16px; }
+    .celebration {
+      position: fixed;
+      z-index: 20;
+      top: 18px;
+      left: 50%;
+      width: min(92vw, 480px);
+      padding: 14px 18px;
+      border: 2px solid #fff;
+      border-radius: 18px;
+      color: #67420c;
+      background: linear-gradient(110deg, #ffe89b, #fff4d1);
+      box-shadow: 0 8px 30px #a37b2b44;
+      font-weight: 900;
+      text-align: center;
+      transform: translate(-50%, -150%);
+      transition: transform .35s ease;
+    }
+    .celebration.visible { transform: translate(-50%, 0); }
+    .confetti-piece {
+      position: fixed;
+      z-index: 19;
+      top: -18px;
+      width: 9px;
+      height: 14px;
+      pointer-events: none;
+      animation: confetti-fall 1.9s ease-in forwards;
+    }
+    @keyframes confetti-fall {
+      to { transform: translateY(110vh) rotate(760deg); opacity: .2; }
+    }
+    .overlay {
+      position: fixed;
+      z-index: 30;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #1c263788;
+    }
+    .overlay[hidden] { display: none; }
+    .dialog {
+      width: min(100%, 440px);
+      padding: 22px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #fff6f8, #f3f9ff 58%, #effaf3);
+      box-shadow: 0 18px 55px #12182755;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 12px; font-family: Georgia, serif; }
+    .quick-ad {
+      display: flex;
+      min-height: 250px;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ffffffaa;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { margin: 14px 0 0; color: var(--muted); font-weight: 800; }
+    .result-text { margin: 0 0 18px; font-weight: 700; }
+    .feedback-card {
+      width: min(calc(100% - 24px), 680px);
+      margin: 20px auto 28px;
+      padding: clamp(16px, 4vw, 24px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #fff0f4, #eff8ff 58%, #effaf3);
+      box-shadow: 0 14px 38px #d5aeb233;
+    }
+    .feedback-card h2 { margin: 0 0 14px; font-family: Georgia, serif; text-align: center; }
+    .feedback-stars { margin: 0 0 14px; padding: 0; border: 0; text-align: center; }
+    .feedback-stars legend { width: 100%; margin-bottom: 6px; color: var(--muted); font-weight: 700; }
+    .rating-stars { display: flex; justify-content: center; gap: 6px; }
+    .rating-star {
+      padding: 0 3px;
+      border: 0;
+      color: #c7ced7;
+      background: transparent;
+      cursor: pointer;
+      font-size: 2rem;
+    }
+    .rating-star.is-active { color: #f2bf46; }
+    .feedback-field { display: block; margin: 12px 0; font-weight: 700; }
+    .feedback-field span { display: block; margin-bottom: 6px; }
+    .feedback-field input, .feedback-field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d5e0e9;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+    .feedback-field textarea { min-height: 100px; resize: vertical; }
+    .feedback-card .button { width: 100%; }
+    .feedback-invitation, .feedback-status { margin: 12px 0 0; text-align: center; }
+    .feedback-invitation { color: var(--muted); }
+    .feedback-status[data-state="success"] { color: var(--mint-dark); font-weight: 800; }
+    .feedback-status[data-state="error"] { color: #a33245; font-weight: 800; }
+
+    @media (max-width: 420px) {
+      .topbar { gap: 7px; }
+      .topbar .button { min-height: 40px; padding: 8px 10px; font-size: .82rem; }
+      .game-panel { padding: 10px; }
+      .board { gap: 6px; padding: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación y ayuda">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+      <button class="button gold" id="remove-button" type="button">Eliminar ficha 💡</button>
+    </nav>
+    <h1>2048 Pastel <span>Isa ♥</span></h1>
+    <p class="subtitle">Une las fichas iguales hasta llegar a 2048. Desliza o usa las flechas.</p>
+
+    <section class="stats" aria-label="Puntos y récords">
+      <div class="stat"><span>Puntos actuales</span><strong id="score">0</strong></div>
+      <div class="stat"><span>Mejor récord 🏆</span><strong id="best-score">0</strong></div>
+      <div class="stat"><span>Ficha más alta 🧩</span><strong id="best-tile">0</strong></div>
+    </section>
+    <p class="record-warning" id="record-warning" role="status" hidden></p>
+
+    <section class="game-panel" aria-label="Juego 2048">
+      <div class="board" id="board" role="grid" aria-label="Tablero 2048 de cuatro por cuatro"></div>
+      <p class="turn-status" id="turn-status" role="status" aria-live="polite">Desliza las fichas o usa las flechas del teclado.</p>
+      <div class="game-actions">
+        <button class="button secondary" id="new-game-button" type="button">Nueva partida</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="celebration" id="celebration" role="status" aria-live="polite"></div>
+
+  <div class="ad-slot" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-2048" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="2048 Pastel">
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos si te gustaría que cambiemos o agreguemos algo..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="help-title">Eliminar ficha 💡</h2>
+      <div class="quick-ad" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="help-countdown" aria-live="polite">La ayuda estará lista en 5 segundos.</p>
+    </section>
+  </div>
+
+  <div class="overlay" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+    <section class="dialog" tabindex="-1">
+      <div aria-hidden="true">🎉 ✨ ⭐</div>
+      <h2 id="result-title">¡No quedan movimientos!</h2>
+      <p class="result-text">¡Buen juego! Empieza otra partida para seguir buscando fichas más grandes.</p>
+      <button class="button" id="result-new-game" type="button">Jugar otra vez</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const size = 4;
+      const storageKey = "isa-2048-records-v1";
+      const colors = ["#f3a5bd", "#f4c66e", "#8fd5b6", "#81c5e8", "#b8a4e8", "#ef91a7"];
+      const boardElement = document.getElementById("board");
+      const scoreElement = document.getElementById("score");
+      const bestScoreElement = document.getElementById("best-score");
+      const bestTileElement = document.getElementById("best-tile");
+      const recordWarning = document.getElementById("record-warning");
+      const turnStatus = document.getElementById("turn-status");
+      const removeButton = document.getElementById("remove-button");
+      const helpModal = document.getElementById("help-modal");
+      const helpCountdown = document.getElementById("help-countdown");
+      const resultModal = document.getElementById("result-modal");
+      const celebration = document.getElementById("celebration");
+      let board = Array(size * size).fill(0);
+      let score = 0;
+      let bestScore = 0;
+      let bestTile = 0;
+      let gameOver = false;
+      let helpInProgress = false;
+      let helpInterval = null;
+      let celebrationTimeout = null;
+      let touchStart = null;
+
+      function showStorageError(message, error) {
+        console.error(message, error);
+        recordWarning.hidden = false;
+        recordWarning.textContent = "No se pudieron guardar o leer tus récords en este navegador.";
+      }
+
+      function loadRecords() {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (!saved) return { bestScore: 0, bestTile: 0 };
+          const parsed = JSON.parse(saved);
+          if (!parsed || !Number.isSafeInteger(parsed.bestScore) || parsed.bestScore < 0 ||
+              !Number.isSafeInteger(parsed.bestTile) || parsed.bestTile < 0 ||
+              (parsed.bestTile !== 0 && !Number.isInteger(Math.log2(parsed.bestTile)))) {
+            throw new Error("Los récords guardados no tienen un formato válido.");
+          }
+          return parsed;
+        } catch (error) {
+          showStorageError("No se pudieron leer los récords de 2048.", error);
+          return { bestScore: 0, bestTile: 0 };
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ bestScore, bestTile }));
+        } catch (error) {
+          showStorageError("No se pudieron guardar los récords de 2048.", error);
+        }
+      }
+
+      function maxOnBoard() {
+        return Math.max(0, ...board);
+      }
+
+      function render() {
+        const fragment = document.createDocumentFragment();
+        board.forEach((value, index) => {
+          const tile = document.createElement("div");
+          tile.className = "tile";
+          tile.setAttribute("role", "gridcell");
+          tile.setAttribute("aria-label", value ? `Casilla ${index + 1}: ${value}` : `Casilla ${index + 1}: vacía`);
+          if (value) {
+            tile.textContent = String(value);
+            tile.classList.add(value <= 2048 ? `tile-${value}` : "tile-super");
+          } else {
+            tile.classList.add("empty");
+          }
+          fragment.append(tile);
+        });
+        boardElement.replaceChildren(fragment);
+        scoreElement.textContent = String(score);
+        bestScoreElement.textContent = String(bestScore);
+        bestTileElement.textContent = bestTile ? String(bestTile) : "--";
+        removeButton.disabled = gameOver || helpInProgress || !board.some((value) => value === 2 || value === 4);
+      }
+
+      function spawnTile() {
+        const empty = board.map((value, index) => value === 0 ? index : -1).filter((index) => index >= 0);
+        if (!empty.length) return;
+        const index = empty[Math.floor(Math.random() * empty.length)];
+        board[index] = Math.random() < .9 ? 2 : 4;
+      }
+
+      function celebrate() {
+        if (celebrationTimeout !== null) window.clearTimeout(celebrationTimeout);
+        celebration.textContent = "🎉 ¡Nuevo Récord Isa! 🏆";
+        celebration.classList.add("visible");
+        const pieces = [];
+        for (let i = 0; i < 36; i++) {
+          const piece = document.createElement("span");
+          piece.className = "confetti-piece";
+          piece.setAttribute("aria-hidden", "true");
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.transform = `rotate(${Math.random() * 180}deg)`;
+          piece.style.animationDelay = `${Math.random() * .45}s`;
+          document.body.append(piece);
+          pieces.push(piece);
+        }
+        window.setTimeout(() => pieces.forEach((piece) => piece.remove()), 2500);
+        celebrationTimeout = window.setTimeout(() => {
+          celebration.classList.remove("visible");
+          celebrationTimeout = null;
+        }, 2500);
+      }
+
+      function updateRecords() {
+        const currentMax = maxOnBoard();
+        const scoreRecord = score > bestScore;
+        const tileRecord = currentMax > bestTile;
+        if (scoreRecord) bestScore = score;
+        if (tileRecord) bestTile = currentMax;
+        if (scoreRecord || (tileRecord && currentMax >= 256)) celebrate();
+        saveRecords();
+      }
+
+      function hasMoves() {
+        if (board.some((value) => value === 0)) return true;
+        for (let row = 0; row < size; row++) {
+          for (let col = 0; col < size; col++) {
+            const value = board[row * size + col];
+            if (col < size - 1 && value === board[row * size + col + 1]) return true;
+            if (row < size - 1 && value === board[(row + 1) * size + col]) return true;
+          }
+        }
+        return false;
+      }
+
+      function finishIfBlocked() {
+        if (hasMoves()) return;
+        gameOver = true;
+        turnStatus.textContent = "No quedan movimientos posibles.";
+        resultModal.hidden = false;
+        resultModal.querySelector(".dialog").focus();
+        render();
+      }
+
+      function readLine(indices) {
+        const values = indices.map((index) => board[index]).filter((value) => value !== 0);
+        const merged = [];
+        for (let i = 0; i < values.length; i++) {
+          if (values[i] === values[i + 1]) {
+            const value = values[i] * 2;
+            merged.push(value);
+            score += value;
+            i++;
+          } else {
+            merged.push(values[i]);
+          }
+        }
+        while (merged.length < size) merged.push(0);
+        return merged;
+      }
+
+      function move(direction) {
+        if (gameOver || helpInProgress) return;
+        const next = Array(size * size).fill(0);
+        let gained = 0;
+        const previousScore = score;
+        for (let line = 0; line < size; line++) {
+          const indices = [];
+          for (let step = 0; step < size; step++) {
+            if (direction === "left") indices.push(line * size + step);
+            if (direction === "right") indices.push(line * size + (size - 1 - step));
+            if (direction === "up") indices.push(step * size + line);
+            if (direction === "down") indices.push((size - 1 - step) * size + line);
+          }
+          const values = readLine(indices);
+          indices.forEach((index, offset) => { next[index] = values[offset]; });
+        }
+        gained = score - previousScore;
+        if (next.every((value, index) => value === board[index])) return;
+        board = next;
+        spawnTile();
+        updateRecords();
+        render();
+        turnStatus.textContent = gained ? `¡Combinaste fichas y sumaste ${gained} puntos!` : "¡Sigue jugando!";
+        finishIfBlocked();
+      }
+
+      function newGame() {
+        if (helpInterval !== null) {
+          window.clearInterval(helpInterval);
+          helpInterval = null;
+        }
+        helpInProgress = false;
+        helpModal.hidden = true;
+        resultModal.hidden = true;
+        board = Array(size * size).fill(0);
+        score = 0;
+        gameOver = false;
+        spawnTile();
+        spawnTile();
+        turnStatus.textContent = "Desliza las fichas o usa las flechas del teclado.";
+        render();
+      }
+
+      function removeSmallTiles() {
+        const count = board.filter((value) => value === 2 || value === 4).length;
+        board = board.map((value) => value === 2 || value === 4 ? 0 : value);
+        helpInProgress = false;
+        helpModal.hidden = true;
+        if (count) {
+          turnStatus.textContent = `Se eliminaron ${count} ficha${count === 1 ? "" : "s"} pequeña${count === 1 ? "" : "s"}. ¡Aprovecha el espacio!`;
+        } else {
+          turnStatus.textContent = "No había fichas 2 o 4 para eliminar.";
+        }
+        render();
+        finishIfBlocked();
+      }
+
+      function showHelp() {
+        if (gameOver || helpInProgress || !board.some((value) => value === 2 || value === 4)) return;
+        helpInProgress = true;
+        removeButton.disabled = true;
+        let remaining = 5;
+        helpCountdown.textContent = `La ayuda estará lista en ${remaining} segundos.`;
+        helpModal.hidden = false;
+        helpModal.querySelector(".dialog").focus();
+        helpInterval = window.setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            helpCountdown.textContent = `La ayuda estará lista en ${remaining} segundos.`;
+            return;
+          }
+          window.clearInterval(helpInterval);
+          helpInterval = null;
+          removeSmallTiles();
+        }, 1000);
+      }
+
+      function handleSwipe(endX, endY) {
+        if (!touchStart) return;
+        const dx = endX - touchStart.x;
+        const dy = endY - touchStart.y;
+        touchStart = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? "right" : "left");
+        else move(dy > 0 ? "down" : "up");
+      }
+
+      document.addEventListener("keydown", (event) => {
+        const directions = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
+        const direction = directions[event.key];
+        if (!direction || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+        event.preventDefault();
+        move(direction);
+      });
+      boardElement.addEventListener("touchstart", (event) => {
+        if (event.touches.length !== 1) return;
+        touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+      }, { passive: true });
+      boardElement.addEventListener("touchend", (event) => {
+        if (!event.changedTouches.length) return;
+        const touch = event.changedTouches[0];
+        handleSwipe(touch.clientX, touch.clientY);
+        event.preventDefault();
+      }, { passive: false });
+      boardElement.addEventListener("touchcancel", () => { touchStart = null; });
+      document.getElementById("new-game-button").addEventListener("click", newGame);
+      document.getElementById("result-new-game").addEventListener("click", newGame);
+      removeButton.addEventListener("click", showHelp);
+
+      const records = loadRecords();
+      bestScore = records.bestScore;
+      bestTile = records.bestTile;
+      document.getElementById("feedback-rating").value = "";
+      const feedbackForm = document.querySelector('form[name="opiniones-2048"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingGroup = feedbackForm.querySelector(".rating-stars");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+
+      function renderRatingStars(highlightValue) {
+        const selectedValue = Number(feedbackRating.value) || 0;
+        const visibleValue = highlightValue === undefined ? selectedValue : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visibleValue);
+          star.setAttribute("aria-pressed", String(value === selectedValue));
+        });
+      }
+
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+      ratingGroup.addEventListener("mouseleave", () => renderRatingStars());
+      ratingGroup.addEventListener("focusout", (event) => {
+        if (!ratingGroup.contains(event.relatedTarget)) renderRatingStars();
+      });
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la calificación y sugerencia.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+
+      newGame();
+    })();
+  </script>
+</body>
+</html>

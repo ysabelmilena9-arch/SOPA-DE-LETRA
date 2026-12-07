@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Adivina con Emojis Isa ♥</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      --line: #dbe3ec;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+    button, a, input, textarea { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid #6c91cd;
+      outline-offset: 3px;
+    }
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+    .ad-slot > div[id^="container-"] { max-width: 100%; overflow: hidden; }
+    .page {
+      width: min(100%, 900px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .button.joker { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+    .title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 5vw, 2.6rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    .title span { color: var(--pink-dark); }
+    .subtitle { margin: 8px 0 18px; color: var(--muted); text-align: center; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      min-width: 0;
+      padding: 11px 8px;
+      border: 1px solid #e4edf4;
+      border-radius: 15px;
+      background: rgba(255,255,255,.86);
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .82rem; }
+    .stat strong { display: block; margin-top: 3px; font-size: clamp(.95rem, 3.5vw, 1.15rem); }
+    .panel {
+      padding: clamp(15px, 3vw, 24px);
+      border: 3px solid #fff;
+      border-radius: 26px;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+    .category-panel { margin-bottom: 14px; }
+    .category-panel h2 { margin: 0 0 12px; font-size: 1.05rem; text-align: center; }
+    .category-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .category-button {
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid #dce5ed;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #f1f7fc;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 800;
+    }
+    .category-button[aria-pressed="true"] { border-color: var(--pink); color: #a82f4b; background: #ffe5eb; }
+    .category-button.random-category { color: #67420c; background: #fff3d4; }
+    .category-button.random-category[aria-pressed="true"] { border-color: #dfbd5f; color: #67420c; background: #ffe7a3; }
+    .round-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .random-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid #efd98c;
+      border-radius: 13px;
+      color: #67420c;
+      background: #fff8df;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .random-toggle input { width: 19px; height: 19px; accent-color: #d7a928; }
+    .question-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 800;
+    }
+    .category-tag {
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: #4a6682;
+      background: var(--blue);
+    }
+    .emoji-clue {
+      min-height: clamp(116px, 22vw, 190px);
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 12px;
+      border: 2px dashed #f3c1cd;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #fff6f8, #f3f9ff);
+      font-size: clamp(3.2rem, 13vw, 7rem);
+      line-height: 1.2;
+      letter-spacing: .04em;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .question-text { margin: 15px 0; font-size: clamp(1.08rem, 3vw, 1.35rem); text-align: center; }
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .answer-option {
+      min-height: 68px;
+      padding: 12px 14px;
+      border: 2px solid #dce5ed;
+      border-radius: 16px;
+      color: var(--ink);
+      background: #fff;
+      cursor: pointer;
+      font-size: clamp(1rem, 3vw, 1.15rem);
+      font-weight: 800;
+      transition: transform .15s, background .15s, border-color .15s;
+    }
+    .answer-option:hover:not(:disabled) { transform: translateY(-2px); border-color: #e89bad; background: #fff8fa; }
+    .answer-option:disabled { cursor: default; }
+    .answer-option.correct { border-color: #62bb99; color: #17684d; background: #dff6eb; }
+    .answer-option.incorrect { border-color: #e78298; color: #86293f; background: #ffe1e8; }
+    .answer-option.eliminated { visibility: hidden; }
+    .feedback { min-height: 28px; margin: 14px 0 0; color: var(--muted); font-weight: 800; text-align: center; }
+    .feedback[data-state="correct"] { color: var(--mint-dark); }
+    .feedback[data-state="incorrect"] { color: #a33245; }
+    .hint-text { min-height: 1.5em; margin: 6px 0 0; color: #745a17; font-weight: 800; text-align: center; }
+    .storage-message { margin: 0 0 12px; color: #a33245; font-size: .9rem; font-weight: 700; text-align: center; }
+    [hidden] { display: none !important; }
+    .overlay {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(35,48,71,.58);
+    }
+    .dialog {
+      width: min(100%, 480px);
+      max-height: min(94vh, 760px);
+      overflow-y: auto;
+      padding: clamp(18px, 4vw, 28px);
+      border: 4px solid #fff;
+      border-radius: 25px;
+      background: #fffaf0;
+      box-shadow: 0 20px 70px #17203455;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 10px; font-family: Georgia, serif; }
+    .quick-ad {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      min-height: 250px;
+      margin: 14px auto;
+      overflow: hidden;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { margin: 8px 0 0; color: var(--pink-dark); font-size: 1.1rem; font-weight: 900; }
+    .feedback-card {
+      width: min(100% - 24px, 760px);
+      margin: 24px auto 16px;
+      padding: clamp(18px, 3vw, 28px);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 10px 28px #23304712;
+    }
+    .feedback-card h2 { margin: 0 0 18px; font-size: clamp(1.2rem, 3vw, 1.6rem); text-align: center; }
+    form[name="opiniones-sopa"] { display: grid; gap: 14px; }
+    .feedback-field { display: grid; gap: 6px; font-weight: 700; }
+    .feedback-field input, .feedback-field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      font-weight: 400;
+    }
+    .feedback-field textarea { min-height: 120px; resize: vertical; }
+    .feedback-stars { margin: 0; padding: 0; border: 0; }
+    .feedback-stars legend { width: 100%; margin-bottom: 5px; font-weight: 700; }
+    .rating-stars { display: flex; justify-content: flex-start; gap: 4px; }
+    .rating-star {
+      padding: 0 3px;
+      border: 0;
+      color: #c6ccd4;
+      background: transparent;
+      cursor: pointer;
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .rating-star.is-active { color: #e6ad23; }
+    .feedback-invitation { margin: 0; font-weight: 700; text-align: center; }
+    .feedback-status { min-height: 1.5em; margin: 0; color: var(--muted); font-weight: 700; text-align: center; }
+    .feedback-status[data-state="success"] { color: var(--mint-dark); }
+    .feedback-status[data-state="error"] { color: #a33245; }
+    @media (max-width: 560px) {
+      .topbar { align-items: stretch; }
+      .topbar .button { padding: 9px 10px; font-size: .88rem; }
+      .answers { grid-template-columns: 1fr; gap: 8px; }
+      .answer-option { min-height: 58px; }
+      .round-tools { justify-content: center; }
+      .category-list { gap: 6px; }
+      .category-button { padding: 8px 9px; font-size: .82rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" aria-label="Anuncio superior">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/e410867901d03c3abe4dd886dab9313f"></script>
+    <div id="container-e410867901d03c3abe4dd886dab9313f"></div>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación y pista">
+      <a class="button" href="index.html?menu=1">← Todos los juegos</a>
+      <button class="button joker" id="hint-button" type="button">Pista secreta 💡</button>
+    </nav>
+    <h1 class="title">Adivina con Emojis <span>Isa ♥</span></h1>
+    <p class="subtitle">¿Qué esconden estos emojis? ¡Elige una respuesta y suma puntos!</p>
+
+    <section class="stats" aria-label="Récords personales">
+      <div class="stat"><span>Racha actual 🔥</span><strong id="streak-stat">0</strong></div>
+      <div class="stat"><span>Mejor racha 🏆</span><strong id="best-streak-stat">0</strong></div>
+      <div class="stat"><span>Puntos acumulados ✨</span><strong id="points-stat">0</strong></div>
+    </section>
+    <p class="storage-message" id="storage-message" role="status" hidden></p>
+
+    <section class="panel category-panel" aria-labelledby="category-title">
+      <h2 id="category-title">Elige una categoría o juega con todas</h2>
+      <div class="category-list" id="category-list" role="group" aria-labelledby="category-title"></div>
+    </section>
+
+    <section class="panel" aria-label="Adivinanza con emojis">
+      <div class="round-tools">
+        <label class="random-toggle"><input id="random-toggle" type="checkbox" checked> Aleatorio 🎲</label>
+        <button class="button" id="new-round-button" type="button">Nueva ronda ↻</button>
+      </div>
+      <div class="question-meta">
+        <span class="category-tag" id="question-category"></span>
+        <span id="question-counter" aria-live="polite"></span>
+      </div>
+      <p class="emoji-clue" id="emoji-clue" aria-label="Pista visual"></p>
+      <h2 class="question-text" id="question-text"></h2>
+      <div class="answers" id="answers" role="group" aria-label="Cuatro opciones de respuesta"></div>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      <p class="hint-text" id="hint-text" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <div class="ad-slot" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : '8237c72c260803098e52850d862a178c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bicea.org/22/8237c72c260803098e52850d862a178c"></script>
+  </div>
+
+  <section class="feedback-card" aria-labelledby="feedback-title">
+    <form name="opiniones-sopa" method="POST" action="https://formspree.io/f/mzegzpnk">
+      <input type="hidden" id="feedback-rating" name="estrellas" value="">
+      <input type="hidden" name="juego" value="Adivina con Emojis">
+      <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
+      <fieldset class="feedback-stars">
+        <legend>Calificación de 1 a 5 estrellas</legend>
+        <div class="rating-stars" role="group" aria-label="Calificación de 1 a 5 estrellas">
+          <button type="button" class="rating-star" data-rating="1" aria-label="1 estrella" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="2" aria-label="2 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="3" aria-label="3 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="4" aria-label="4 estrellas" aria-pressed="false">★</button>
+          <button type="button" class="rating-star" data-rating="5" aria-label="5 estrellas" aria-pressed="false">★</button>
+        </div>
+      </fieldset>
+      <label class="feedback-field">
+        <span>Tu nombre (opcional)</span>
+        <input type="text" name="nombre" placeholder="Tu nombre (opcional)">
+      </label>
+      <label class="feedback-field">
+        <span>Comentario o sugerencia</span>
+        <textarea name="comentario" placeholder="Cuéntanos si te gustaría que cambiemos o agreguemos algo..." required></textarea>
+      </label>
+      <button class="button" id="feedback-submit" type="submit">Enviar opinión</button>
+      <p class="feedback-invitation">Déjanos tu opinión ♥</p>
+      <p class="feedback-status" id="feedback-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div class="overlay" id="hint-modal" role="dialog" aria-modal="true" aria-labelledby="hint-title" aria-describedby="hint-countdown" hidden>
+    <section class="dialog" tabindex="-1">
+      <h2 id="hint-title">Pista secreta 💡</h2>
+      <p>¡Espera un poquito y te ayudamos a resolverla!</p>
+      <div class="quick-ad" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/ef174968c84693e34b113ad35cf10afd"></script>
+      </div>
+      <p class="countdown" id="hint-countdown" aria-live="polite">La pista estará lista en 5 segundos.</p>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const categories = [
+        "Películas y Series",
+        "Refranes y Frases",
+        "Comida y Postres",
+        "Animales y Naturaleza",
+        "Lugares y Objetos"
+      ];
+      const rawRiddles = `
+Películas y Series
+🧙‍♂️💍🌋|Un hobbit recibe un anillo poderoso y debe llevarlo hasta el fuego.|El señor de los anillos|Harry Potter|Narnia|Shrek|Una comunidad viaja para destruir un anillo.
+🧙⚡🏰|Un niño con una cicatriz descubre que es mago y estudia en Hogwarts.|Harry Potter|Merlina|El señor de los anillos|Matilda|Su rival es Voldemort.
+🧊👸❄️|Dos hermanas reales viven una aventura en un reino congelado.|Frozen|Moana|Cenicienta|Valiente|Una de ellas tiene poderes de hielo.
+🦁👑🌅|Un cachorro debe volver para reclamar su lugar en la sabana.|El rey león|Madagascar|Tarzán|Buscando a Nemo|Su padre se llama Mufasa.
+🐠🔎🌊|Un pez payaso cruza el océano para encontrar a su hijo.|Buscando a Nemo|Luca|La sirenita|Ratatouille|Dory lo acompaña en la búsqueda.
+🤖🌱🚀|Un pequeño robot limpia la Tierra y se enamora de una exploradora.|WALL·E|Big Hero 6|Cars|Monstruos, S. A.|La robot blanca se llama EVE.
+👸🧹🎃|Una joven pierde un zapato de cristal al salir del baile.|Cenicienta|La bella durmiente|Blancanieves|Enredados|Su hada madrina la ayuda a ir al baile.
+🌹🫖🕯️|Una joven vive en un castillo encantado con una bestia y objetos que hablan.|La bella y la bestia|La sirenita|Aladdín|Encanto|Una rosa marca el tiempo del hechizo.
+🧜‍♀️🦀🌊|Una princesa del mar sueña con vivir en tierra firme.|La sirenita|Moana|Pocahontas|Luca|Su amigo cangrejo se llama Sebastián.
+🧞‍♂️🕌🪔|Un joven encuentra una lámpara y conoce a un genio azul.|Aladdín|Hércules|Mulan|El jorobado de Notre Dame|Jasmín es la princesa de esta historia.
+🧸🤠🚀|Un vaquero de juguete y un guardián espacial comparten habitación.|Toy Story|Cars|Up|Monsters, Inc.|Buzz Lightyear cree que puede volar.
+🚗⚡🏁|Un auto de carreras aprende sobre amistad en Radiador Springs.|Cars|Turbo|Ratatouille|Aviones|El protagonista rojo se llama Rayo McQueen.
+👹🚪👧|Dos monstruos asustan niños hasta que una pequeña entra en su mundo.|Monsters, Inc.|Shrek|Hotel Transylvania|Coco|Sulley y Mike trabajan en una fábrica de sustos.
+🎸💀🌼|Un niño músico visita la Tierra de los Muertos durante una fiesta familiar.|Coco|Encanto|El libro de la vida|Soul|La historia gira en torno a la familia Rivera.
+🏠🎈👴|Un anciano y un niño explorador vuelan a Sudamérica en una casa.|Up|Luca|Toy Story|El viaje de Arlo|La casa viaja impulsada por muchos globos.
+🕷️🕸️🦸|Un joven obtiene poderes arácnidos tras una picadura.|Spider-Man|Batman|Iron Man|Hulk|Su identidad civil suele ser Peter Parker.
+🦇🌃🦸|Un héroe de capa protege Ciudad Gótica sin tener superpoderes.|Batman|Superman|Spider-Man|Flash|Su símbolo es un murciélago.
+🛡️⭐🇺🇸|Un héroe lleva un escudo redondo con una estrella.|Capitán América|Thor|Iron Man|Hawkeye|Su nombre es Steve Rogers.
+🔨⚡🌩️|Un dios nórdico usa un martillo y domina los truenos.|Thor|Loki|Hulk|Doctor Strange|Su martillo se llama Mjolnir.
+🧪💚🏙️|Un científico se convierte en un gigante verde cuando se enfada.|Hulk|Shrek|King Kong|Ant-Man|Bruce Banner intenta controlar su fuerza.
+🦸‍♀️🌟💫|Una heroína amazona lucha con la verdad y un lazo mágico.|Mujer Maravilla|Capitana Marvel|Supergirl|Viuda Negra|Su nombre también es Diana Prince.
+🎭🖤🃏|Un payaso criminal es el archienemigo de un héroe murciélago.|Batman|Joker|Deadpool|Venom|Su villano más famoso lleva maquillaje de payaso.
+🧟‍♂️🚶‍♀️🌆|Un grupo busca sobrevivir en un mundo lleno de caminantes.|The Walking Dead|Stranger Things|The Last of Us|Merlina|Rick Grimes es uno de sus protagonistas.
+👾🚲🔦|Un grupo de amigos enfrenta sucesos extraños en Hawkins.|Stranger Things|Dark|Wednesday|Élite|Once tiene poderes telequinéticos.
+👑🐉⚔️|Varias familias luchan por sentarse en un trono de hierro.|Juego de tronos|The Witcher|Vikingos|Outlander|Daenerys está relacionada con dragones.
+🧪🚌💵|Un profesor de química fabrica una droga tras recibir una noticia médica.|Breaking Bad|Ozark|Sherlock|Prison Break|Walter White es su protagonista.
+🕵️‍♂️🔎🇬🇧|Un detective brillante resuelve misterios en Londres junto a Watson.|Sherlock|Lupin|Dr. House|Poirot|Su compañero de aventuras es el doctor Watson.
+👩‍⚕️🏥💉|Médicos jóvenes aprenden y trabajan en un hospital de Seattle.|Grey's Anatomy|The Good Doctor|House|ER|Meredith Grey da nombre a la serie.
+👩‍⚖️📺⚖️|Una abogada investiga casos y secretos en Filadelfia.|How to Get Away with Murder|Suits|La ley y el orden|Élite|Annalise Keating enseña derecho penal.
+👩‍🎤🎸🎤|Una cantante adolescente vive entre el colegio y una vida secreta de estrella.|Hannah Montana|Victorious|Soy Luna|iCarly|Miley Stewart es su protagonista.
+🧑‍🍳🐀🍲|Un ratón con talento cocina en un restaurante de París.|Ratatouille|Luca|Chef|Los Aristogatos|Remy sueña con ser chef.
+🧠🎭🎢|Las emociones de una niña viven aventuras dentro de su mente.|Intensamente|Soul|Coco|Encanto|Alegría y Tristeza son personajes centrales.
+👨‍👩‍👧‍👦🏠✨|Una familia colombiana descubre dones mágicos en su hogar.|Encanto|Coco|Moana|Luca|Mirabel es la única sin un don especial.
+🦸‍♂️👨‍👩‍👧‍👦🦹|Una familia con superpoderes vuelve a trabajar en equipo.|Los increíbles|Shark Tale|Megamente|Big Hero 6|La familia Parr incluye a Elastigirl.
+🌊🛶🐓|Una joven navegante emprende una misión más allá del arrecife.|Moana|Pocahontas|La sirenita|Lilo y Stitch|Maui y Hei Hei la acompañan.
+🦇🧛🏨🎃|Un vampiro dirige un hotel para monstruos y protege a su hija.|Hotel Transylvania|Coco|La familia Addams|Monsters, Inc.|Drácula es el dueño del hotel.
+Refranes y Frases
+🐦✋🐦🐦🌳|¿Qué refrán dice que vale más algo seguro que mucho por conseguir?|Más vale pájaro en mano que ciento volando|A quien madruga Dios le ayuda|No hay mal que por bien no venga|Perro que ladra no muerde|Un pájaro seguro vale más que muchos lejanos.
+🌅⏰🙏|¿Qué frase recomienda levantarse temprano para tener buena fortuna?|A quien madruga Dios le ayuda|Al mal tiempo buena cara|Más vale tarde que nunca|Camarón que se duerme se lo lleva la corriente|El refrán celebra empezar el día temprano.
+🦷🎁🐎|¿Qué refrán aconseja no criticar un regalo recibido?|A caballo regalado no se le mira el diente|El hábito no hace al monje|En boca cerrada no entran moscas|Ojos que no ven corazón que no siente|Menciona un caballo que fue obsequiado.
+🌧️🙂|¿Qué frase invita a mantener el ánimo cuando las cosas salen mal?|Al mal tiempo buena cara|Después de la tormenta llega la calma|No hay mal que dure cien años|A grandes males grandes remedios|Propone sonreír aunque el día sea lluvioso.
+🦐😴🌊|¿Qué refrán advierte que la falta de atención trae consecuencias?|Camarón que se duerme se lo lleva la corriente|Agua que no has de beber déjala correr|Perro que ladra no muerde|El que mucho abarca poco aprieta|El crustáceo pierde su lugar si se queda dormido.
+🙈❤️|¿Qué frase dice que los sentimientos hacen menos notables los defectos?|El amor es ciego|Ojos que no ven corazón que no siente|Quien bien te quiere te hará llorar|El tiempo todo lo cura|Habla de no ver con claridad cuando se ama.
+🤫🪰|¿Qué refrán recomienda guardar silencio para evitar problemas?|En boca cerrada no entran moscas|Calladito te ves más bonito|La palabra es plata y el silencio oro|Ojos que no ven corazón que no siente|Una boca cerrada no deja entrar insectos.
+🌧️🌤️|¿Qué frase promete que algo bueno llega después de un momento difícil?|Después de la tormenta llega la calma|Al mal tiempo buena cara|No hay mal que por bien no venga|Cada nube tiene un lado plateado|Primero ocurre un temporal y luego vuelve la tranquilidad.
+👁️🚫❤️|¿Qué frase relaciona no saber algo con no sufrir por ello?|Ojos que no ven corazón que no siente|El amor es ciego|En boca cerrada no entran moscas|La curiosidad mató al gato|Menciona los ojos y el corazón.
+🐕🗣️😬|¿Qué refrán dice que quien amenaza mucho suele hacer poco?|Perro que ladra no muerde|A caballo regalado no se le mira el diente|Perro viejo no aprende trucos nuevos|El que ríe último ríe mejor|El animal hace ruido, pero no llega a morder.
+👐🧺🍎|¿Qué refrán aconseja no intentar hacer demasiadas cosas a la vez?|El que mucho abarca poco aprieta|Poco a poco se llega lejos|No dejes para mañana lo que puedes hacer hoy|La unión hace la fuerza|Querer sostener demasiado deja poco espacio en las manos.
+🧑‍🍳🥘👥|¿Qué frase dice que demasiadas personas pueden estropear una tarea?|Muchas manos en la olla dañan la sopa|Dos cabezas piensan mejor que una|La unión hace la fuerza|En casa de herrero cuchillo de palo|Habla de una olla y de demasiados cocineros.
+🕰️🙋‍♀️|¿Qué frase anima a hacer hoy lo que se puede hacer ahora?|No dejes para mañana lo que puedes hacer hoy|Más vale tarde que nunca|A quien madruga Dios le ayuda|El tiempo es oro|Aplazarlo para el día siguiente no es la recomendación.
+🪨🪨🛣️|¿Qué frase recuerda que una dificultad puede ayudar a aprender?|De los errores se aprende|La práctica hace al maestro|No hay mal que por bien no venga|Roma no se hizo en un día|Equivocarse puede enseñar una lección valiosa.
+🗣️📃💨|¿Qué frase contrasta lo dicho con lo que se escucha?|A palabras necias, oídos sordos|En boca cerrada no entran moscas|La palabra es plata y el silencio oro|Hablar es fácil, hacer es difícil|A los comentarios sin sentido, no les prestes atención.
+🦁🪰💪|¿Qué frase dice que la unión puede hacer fuertes a los pequeños?|La unión hace la fuerza|Dos cabezas piensan mejor que una|El que mucho abarca poco aprieta|Divide y vencerás|Varias personas juntas pueden más que una sola.
+⏳🥇|¿Qué frase compara el tiempo con algo valioso que no debe desperdiciarse?|El tiempo es oro|No hay mal que por bien no venga|Más vale tarde que nunca|A quien madruga Dios le ayuda|Su consejo es aprovechar cada minuto.
+🚶‍♀️🚶‍♂️👣|¿Qué frase enseña que los grandes logros se consiguen paso a paso?|Poco a poco se llega lejos|Roma no se hizo en un día|La práctica hace al maestro|Quien espera desespera|Invita a avanzar con paciencia y constancia.
+🌱🌳🕰️|¿Qué refrán recuerda que las cosas importantes toman tiempo?|Roma no se hizo en un día|Más vale tarde que nunca|Poco a poco se llega lejos|No por mucho madrugar amanece más temprano|Una ciudad enorme no se construye de inmediato.
+🧘‍♀️🧵😌|¿Qué frase aconseja hacer las cosas con tranquilidad y paciencia?|Vísteme despacio que tengo prisa|La paciencia es una virtud|No por mucho madrugar amanece más temprano|A grandes males grandes remedios|Aunque tengas prisa, conviene no apresurarse.
+🌅🚫⏩|¿Qué refrán dice que madrugar mucho no cambia la hora del amanecer?|No por mucho madrugar amanece más temprano|A quien madruga Dios le ayuda|Al que madruga le da sueño|El tiempo es oro|La salida del sol no se adelanta por levantarse antes.
+🎓📚🔁|¿Qué frase dice que repetir y practicar ayuda a dominar algo?|La práctica hace al maestro|De los errores se aprende|El saber no ocupa lugar|Poco a poco se llega lejos|Con repetición se mejora una habilidad.
+😄🥇|¿Qué frase dice que quien persevera acaba disfrutando su triunfo?|El que ríe último ríe mejor|Después de la tormenta llega la calma|Quien espera desespera|Al mal tiempo buena cara|El desenlace favorece a quien tiene paciencia.
+🧑‍🔧🔨🏠|¿Qué refrán señala que a veces falta en casa lo que uno sabe hacer?|En casa de herrero cuchillo de palo|El hábito no hace al monje|Zapatero a tus zapatos|A caballo regalado no se le mira el diente|El oficio del dueño contrasta con una herramienta ausente.
+🧥👀🧑|¿Qué frase advierte que la apariencia no revela cómo es alguien?|El hábito no hace al monje|La primera impresión es la que cuenta|Las apariencias engañan|Dime con quién andas y te diré quién eres|La ropa no determina la personalidad.
+🌍👣🏠|¿Qué frase dice que una persona puede sentirse cómoda dondequiera que esté?|Como en casa en ningún sitio|Cada oveja con su pareja|Hogar dulce hogar|Donde fueres haz lo que vieres|Celebra la comodidad del propio hogar.
+🐑🐑💑|¿Qué frase aconseja juntarse con personas parecidas a uno?|Cada oveja con su pareja|Dios los cría y ellos se juntan|Dime con quién andas y te diré quién eres|La unión hace la fuerza|Cada animal encuentra a alguien de su tipo.
+👂🗣️🔇|¿Qué frase recomienda no hacer caso de insultos o comentarios absurdos?|A palabras necias, oídos sordos|En boca cerrada no entran moscas|No hay peor ciego que el que no quiere ver|La palabra es plata y el silencio oro|Sugiere cerrar la escucha ante palabras tontas.
+☝️🚫🌊|¿Qué refrán recuerda que no se debe tentar la suerte demasiado?|No hay que tentar a la suerte|La curiosidad mató al gato|Más vale prevenir que lamentar|El que ríe último ríe mejor|Advierte que no conviene provocar al azar.
+🛡️👀😌|¿Qué frase recomienda prepararse para evitar un problema futuro?|Más vale prevenir que lamentar|A grandes males grandes remedios|No dejes para mañana lo que puedes hacer hoy|El tiempo todo lo cura|Tomar precauciones es mejor que arrepentirse después.
+🧭🐾👥|¿Qué frase dice que las compañías influyen en cómo nos ven los demás?|Dime con quién andas y te diré quién eres|Cada oveja con su pareja|La unión hace la fuerza|El hábito no hace al monje|Las personas con quienes caminas dicen algo de ti.
+🌳🌰🍎|¿Qué refrán relaciona los actos con sus consecuencias?|Quien siembra vientos recoge tempestades|El que la sigue la consigue|De tal palo tal astilla|No hay mal que por bien no venga|Lo que se provoca puede volver con más fuerza.
+🍎🌳👩‍👧|¿Qué frase dice que los hijos suelen parecerse a sus padres?|De tal palo tal astilla|Hijo de tigre sale pintado|El hábito no hace al monje|Cada oveja con su pareja|La astilla conserva rasgos de la madera de origen.
+💪🌟🏆|¿Qué frase anima a seguir intentando hasta alcanzar la meta?|El que la sigue la consigue|El que mucho abarca poco aprieta|Quien espera desespera|Más vale tarde que nunca|La perseverancia termina dando resultado.
+🧊🔥🤝|¿Qué frase dice que los extremos muy distintos pueden entenderse?|Los polos opuestos se atraen|Cada oveja con su pareja|La unión hace la fuerza|El amor es ciego|Describe una atracción entre cosas contrarias.
+🥣🧂✨|¿Qué frase dice que un pequeño detalle puede cambiarlo todo?|Los pequeños detalles hacen la diferencia|El tiempo es oro|La práctica hace al maestro|A grandes males grandes remedios|A veces algo diminuto mejora mucho el resultado.
+Comida y Postres
+🍚🥛🍋|¿Qué postre se cocina lentamente con arroz, leche, canela y limón?|Arroz con leche|Flan|Natillas|Tiramisú|La canela suele espolvorearse al servirlo.
+🍮🍯🥚|¿Qué postre tiembla en el plato y lleva caramelo líquido?|Flan|Gelatina|Arroz con leche|Tarta de queso|Se prepara con huevos y leche.
+🍫🍰🎂|¿Qué postre horneado suele llevar cacao y celebrarse con velitas?|Pastel de chocolate|Brownie|Tiramisú|Galletas|Es un clásico de muchos cumpleaños.
+🍋🥧☁️|¿Qué tarta ácida lleva merengue por encima?|Pie de limón|Tarta de manzana|Cheesecake|Pastel de zanahoria|Combina cítricos y una cubierta blanca y esponjosa.
+🍓🍰🧀|¿Qué postre cremoso combina queso suave con una base de galleta?|Tarta de queso|Tiramisú|Flan|Mousse de chocolate|Su nombre en inglés suele ser cheesecake.
+🍎🥧🌰|¿Qué tarta suele llevar fruta en rodajas y una cubierta dorada?|Tarta de manzana|Pie de limón|Pastel de zanahoria|Strudel de pera|La fruta principal es crujiente y muy común en otoño.
+🍌🍞🥜|¿Qué pan dulce aprovecha plátanos maduros en su masa?|Pan de plátano|Bizcocho de limón|Pan de jengibre|Brioche|También se conoce como banana bread.
+🧁🍥🎉|¿Qué pastelito individual lleva una espiral de crema encima?|Cupcake|Dona|Macaron|Éclair|Se decora con frosting y a veces chispitas.
+🍩🍫⭕|¿Qué dulce frito tiene un agujero en el centro y glaseado?|Dona|Bagel|Pretzel|Churro|A menudo se acompaña con café.
+🍪🥛🍫|¿Qué galleta clásica tiene trocitos de chocolate y combina con leche?|Galleta con chispas de chocolate|Macaron|Brownie|Biscotti|Su centro suele quedar suave y sus bordes dorados.
+🍫🟫🤎|¿Qué dulce cuadrado de chocolate queda denso y húmedo por dentro?|Brownie|Bizcocho|Trufa|Alfajor|Suele cortarse en porciones cuadradas.
+🍦🍨🍓|¿Qué postre frío se sirve en bolas y se derrite con el calor?|Helado|Gelatina|Mousse|Flan|Sus sabores pueden incluir vainilla, fresa y chocolate.
+🥐🍫🇫🇷|¿Qué pieza de bollería hojaldrada se rellena con chocolate?|Napolitana de chocolate|Croissant simple|Brioche|Eclair|Se disfruta mucho en desayunos y meriendas.
+🍮☕🇮🇹|¿Qué postre italiano alterna café, crema y bizcochos?|Tiramisú|Panna cotta|Cannoli|Gelato|Su nombre se asocia con levantar el ánimo.
+🍫🥚☁️|¿Qué postre aireado de chocolate se prepara con claras batidas?|Mousse de chocolate|Brownie|Trufa|Ganache|Su textura ligera se logra incorporando aire.
+🥕🍰🌰|¿Qué pastel lleva una verdura naranja rallada y suele cubrirse de queso crema?|Pastel de zanahoria|Pastel de calabaza|Tarta de manzana|Bizcocho de limón|Canela y nueces son ingredientes frecuentes.
+🍯🥞🧈|¿Qué desayuno esponjoso se apila y se baña con jarabe?|Panqueques|Crepas|Waffles|Tostadas francesas|En muchos lugares se llaman pancakes.
+🧇🍓🍯|¿Qué masa dulce se cocina en una plancha cuadriculada?|Waffles|Panqueques|Crepas|Gofio|Su superficie tiene huequitos para el jarabe.
+🥞🍋🍓|¿Qué preparación fina se dobla o enrolla y puede ser dulce?|Crepas|Panqueques|Waffles|Tortillas|En Francia se conocen como crêpes.
+🍬🥥⚪|¿Qué dulce pequeño se hace con coco rallado y leche condensada?|Bolitas de coco|Trufas de chocolate|Alfajores|Merenguitos|Suelen prepararse sin horno.
+🥛🍓🥄|¿Qué postre sencillo mezcla fruta triturada con crema batida?|Mousse de fresa|Gelatina de fresa|Flan de fresa|Tarta de fresa|Se enfría hasta quedar suave y espumoso.
+🍐🥐🇦🇹|¿Qué pastel enrollado de masa fina suele rellenarse con manzana?|Strudel de manzana|Tarta tatin|Pie de limón|Pastel de pera|Es una preparación tradicional de Austria.
+🍥🥥🍫|¿Qué dulce en forma de rollo puede combinar coco y chocolate?|Brazo de gitano|Macaron|Brioche|Dona|Es un bizcocho enrollado con relleno.
+🍫🌰🥄|¿Qué crema untable combina cacao y avellanas?|Crema de cacao y avellanas|Dulce de leche|Mantequilla de maní|Ganache|Es popular sobre pan, crepas y tostadas.
+🥛🍯🫙|¿Qué dulce espeso se obtiene al cocinar leche y azúcar lentamente?|Dulce de leche|Leche condensada|Caramelo|Natillas|Se usa para rellenar alfajores.
+🌽🥛🍮|¿Qué postre latinoamericano se prepara con maíz tierno y leche?|Pastel de elote|Arroz con leche|Flan|Pan de plátano|El ingrediente principal es una mazorca amarilla.
+🍊🍰🍊|¿Qué bizcocho aromático tiene jugo y ralladura de naranja?|Bizcocho de naranja|Pastel de zanahoria|Tarta de limón|Pan de plátano|La cáscara aporta un aroma cítrico intenso.
+🍓🍰🥄|¿Qué postre alterna fresas frescas, crema y capas de bizcocho?|Tarta de fresas|Tiramisú|Pavlova|Pastel de queso|La fruta roja decora sus capas.
+🍥🥜🍬|¿Qué dulce francés de dos tapas crujientes tiene relleno cremoso?|Macaron|Merengue|Alfajor|Whoopie pie|Se prepara con harina de almendra.
+🍫🔴🍪|¿Qué galleta de chocolate se distingue por su color rojo y crema?|Galleta red velvet|Galleta de jengibre|Macaron|Alfajor|Su color tradicional es rojo intenso.
+🍩🍯🥖|¿Qué masa alargada se fríe y se cubre con azúcar?|Churros|Dona|Buñuelos|Pretzel|A menudo se mojan en chocolate caliente.
+🥧🎃🍂|¿Qué tarta especiada se prepara especialmente en otoño con una calabaza?|Tarta de calabaza|Pie de limón|Tarta de manzana|Pastel de zanahoria|Canela y nuez moscada suelen darle sabor.
+🍡🍓🍫|¿Qué dulce se arma ensartando fruta en un palito y cubriéndola de chocolate?|Brocheta de fruta con chocolate|Manzana acaramelada|Paleta de helado|Trufa|Las fresas suelen ser la fruta protagonista.
+🍞🍯🧈|¿Qué desayuno se hace con pan remojado en huevo y luego dorado?|Tostadas francesas|Crepas|Panqueques|Brioche|Se sirve con canela, frutas o jarabe.
+🍰🍒🥛|¿Qué postre de capas combina bizcocho, crema y cerezas?|Selva negra|Tiramisú|Tarta de queso|Pastel tres leches|Su nombre recuerda a una región alemana.
+🍮🥛❄️|¿Qué postre italiano de crema cocida se sirve frío y tiembla suavemente?|Panna cotta|Flan|Mousse|Natillas|Su nombre significa literalmente crema cocida.
+Animales y Naturaleza
+🦒🌿🌍|¿Qué mamífero africano tiene el cuello más largo?|Jirafa|Camello|Avestruz|Cebra|Alcanza las hojas altas de los árboles.
+🐘👂🌳|¿Qué enorme animal terrestre tiene trompa y orejas grandes?|Elefante|Rinoceronte|Hipopótamo|Mamut|Su nariz alargada también sirve para tomar agua.
+🐬🌊🫧|¿Qué mamífero marino es conocido por sus saltos y silbidos?|Delfín|Tiburón|Foca|Ballena azul|Es inteligente y respira aire en la superficie.
+🐧❄️🐟|¿Qué ave marina no vuela y camina erguida en zonas frías?|Pingüino|Albatros|Frailecillo|Pato|Muchas especies viven en el hemisferio sur.
+🦋🌼🌈|¿Qué insecto alado visita flores y comienza como oruga?|Mariposa|Libélula|Abeja|Polilla|Su ciclo incluye una crisálida.
+🐝🌻🍯|¿Qué insecto poliniza flores y produce miel?|Abeja|Avispa|Mariposa|Escarabajo|Vive en colonias dentro de colmenas.
+🐙🪸🌊|¿Qué animal marino tiene ocho brazos y puede cambiar de color?|Pulpo|Calamar|Medusa|Cangrejo|Puede expulsar tinta para escapar.
+🦉🌙🌲|¿Qué ave nocturna gira la cabeza y hace “uh-uh”?|Búho|Águila|Loro|Cuervo|Sus grandes ojos ayudan a ver de noche.
+🦊🍂🐾|¿Qué animal del bosque tiene hocico puntiagudo y cola muy tupida?|Zorro|Lobo|Mapache|Coyote|En los cuentos suele ser astuto.
+🐼🎋🇨🇳|¿Qué oso blanco y negro se alimenta principalmente de bambú?|Panda|Oso polar|Koala|Tapir|Es originario de China.
+🦘🍼🌾|¿Qué marsupial australiano salta y lleva a su cría en una bolsa?|Canguro|Koala|Wombat|Dingo|Sus patas traseras son muy fuertes.
+🦓🌾🐎|¿Qué animal africano tiene rayas blancas y negras?|Cebra|Jirafa|Antílope|Caballo|Cada ejemplar tiene un patrón de rayas único.
+🐊🦷🏞️|¿Qué gran reptil vive en ríos y tiene mandíbulas poderosas?|Cocodrilo|Tortuga|Iguana|Dragón de Komodo|Es un depredador semiacuático.
+🐢🐚🌿|¿Qué reptil lento lleva un caparazón protector?|Tortuga|Caracol|Armadillo|Cangrejo|Puede vivir tanto en tierra como en agua, según la especie.
+🐸💧🦟|¿Qué anfibio croa y empieza su vida como renacuajo?|Rana|Sapo|Salamandra|Tritón|Suele vivir cerca de charcas y humedales.
+🦌🌲🍃|¿Qué mamífero del bosque luce astas ramificadas?|Ciervo|Alce|Cabra|Bisonte|Los machos de muchas especies cambian sus astas cada año.
+🦔🍂🐛|¿Qué pequeño mamífero se enrolla y tiene púas en el lomo?|Erizo|Puercoespín|Armadillo|Tejón|Se protege formando una bolita espinosa.
+🐪🏜️☀️|¿Qué animal del desierto puede pasar tiempo sin beber?|Camello|Dromedario|Llama|Caballo|Su joroba almacena grasa, no agua.
+🦈🌊🦷|¿Qué gran pez cartilaginoso nada con aletas y varias filas de dientes?|Tiburón|Delfín|Atún|Pez espada|Muchas especies necesitan nadar para respirar.
+🐋🌊🎶|¿Qué enorme mamífero marino se comunica con cantos?|Ballena|Tiburón|Delfín|Manatí|La ballena azul es el animal más grande del planeta.
+🦜🌴🗣️|¿Qué ave de colores puede imitar sonidos y algunas palabras?|Loro|Tucán|Pavo real|Flamenco|Su pico curvo es muy fuerte.
+🐌🌧️🥬|¿Qué pequeño molusco lleva su casa en espiral sobre la espalda?|Caracol|Babosa|Cangrejo|Tortuga|Deja un rastro brillante al desplazarse.
+🦩🩷🦐|¿Qué ave de patas largas se vuelve rosada por su alimentación?|Flamenco|Cigüeña|Garza|Ibis|Suele pararse sobre una sola pata.
+🐻❄️🧊|¿Qué oso blanco vive en regiones árticas?|Oso polar|Panda|Oso pardo|Koala|Es un gran nadador adaptado al frío.
+🦎☀️🪨|¿Qué reptil pequeño toma el sol y puede regenerar la cola?|Lagartija|Serpiente|Camaleón|Salamandra|Muchas especies tienen cuatro patas y escamas.
+🐺🌕🌲|¿Qué canino salvaje vive y caza en manada?|Lobo|Zorro|Hiena|Coyote|Su aullido permite comunicarse a distancia.
+🦥🌳🍃|¿Qué mamífero arborícola se mueve extremadamente despacio?|Perezoso|Koala|Mono araña|Lémur|Pasa gran parte del día colgado de las ramas.
+🦚💙🪶|¿Qué ave despliega una gran cola con dibujos como ojos?|Pavo real|Faisán|Pavo|Guacamayo|El macho realiza una exhibición vistosa.
+🐬💧🍼|¿Qué mamífero acuático alimenta a sus crías con leche?|Foca|Tiburón|Pulpo|Pez payaso|Tiene aletas y suele descansar en costas o hielo.
+🦏🌾🦴|¿Qué mamífero robusto lleva uno o dos cuernos en la nariz?|Rinoceronte|Elefante|Hipopótamo|Bisonte|Su nombre alude a su cuerno nasal.
+🦇🌌🦟|¿Qué mamífero volador se orienta con ecolocalización?|Murciélago|Búho|Ardilla voladora|Golondrina|Descansa colgado boca abajo durante el día.
+🪼🌊✨|¿Qué animal gelatinoso flota y puede tener tentáculos urticantes?|Medusa|Pulpo|Estrella de mar|Coral|Su cuerpo es transparente y casi todo agua.
+🦫🌲💦|¿Qué roedor construye presas con ramas en los ríos?|Castor|Nutria|Rata almizclera|Capibara|Sus dientes incisivos crecen continuamente.
+🌵🏜️🌵|¿Qué planta espinosa almacena agua para sobrevivir en el desierto?|Cactus|Helecho|Bambú|Musgo|Sus espinas sustituyen hojas para reducir la pérdida de agua.
+🌻☀️🌻|¿Qué flor amarilla sigue la luz del sol cuando es joven?|Girasol|Margarita|Tulipán|Diente de león|Su centro contiene muchas semillas comestibles.
+🌲🎄🍃|¿Qué árbol perenne tiene hojas como agujas y piñas?|Pino|Roble|Sauce|Palmera|Se decora en muchas casas durante Navidad.
+Lugares y Objetos
+🗼🇫🇷✨|¿Qué famosa torre de hierro se alza en París?|Torre Eiffel|Big Ben|Torre de Pisa|Arco del Triunfo|Fue construida para una exposición universal.
+🗽🇺🇸🗽|¿Qué estatua con antorcha recibe a visitantes en Nueva York?|Estatua de la Libertad|Monte Rushmore|Lincoln Memorial|Puente de Brooklyn|Fue un regalo de Francia a Estados Unidos.
+🏰👑🇬🇧|¿Qué residencia londinense es hogar oficial de la monarquía británica?|Palacio de Buckingham|Torre de Londres|Castillo de Windsor|Palacio de Westminster|Su balcón aparece en celebraciones reales.
+⏰🔔🇬🇧|¿Qué campana y reloj londinense se asocian al Parlamento?|Big Ben|Torre Eiffel|Reloj astronómico|Campanario de Pisa|Su nombre propio se refiere a la gran campana.
+🏛️🏺🇬🇷|¿Qué antiguo templo griego corona la Acrópolis de Atenas?|Partenón|Coliseo|Panteón|Templo de Luxor|Fue dedicado a la diosa Atenea.
+🏟️🛡️🇮🇹|¿Qué anfiteatro antiguo de Roma acogía espectáculos de gladiadores?|Coliseo|Partenón|Torre de Pisa|Foro romano|Es uno de los monumentos más visitados de Italia.
+🛕🌅🇮🇳|¿Qué mausoleo de mármol blanco se encuentra en Agra?|Taj Mahal|Templo Dorado|Partenón|Angkor Wat|Fue construido como monumento al amor.
+🧱🐉🇨🇳|¿Qué extensa fortificación serpentea por el norte de China?|Gran Muralla China|Muralla de Adriano|Murallas de Ávila|Ciudad Prohibida|Se construyó a lo largo de siglos para defender territorios.
+🗿🌋🇨🇱|¿Qué isla chilena es famosa por sus enormes estatuas de piedra?|Isla de Pascua|Galápagos|Isla del Coco|Sicilia|Sus esculturas monolíticas se llaman moáis.
+🗻🌸🇯🇵|¿Qué montaña japonesa es un volcán y un símbolo nacional?|Monte Fuji|Monte Everest|Kilimanjaro|Monte Olimpo|Su cumbre suele verse nevada en invierno.
+🏜️🐫🇪🇬|¿Qué río atraviesa Egipto y fue clave para su civilización antigua?|Río Nilo|Río Amazonas|Río Danubio|Río Támesis|Desemboca en el mar Mediterráneo.
+🌊🌴🏝️|¿Cómo se llama una porción de tierra rodeada completamente de agua?|Isla|Península|Istmo|Archipiélago|Puede ser pequeña o formar parte de un grupo.
+🏖️☀️🌊|¿Qué lugar de costa tiene arena y suele visitarse para nadar?|Playa|Acantilado|Glaciar|Cueva|Las olas llegan hasta su orilla.
+🏔️🧗‍♀️❄️|¿Qué gran elevación natural puede tener cumbres nevadas?|Montaña|Duna|Valle|Meseta|Los escaladores intentan alcanzar su cima.
+🌋🔥🌫️|¿Qué abertura de la corteza terrestre puede expulsar lava y ceniza?|Volcán|Géiser|Cañón|Cráter lunar|En una erupción puede fluir roca fundida.
+🌳🍄🦌|¿Qué ecosistema tiene muchos árboles y es hogar de fauna silvestre?|Bosque|Desierto|Arrecife|Tundra|Puede ser tropical, templado o boreal.
+🏜️🌵🐪|¿Qué región seca recibe muy poca lluvia durante el año?|Desierto|Selva|Pantano|Pradera|Sus temperaturas pueden ser muy altas de día.
+🧊🐧🌬️|¿Qué continente helado rodea el polo sur?|Antártida|Ártico|Europa|Oceanía|No tiene población nativa permanente.
+🌉🚗🌊|¿Qué estructura permite cruzar un río o valle por encima?|Puente|Túnel|Presa|Autopista|Puede estar hecho de piedra, acero o madera.
+🕳️🚇🚘|¿Qué paso subterráneo permite atravesar una montaña o ciudad?|Túnel|Puente|Viaducto|Canal|Los vehículos circulan por su interior bajo tierra.
+🚪🛏️🏠|¿Qué espacio privado de una casa se usa para dormir?|Dormitorio|Cocina|Baño|Garaje|Normalmente tiene una cama y un armario.
+🍳🥄🏠|¿Qué habitación de la casa se usa para preparar alimentos?|Cocina|Comedor|Lavandería|Despensa|Allí suelen estar el horno y el refrigerador.
+📚🤫🏫|¿Qué lugar público permite leer y pedir libros prestados?|Biblioteca|Museo|Teatro|Estadio|Se espera hablar en voz baja entre sus estantes.
+🖼️🗿🎨|¿Qué edificio exhibe pinturas, esculturas y objetos históricos?|Museo|Biblioteca|Cine|Galería comercial|Las personas lo visitan para aprender y apreciar arte.
+🎬🍿📽️|¿Qué sala oscura tiene una pantalla grande para ver películas?|Cine|Teatro|Planetario|Museo|La gente suele comprar palomitas para la función.
+🎭🎟️🎤|¿Qué escenario presenta obras actuadas en vivo frente al público?|Teatro|Cine|Estadio|Auditorio escolar|Actores representan una historia sobre las tablas.
+⚽🏟️🏃|¿Qué recinto grande recibe a miles de personas para ver partidos?|Estadio|Gimnasio|Hipódromo|Coliseo|Tiene gradas alrededor de un campo o cancha.
+🚉🚆🎫|¿Qué lugar tiene andenes donde llegan y salen trenes?|Estación de tren|Aeropuerto|Puerto|Terminal de autobuses|Los pasajeros esperan junto a las vías.
+✈️🧳🛫|¿Qué terminal se usa para tomar vuelos en avión?|Aeropuerto|Estación de tren|Puerto|Parada de autobús|Tiene pistas largas para despegar y aterrizar.
+🚢⚓🌊|¿Qué lugar costero permite que los barcos atraquen y carguen?|Puerto|Aeropuerto|Estación|Faro|Los barcos amarran allí junto a los muelles.
+🧭🗺️🎒|¿Qué instrumento señala el norte para ayudar a orientarse?|Brújula|Reloj|Telescopio|Termómetro|Su aguja gira hasta marcar el norte magnético.
+🔒🗝️🚪|¿Qué objeto metálico gira dentro de una cerradura para abrirla?|Llave|Candado|Picaporte|Bisagra|Cada una suele encajar con una cerradura concreta.
+🪞🪥🚿|¿Qué objeto refleja la imagen de quien se mira en él?|Espejo|Ventana|Pantalla|Cuadro|Suele estar sobre el lavabo del baño.
+📷📸🖼️|¿Qué aparato captura imágenes para guardar recuerdos?|Cámara|Binoculares|Proyector|Telescopio|Puede tener lente y disparador.
+⏳⌚🕰️|¿Qué aparato indica la hora del día?|Reloj|Brújula|Cronómetro|Calendario|Puede llevarse en la muñeca o colgarse en una pared.
+📖✍️📚|¿Qué objeto reúne páginas encuadernadas para leer una historia?|Libro|Cuaderno|Periódico|Mapa|Su contenido se organiza en páginas y capítulos.
+🧹🧽🪣|¿Qué herramienta de mango largo sirve para barrer el suelo?|Escoba|Trapeador|Aspiradora|Plumero|Sus cerdas juntan polvo y migas.
+📞☎️💬|¿Qué dispositivo permite hablar a distancia con otra persona?|Teléfono|Radio|Televisor|Calculadora|Los modelos actuales también envían mensajes.
+💡🔌🏠|¿Qué objeto ilumina una habitación cuando recibe electricidad?|Lámpara|Ventilador|Tostadora|Altavoz|Puede colocarse en una mesa o techo.
+`.trim();
+
+      let parsingCategory = "";
+      const riddles = rawRiddles.split(/\r?\n/).flatMap((line, index) => {
+        if (categories.includes(line)) {
+          parsingCategory = line;
+          return [];
+        }
+        const fields = line.split("|");
+        if (fields.length !== 7) throw new Error(`Adivinanza mal formada en la línea ${index + 1}.`);
+        return {
+          category: parsingCategory,
+          emoji: fields[0],
+          question: fields[1],
+          answer: fields[2],
+          wrong: fields.slice(3, 6),
+          hint: fields[6]
+        };
+      });
+
+      let activeCategory = "Todas";
+      let randomEnabled = true;
+      let round = [];
+      let roundIndex = 0;
+      let currentRiddle = null;
+      let answered = false;
+      let hintUsed = false;
+      let advanceTimer = null;
+      let countdownTimer = null;
+      let savedRecords = { streak: 0, bestStreak: 0, points: 0 };
+      const storageKey = "isa-adivina-emojis-records-v1";
+      const categoryList = document.getElementById("category-list");
+      const randomToggle = document.getElementById("random-toggle");
+      const questionCategory = document.getElementById("question-category");
+      const questionCounter = document.getElementById("question-counter");
+      const emojiClue = document.getElementById("emoji-clue");
+      const questionText = document.getElementById("question-text");
+      const answersElement = document.getElementById("answers");
+      const feedback = document.getElementById("feedback");
+      const hintText = document.getElementById("hint-text");
+      const hintButton = document.getElementById("hint-button");
+      const hintModal = document.getElementById("hint-modal");
+      const hintCountdown = document.getElementById("hint-countdown");
+      const storageMessage = document.getElementById("storage-message");
+
+      function shuffle(items) {
+        const shuffled = [...items];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(savedRecords));
+        } catch {
+          storageMessage.hidden = false;
+          storageMessage.textContent = "No se pudieron guardar tus récords en este navegador.";
+        }
+      }
+
+      function updateStats() {
+        document.getElementById("streak-stat").textContent = savedRecords.streak;
+        document.getElementById("best-streak-stat").textContent = savedRecords.bestStreak;
+        document.getElementById("points-stat").textContent = savedRecords.points;
+      }
+
+      function buildCategoryButtons() {
+        const allCategories = ["Todas", ...categories];
+        allCategories.forEach((category) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `category-button${category === "Todas" ? " random-category" : ""}`;
+          button.textContent = category === "Todas" ? "Todas 🎲" : category;
+          button.setAttribute("aria-pressed", String(category === activeCategory));
+          button.addEventListener("click", () => {
+            activeCategory = category;
+            categoryList.querySelectorAll("button").forEach((item) => {
+              item.setAttribute("aria-pressed", String(item === button));
+            });
+            startRound();
+          });
+          categoryList.append(button);
+        });
+      }
+
+      function buildRound() {
+        const pool = activeCategory === "Todas"
+          ? [...riddles]
+          : riddles.filter((riddle) => riddle.category === activeCategory);
+        round = randomEnabled ? shuffle(pool) : pool;
+        roundIndex = 0;
+      }
+
+      function clearAnswerState() {
+        answered = false;
+        hintUsed = false;
+        hintButton.disabled = false;
+        feedback.textContent = "";
+        feedback.removeAttribute("data-state");
+        hintText.textContent = "";
+        answersElement.replaceChildren();
+      }
+
+      function renderRiddle() {
+        if (roundIndex >= round.length) buildRound();
+        currentRiddle = round[roundIndex];
+        roundIndex += 1;
+        clearAnswerState();
+        questionCategory.textContent = currentRiddle.category;
+        questionCounter.textContent = `Adivinanza ${roundIndex} de ${round.length}`;
+        emojiClue.textContent = currentRiddle.emoji;
+        emojiClue.setAttribute("aria-label", `Pista visual: ${currentRiddle.emoji}`);
+        questionText.textContent = currentRiddle.question;
+        const choices = shuffle([currentRiddle.answer, ...currentRiddle.wrong]);
+        choices.forEach((choice) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "answer-option";
+          button.textContent = choice;
+          button.dataset.answer = String(choice === currentRiddle.answer);
+          button.addEventListener("click", () => chooseAnswer(button));
+          answersElement.append(button);
+        });
+      }
+
+      function startRound() {
+        window.clearTimeout(advanceTimer);
+        buildRound();
+        renderRiddle();
+      }
+
+      function chooseAnswer(selected) {
+        if (answered) return;
+        answered = true;
+        hintButton.disabled = true;
+        const correct = selected.dataset.answer === "true";
+        const buttons = [...answersElement.querySelectorAll(".answer-option")];
+        buttons.forEach((button) => {
+          button.disabled = true;
+          if (button.dataset.answer === "true") button.classList.add("correct");
+          else if (button === selected) button.classList.add("incorrect");
+        });
+        if (correct) {
+          savedRecords.streak += 1;
+          savedRecords.bestStreak = Math.max(savedRecords.bestStreak, savedRecords.streak);
+          savedRecords.points += 10;
+          feedback.dataset.state = "correct";
+          feedback.textContent = "¡Correcto! +10 puntos 🎉";
+        } else {
+          savedRecords.streak = 0;
+          feedback.dataset.state = "incorrect";
+          feedback.textContent = `¡Uy! La respuesta era: ${currentRiddle.answer}`;
+        }
+        updateStats();
+        saveRecords();
+        advanceTimer = window.setTimeout(renderRiddle, 1300);
+      }
+
+      function applyHint() {
+        if (!currentRiddle || answered || hintUsed) return;
+        hintUsed = true;
+        const wrongButtons = shuffle([...answersElement.querySelectorAll(".answer-option")]
+          .filter((button) => button.dataset.answer !== "true"));
+        wrongButtons.slice(0, 2).forEach((button) => {
+          button.disabled = true;
+          button.classList.add("eliminated");
+          button.setAttribute("aria-hidden", "true");
+        });
+        hintText.textContent = `Pista: ${currentRiddle.hint}`;
+        hintButton.disabled = true;
+      }
+
+      function showHintModal() {
+        if (!currentRiddle || answered || hintUsed) return;
+        hintButton.disabled = true;
+        hintModal.hidden = false;
+        hintCountdown.textContent = "La pista estará lista en 5 segundos.";
+        hintModal.querySelector(".dialog").focus();
+        let seconds = 5;
+        countdownTimer = window.setInterval(() => {
+          seconds -= 1;
+          if (seconds > 0) {
+            hintCountdown.textContent = `La pista estará lista en ${seconds} segundo${seconds === 1 ? "" : "s"}.`;
+            return;
+          }
+          window.clearInterval(countdownTimer);
+          hintModal.hidden = true;
+          applyHint();
+          hintButton.focus();
+        }, 1000);
+      }
+
+      randomToggle.addEventListener("change", () => {
+        randomEnabled = randomToggle.checked;
+        startRound();
+      });
+      document.getElementById("new-round-button").addEventListener("click", startRound);
+      hintButton.addEventListener("click", showHintModal);
+
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (stored && ["streak", "bestStreak", "points"].every((key) =>
+          Number.isFinite(stored[key]) && stored[key] >= 0)) {
+          savedRecords = stored;
+        }
+      } catch {
+        storageMessage.hidden = false;
+        storageMessage.textContent = "No se pudieron cargar tus récords guardados.";
+      }
+      updateStats();
+      buildCategoryButtons();
+      startRound();
+
+      const feedbackForm = document.querySelector('form[name="opiniones-sopa"]');
+      const feedbackRating = document.getElementById("feedback-rating");
+      const feedbackStatus = document.getElementById("feedback-status");
+      const feedbackSubmit = document.getElementById("feedback-submit");
+      const ratingGroup = feedbackForm.querySelector(".rating-stars");
+      const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
+
+      function renderRatingStars(highlightValue) {
+        const selectedValue = Number(feedbackRating.value) || 0;
+        const visibleValue = highlightValue === undefined ? selectedValue : highlightValue;
+        ratingStars.forEach((star) => {
+          const value = Number(star.dataset.rating);
+          star.classList.toggle("is-active", value <= visibleValue);
+          star.setAttribute("aria-pressed", String(value === selectedValue));
+        });
+      }
+      ratingStars.forEach((star) => {
+        const value = Number(star.dataset.rating);
+        star.addEventListener("mouseenter", () => renderRatingStars(value));
+        star.addEventListener("focus", () => renderRatingStars(value));
+        star.addEventListener("click", () => {
+          feedbackRating.value = String(value);
+          feedbackStatus.textContent = "";
+          feedbackStatus.removeAttribute("data-state");
+          renderRatingStars();
+        });
+      });
+      ratingGroup.addEventListener("mouseleave", () => renderRatingStars());
+      ratingGroup.addEventListener("focusout", (event) => {
+        if (!ratingGroup.contains(event.relatedTarget)) renderRatingStars();
+      });
+      feedbackForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        feedbackStatus.textContent = "";
+        feedbackStatus.removeAttribute("data-state");
+        if (!feedbackRating.value) {
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "Selecciona una calificación de 1 a 5 estrellas.";
+          ratingStars[0].focus();
+          return;
+        }
+        feedbackSubmit.disabled = true;
+        try {
+          const response = await fetch(feedbackForm.action, {
+            method: "POST",
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
+          });
+          if (!response.ok) throw new Error(`Formspree respondió con el estado ${response.status}.`);
+          feedbackForm.reset();
+          feedbackRating.value = "";
+          feedbackStatus.dataset.state = "success";
+          feedbackStatus.textContent = "¡Gracias por tu calificación y sugerencia! ♥";
+          renderRatingStars();
+        } catch (error) {
+          console.error("No se pudo enviar la calificación y sugerencia.", error);
+          feedbackStatus.dataset.state = "error";
+          feedbackStatus.textContent = "No se pudo enviar tu opinión. Inténtalo de nuevo.";
+        } finally {
+          feedbackSubmit.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
