@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ef">
+  <title>Memoria de parejas · Sopa de Letras Isa</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #233047;
+      --muted: #6d7888;
+      --pink: #f45b79;
+      --pink-dark: #dd3f61;
+      --blue: #eaf5ff;
+      --mint: #d7f3e7;
+      --mint-dark: #238567;
+      --gold: #f8d77a;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff0f4 0%, #f0f8ff 48%, #effaf3 100%);
+    }
+
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #6c91cd; outline-offset: 3px; }
+
+    .ad-slot {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 728px;
+      margin: 12px auto;
+      padding: 0 6px;
+    }
+    .ad-slot iframe { max-width: 100%; }
+
+    .page {
+      width: min(100%, 1100px);
+      margin: 0 auto;
+      padding: 12px clamp(12px, 3vw, 28px) 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 12px 0 18px;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      background: var(--pink);
+      box-shadow: 0 4px 0 #d64765;
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .button:active { transform: translateY(2px); }
+    .button.quick { color: #67420c; background: var(--gold); box-shadow: 0 4px 0 #dfbd5f; }
+
+    .title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 5vw, 2.6rem);
+      letter-spacing: -.04em;
+      text-align: center;
+    }
+    .subtitle { margin: 8px 0 20px; color: var(--muted); text-align: center; }
+
+    .panel {
+      padding: clamp(14px, 3vw, 24px);
+      border: 3px solid #fff;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .86);
+      box-shadow: 0 16px 45px #d5aeb233;
+    }
+
+    .selector-group { margin-bottom: 18px; }
+    .selector-group h2 { margin: 0 0 9px; font-size: 1rem; }
+    .category-list {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .level-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .selector-button {
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid #dce5ed;
+      border-radius: 12px;
+      color: var(--ink);
+      background: #f1f7fc;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 800;
+      transition: transform .15s, background .15s, border-color .15s;
+    }
+    .selector-button:hover { transform: translateY(-1px); }
+    .selector-button[aria-pressed="true"] { border-color: var(--pink); color: #a82f4b; background: #ffe5eb; }
+    .selector-button:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+    .category-button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .category-button .category-icon { font-size: 1.1rem; }
+    .level-button { display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+    .level-details { color: var(--muted); font-size: .75rem; font-weight: 600; }
+    .level-head { margin: 18px 0 12px; }
+    .level-head h2 { margin: 0; font-size: 1.1rem; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      padding: 10px 8px;
+      border: 1px solid #e4edf4;
+      border-radius: 15px;
+      background: #f7fbff;
+      text-align: center;
+    }
+    .stat span { display: block; color: var(--muted); font-size: .82rem; }
+    .stat strong { display: block; margin-top: 3px; font-size: 1.1rem; }
+    .record-stat strong { font-size: .88rem; line-height: 1.35; }
+    .record-badge {
+      padding: 10px 12px;
+      border: 2px solid #edc85d;
+      border-radius: 14px;
+      color: #76500a !important;
+      background: #fff3c4;
+      font-weight: 900;
+    }
+
+    .board-wrap { position: relative; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
+      gap: clamp(6px, 1.5vw, 12px);
+      width: min(100%, 740px);
+      margin: 0 auto;
+      perspective: 900px;
+    }
+    .card {
+      aspect-ratio: 1 / 1;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      border-radius: clamp(10px, 2vw, 20px);
+      background: transparent;
+      cursor: pointer;
+      perspective: 700px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-inner {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      transform-style: preserve-3d;
+      transition: transform .42s cubic-bezier(.2, .75, .25, 1);
+    }
+    .card.is-face-up .card-inner, .card.is-matched .card-inner { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border: 3px solid #fff;
+      border-radius: inherit;
+      box-shadow: 0 5px 12px #25344d18;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      color: #d94f70;
+      background: linear-gradient(145deg, #ffe2ea, #e6f4ff);
+      font-size: clamp(1.3rem, 5vw, 2.4rem);
+      font-weight: 900;
+    }
+    .card-front {
+      background: #fffefa;
+      font-size: clamp(1.35rem, 6vw, 3.2rem);
+      transform: rotateY(180deg);
+    }
+    .card.is-matched .card-face { border-color: #9cddc3; background: var(--mint); }
+    .card:disabled { cursor: default; }
+
+    .status {
+      min-height: 28px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+    }
+    .status[data-state="error"] { color: #a33245; }
+
+    .overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: #18243a88;
+    }
+    .overlay[hidden] { display: none; }
+    .dialog {
+      width: min(100%, 440px);
+      padding: 24px;
+      border: 3px solid #fff;
+      border-radius: 24px;
+      background: #fffefa;
+      box-shadow: 0 20px 60px #17283e55;
+      text-align: center;
+    }
+    .dialog h2 { margin: 0 0 8px; }
+    .dialog p { color: var(--muted); line-height: 1.5; }
+    .dialog .button { margin: 5px; }
+    .quick-dialog { width: min(100%, 390px); }
+    .quick-ad {
+      display: grid;
+      min-height: 250px;
+      place-items: center;
+      width: 300px;
+      max-width: 100%;
+      margin: 14px auto;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #f6f7fa;
+    }
+    .quick-ad iframe { max-width: 100%; }
+    .countdown { margin: 8px 0 0 !important; color: var(--pink-dark) !important; font-size: 1.2rem; font-weight: 900; }
+
+    @media (max-width: 520px) {
+      .page { padding-right: 10px; padding-left: 10px; }
+      .topbar { gap: 7px; }
+      .topbar .button { min-height: 38px; padding: 8px 10px; font-size: .82rem; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .level-list { gap: 6px; }
+      .selector-button { padding: 8px 5px; font-size: .82rem; }
+      .board { gap: 5px; }
+      .card-face { border-width: 2px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ad-slot" aria-label="Anuncio superior">
+    <script>
+      atOptions = {
+        'key' : '29653de7321d734444e528747f8dc217',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/29653de7321d734444e528747f8dc217"></script>
+  </div>
+
+  <main class="page">
+    <nav class="topbar" aria-label="Navegación y herramientas">
+      <a class="button" href="index.html">← Juegos divertidos Isa ♥</a>
+      <button class="button quick" id="peek-button" type="button">Vistazo rápido 👀</button>
+    </nav>
+
+    <h1 class="title">Memoria de parejas</h1>
+    <p class="subtitle">Elige una temática y una dificultad para jugar 🎮</p>
+
+    <section class="panel" aria-label="Juego de memoria">
+      <div class="selector-group">
+        <h2 id="category-label">Temática</h2>
+        <div class="category-list" id="category-list" role="group" aria-labelledby="category-label"></div>
+      </div>
+      <div class="selector-group">
+        <h2 id="difficulty-label">Dificultad</h2>
+        <div class="level-list" id="level-list" role="group" aria-labelledby="difficulty-label"></div>
+      </div>
+      <div class="level-head">
+        <h2 id="level-title">Nivel 1 · Fácil · 4×3</h2>
+      </div>
+
+      <div class="stats" aria-label="Estadísticas">
+        <div class="stat"><span>Parejas</span><strong id="pairs-count">0 / 6</strong></div>
+        <div class="stat"><span>Movimientos</span><strong id="moves-count">0</strong></div>
+        <div class="stat"><span>Tiempo</span><strong id="time-count">00:00</strong></div>
+        <div class="stat record-stat"><span>🏆 Récord:</span><strong id="record-display">Sin récord aún</strong></div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board" id="board" role="group" aria-label="Tablero de cartas"></div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <div class="ad-slot" aria-label="Anuncio inferior">
+    <script>
+      atOptions = {
+        'key' : 'a0a6e686446d8f222209fb99e6e2c75c',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/a0a6e686446d8f222209fb99e6e2c75c"></script>
+  </div>
+
+  <div class="overlay" id="peek-modal" role="dialog" aria-modal="true" aria-labelledby="peek-title" hidden>
+    <section class="dialog quick-dialog">
+      <h2 id="peek-title">Vistazo rápido 👀</h2>
+      <div class="quick-ad" aria-label="Anuncio 300 por 250">
+        <script>
+          atOptions = {
+            'key' : 'ef174968c84693e34b113ad35cf10afd',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org"></script>
+      </div>
+      <p class="countdown" id="peek-countdown" aria-live="polite">El vistazo comienza en 5 segundos</p>
+    </section>
+  </div>
+
+  <div class="overlay" id="win-modal" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
+    <section class="dialog">
+      <h2 id="win-title">¡Nivel completado! 🎉</h2>
+      <p id="win-message">¡Encontraste todas las parejas!</p>
+      <p class="record-badge" id="new-record-badge" hidden>🎉 ¡Nuevo récord personal! 🏆</p>
+      <button class="button" id="next-level" type="button">Siguiente nivel</button>
+      <a class="button" href="index.html">Volver a Juegos divertidos Isa ♥</a>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const categories = [
+        {
+          name: "Frutas y Comida",
+          icon: "🍓",
+          emojis: ["🍎", "🍌", "🍇", "🍓", "🍉", "🍒", "🍍", "🥝", "🍑", "🍐", "🍊", "🥭", "🫐", "🍋", "🍈"]
+        },
+        {
+          name: "Animales",
+          icon: "🐶",
+          emojis: ["🦊", "🐻", "🐿️", "🦔", "🦉", "🦝", "🐺", "🦌", "🐗", "🐇", "🦫", "🦦", "🐸", "🦇", "🐾"]
+        },
+        {
+          name: "Caras y Emojis",
+          icon: "😂",
+          emojis: ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🙂", "😉", "😊", "😍", "🥰", "😎", "🤩", "🥳"]
+        },
+        {
+          name: "Naturaleza y Espacio",
+          icon: "🌸",
+          emojis: ["🌷", "🌹", "🌻", "🌼", "🌸", "🌱", "🌿", "🍀", "🌵", "🌙", "⭐", "🌟", "🪐", "🚀", "☄️"]
+        },
+        {
+          name: "Deportes y Objetos",
+          icon: "⚽",
+          emojis: ["⚽", "🏀", "🏈", "⚾", "🥎", "🏐", "🏉", "🎾", "🏒", "🏑", "🥅", "🏆", "⌚", "📱", "💻"]
+        }
+      ];
+      const levels = [
+        { name: "Fácil", rows: 3, columns: 4, pairs: 6 },
+        { name: "Medio", rows: 4, columns: 4, pairs: 8 },
+        { name: "Difícil", rows: 4, columns: 5, pairs: 10 },
+        { name: "Experto", rows: 5, columns: 6, pairs: 15 }
+      ];
+
+      const board = document.getElementById("board");
+      const categoryList = document.getElementById("category-list");
+      const levelList = document.getElementById("level-list");
+      const levelTitle = document.getElementById("level-title");
+      const pairsCount = document.getElementById("pairs-count");
+      const movesCount = document.getElementById("moves-count");
+      const timeCount = document.getElementById("time-count");
+      const recordDisplay = document.getElementById("record-display");
+      const status = document.getElementById("status");
+      const peekButton = document.getElementById("peek-button");
+      const peekModal = document.getElementById("peek-modal");
+      const peekCountdown = document.getElementById("peek-countdown");
+      const winModal = document.getElementById("win-modal");
+      const nextLevelButton = document.getElementById("next-level");
+      const newRecordBadge = document.getElementById("new-record-badge");
+      const RECORDS_STORAGE_KEY = "isa-memory-personal-records-v1";
+
+      let level = 1;
+      let selectedCategory = categories[0];
+      let cards = [];
+      let openCards = [];
+      let matchedPairs = 0;
+      let moves = 0;
+      let seconds = 0;
+      let timerId = null;
+      let mismatchTimeout = null;
+      let peekInterval = null;
+      let peekTimeout = null;
+      let peekLocked = false;
+      let gameWon = false;
+      let personalRecords = {};
+
+      function formatTime(value) {
+        return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+      }
+
+      function readPersonalRecords() {
+        try {
+          const saved = localStorage.getItem(RECORDS_STORAGE_KEY);
+          if (!saved) return {};
+          const parsed = JSON.parse(saved);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            throw new Error("Los récords guardados no tienen un formato válido.");
+          }
+          const records = {};
+          levels.forEach((_, index) => {
+            const record = parsed[index + 1];
+            if (record === undefined) return;
+            if (!record || !Number.isInteger(record.bestTimeSeconds) || record.bestTimeSeconds < 0 ||
+                !Number.isInteger(record.leastMoves) || record.leastMoves < 0) {
+              throw new Error(`El récord del nivel ${index + 1} no es válido.`);
+            }
+            records[index + 1] = {
+              bestTimeSeconds: record.bestTimeSeconds,
+              leastMoves: record.leastMoves
+            };
+          });
+          return records;
+        } catch (error) {
+          console.error("No se pudieron leer los récords de Memoria.", error);
+          status.dataset.state = "error";
+          status.textContent = "No se pudieron cargar los récords guardados.";
+          return {};
+        }
+      }
+
+      function savePersonalRecords() {
+        try {
+          localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(personalRecords));
+        } catch (error) {
+          console.error("No se pudieron guardar los récords de Memoria.", error);
+          status.dataset.state = "error";
+          status.textContent = "No se pudo guardar el nuevo récord en este navegador.";
+        }
+      }
+
+      function updateRecordDisplay() {
+        const record = personalRecords[level];
+        recordDisplay.textContent = record
+          ? `${formatTime(record.bestTimeSeconds)} (${record.leastMoves} mov.)`
+          : "Sin récord aún";
+      }
+
+      function levelSettings(number) {
+        return levels[number - 1];
+      }
+
+      function shuffle(items) {
+        for (let index = items.length - 1; index > 0; index--) {
+          const otherIndex = Math.floor(Math.random() * (index + 1));
+          [items[index], items[otherIndex]] = [items[otherIndex], items[index]];
+        }
+        return items;
+      }
+
+      function renderCategoryList() {
+        categoryList.replaceChildren();
+        categories.forEach((category) => {
+          const button = document.createElement("button");
+          button.className = "selector-button category-button";
+          button.type = "button";
+          button.setAttribute("aria-pressed", String(category === selectedCategory));
+          button.disabled = peekLocked;
+          button.innerHTML = '<span class="category-icon" aria-hidden="true"></span><span></span>';
+          button.querySelector(".category-icon").textContent = category.icon;
+          button.lastElementChild.textContent = category.name;
+          button.addEventListener("click", () => {
+            if (peekLocked) return;
+            selectedCategory = category;
+            startLevel(level);
+          });
+          categoryList.append(button);
+        });
+      }
+
+      function renderLevelList() {
+        levelList.replaceChildren();
+        levels.forEach((settings, index) => {
+          const number = index + 1;
+          const button = document.createElement("button");
+          button.className = "selector-button level-button";
+          button.type = "button";
+          button.innerHTML = '<span class="level-name"></span><span class="level-details"></span>';
+          button.querySelector(".level-name").textContent = `Nivel ${number} · ${settings.name}`;
+          button.querySelector(".level-details").textContent = `${settings.columns}×${settings.rows} • ${settings.pairs} parejas`;
+          button.setAttribute("aria-label", `Nivel ${number}, ${settings.name}, ${settings.columns} por ${settings.rows}, ${settings.pairs} parejas`);
+          button.setAttribute("aria-pressed", String(number === level));
+          button.disabled = peekLocked;
+          button.addEventListener("click", () => startLevel(number));
+          levelList.append(button);
+        });
+      }
+
+      function renderSelectors() {
+        renderCategoryList();
+        renderLevelList();
+      }
+
+      function startLevel(number) {
+        if (peekLocked || number < 1 || number > levels.length) return;
+        stopTimer();
+        if (mismatchTimeout !== null) {
+          window.clearTimeout(mismatchTimeout);
+          mismatchTimeout = null;
+        }
+        level = number;
+        matchedPairs = 0;
+        moves = 0;
+        seconds = 0;
+        openCards = [];
+        gameWon = false;
+        winModal.hidden = true;
+        status.textContent = "";
+        status.removeAttribute("data-state");
+
+        const settings = levelSettings(level);
+        levelTitle.textContent = `Nivel ${level} · ${settings.name} · ${settings.columns}×${settings.rows}`;
+        newRecordBadge.hidden = true;
+        board.style.setProperty("--columns", String(settings.columns));
+        const selectedEmojis = selectedCategory.emojis.slice(0, settings.pairs);
+        const deck = shuffle([...selectedEmojis, ...selectedEmojis]);
+        cards = deck.map((emoji, index) => ({ emoji, index, matched: false, faceUp: false }));
+        renderCards();
+        updateStats();
+        updateRecordDisplay();
+        renderSelectors();
+        timerId = window.setInterval(() => {
+          seconds++;
+          updateStats();
+        }, 1000);
+      }
+
+      function renderCards() {
+        board.replaceChildren();
+        cards.forEach((card, index) => {
+          const button = document.createElement("button");
+          button.className = "card";
+          button.type = "button";
+          button.setAttribute("aria-label", `Carta ${index + 1}, boca abajo`);
+          button.innerHTML = '<span class="card-inner"><span class="card-face card-back" aria-hidden="true">?</span><span class="card-face card-front" aria-hidden="true"></span></span>';
+          button.querySelector(".card-front").textContent = card.emoji;
+          button.addEventListener("click", () => revealCard(index));
+          board.append(button);
+          card.element = button;
+        });
+      }
+
+      function revealCard(index) {
+        if (peekLocked || gameWon || openCards.length === 2) return;
+        const card = cards[index];
+        if (card.matched || card.faceUp) return;
+        card.faceUp = true;
+        card.element.classList.add("is-face-up");
+        card.element.setAttribute("aria-label", `Carta ${index + 1}, ${card.emoji}`);
+        openCards.push(card);
+
+        if (openCards.length === 2) {
+          moves++;
+          updateStats();
+          const [first, second] = openCards;
+          if (first.emoji === second.emoji) {
+            first.matched = true;
+            second.matched = true;
+            first.element.classList.add("is-matched");
+            second.element.classList.add("is-matched");
+            first.element.setAttribute("aria-label", `Carta ${first.index + 1}, pareja ${first.emoji}`);
+            second.element.setAttribute("aria-label", `Carta ${second.index + 1}, pareja ${second.emoji}`);
+            matchedPairs++;
+            openCards = [];
+            updateStats();
+            if (matchedPairs === levelSettings(level).pairs) finishLevel();
+          } else {
+            mismatchTimeout = window.setTimeout(() => {
+              [first, second].forEach((item) => {
+                item.faceUp = false;
+                item.element.classList.remove("is-face-up");
+                item.element.setAttribute("aria-label", `Carta ${item.index + 1}, boca abajo`);
+              });
+              openCards = [];
+              mismatchTimeout = null;
+            }, 850);
+          }
+        }
+      }
+
+      function updateStats() {
+        pairsCount.textContent = `${matchedPairs} / ${levelSettings(level).pairs}`;
+        movesCount.textContent = String(moves);
+        timeCount.textContent = formatTime(seconds);
+      }
+
+      function stopTimer() {
+        if (timerId !== null) {
+          window.clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function finishLevel() {
+        stopTimer();
+        gameWon = true;
+        status.textContent = "¡Todas las parejas encontradas!";
+        const previousRecord = personalRecords[level];
+        const newRecord = !previousRecord ||
+          seconds < previousRecord.bestTimeSeconds ||
+          moves < previousRecord.leastMoves;
+        personalRecords[level] = {
+          bestTimeSeconds: previousRecord
+            ? Math.min(seconds, previousRecord.bestTimeSeconds)
+            : seconds,
+          leastMoves: previousRecord
+            ? Math.min(moves, previousRecord.leastMoves)
+            : moves
+        };
+        savePersonalRecords();
+        updateRecordDisplay();
+        newRecordBadge.hidden = !newRecord;
+        nextLevelButton.hidden = level >= levels.length;
+        document.getElementById("win-message").textContent =
+          level === levels.length ? "¡Completaste las cuatro dificultades! Eres un campeón de la memoria." :
+          `Nivel ${level} completado en ${moves} movimientos y ${timeCount.textContent}.`;
+        winModal.hidden = false;
+        (nextLevelButton.hidden ? winModal.querySelector("a") : nextLevelButton).focus();
+      }
+
+      function showPeek() {
+        if (peekLocked || gameWon) return;
+        if (openCards.length > 0) {
+          status.textContent = "Termina primero el intento de pareja actual.";
+          return;
+        }
+        peekLocked = true;
+        let remaining = 5;
+        peekCountdown.textContent = `El vistazo comienza en ${remaining} segundos`;
+        peekModal.hidden = false;
+        peekModal.querySelector(".dialog").focus();
+        peekInterval = window.setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            peekCountdown.textContent = `El vistazo comienza en ${remaining} segundos`;
+            return;
+          }
+          window.clearInterval(peekInterval);
+          peekInterval = null;
+          peekModal.hidden = true;
+          cards.forEach((card) => {
+            card.faceUp = true;
+            card.element.classList.add("is-face-up");
+            card.element.setAttribute("aria-label", `Carta ${card.index + 1}, ${card.emoji}`);
+          });
+          status.textContent = "¡Memoriza las cartas! Se ocultarán en 3 segundos.";
+          peekTimeout = window.setTimeout(() => {
+            cards.forEach((card) => {
+              if (!card.matched) {
+                card.faceUp = false;
+                card.element.classList.remove("is-face-up");
+                card.element.setAttribute("aria-label", `Carta ${card.index + 1}, boca abajo`);
+              }
+            });
+            peekLocked = false;
+            status.textContent = "";
+            renderSelectors();
+          }, 3000);
+        }, 1000);
+      }
+
+      peekButton.addEventListener("click", showPeek);
+      nextLevelButton.addEventListener("click", () => {
+        if (level < levels.length) startLevel(level + 1);
+      });
+
+      startLevel(1);
+      personalRecords = readPersonalRecords();
+      updateRecordDisplay();
+    })();
+  </script>
+</body>
+</html>

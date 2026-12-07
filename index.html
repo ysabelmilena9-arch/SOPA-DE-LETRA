@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
   <meta name="google-site-verification" content="3tcVFT-Sd4pem1lohUEskypHstR84kP0nRteicOT3w0">
   <meta name="theme-color" content="#fff8ef">
-  <title>Sopa de letras Isa</title>
+  <title>Juegos divertidos Isa ♥</title>
   <style>
     :root {
       color-scheme: light;
@@ -70,7 +70,7 @@
     .cover-heart {
       display: block;
       margin-bottom: 12px;
-      color: var(--pink);
+      color: #ed3f5e;
       font-size: 58px;
       line-height: 1;
     }
@@ -82,7 +82,8 @@
       letter-spacing: -.055em;
     }
 
-    .cover h1 span { color: var(--pink-dark); }
+    .cover h1 .name { color: var(--pink-dark); }
+    .cover h1 .title-heart { color: #ed3f5e; }
 
     .cover p {
       margin: 20px auto 28px;
@@ -115,7 +116,6 @@
     .button:active { transform: translateY(3px); box-shadow: 0 2px 0 #d64765; }
     .button.secondary { color: var(--ink); background: #edf4fa; box-shadow: 0 4px 0 #d8e2eb; }
     .button.secondary:hover { background: #e2edf6; }
-
     .game {
       width: min(1800px, 100%);
       margin: 0 auto;
@@ -123,6 +123,72 @@
     }
 
     .game[hidden] { display: none; }
+
+    .game-menu {
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .game-menu[hidden] { display: none !important; }
+
+    .menu-card {
+      width: min(100%, 760px);
+      padding: clamp(28px, 6vw, 58px);
+      border: 3px solid #fff;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, .9);
+      box-shadow: 0 22px 70px #d5aeb247;
+    }
+
+    .menu-card h1 {
+      margin: 0 0 28px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      letter-spacing: -.04em;
+    }
+
+    .menu-card h1 span { color: #ed3f5e; }
+
+    .game-choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .game-choice {
+      display: flex;
+      min-height: 150px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      border: 2px solid #fff;
+      border-radius: 24px;
+      color: var(--ink);
+      background: #eaf5ff;
+      box-shadow: 0 7px 0 #cddfeb;
+      cursor: pointer;
+      font-size: clamp(1.05rem, 2.8vw, 1.35rem);
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .16s, filter .16s;
+    }
+
+    .game-choice:hover { filter: brightness(.98); transform: translateY(-2px); }
+    .game-choice:active { transform: translateY(3px); }
+    .game-choice.memory-choice { background: #ffe8ee; box-shadow: 0 7px 0 #f0c4d0; }
+    .game-choice .choice-icon { font-size: 2.6rem; line-height: 1; }
+
+    .game-menu .storage-warning {
+      margin: 18px 0 0;
+      color: #a33245;
+      font-size: .95rem;
+      font-weight: 700;
+    }
 
     .topbar {
       display: flex;
@@ -141,6 +207,7 @@
       font-family: Georgia, "Times New Roman", serif;
     }
 
+    .brand .name { color: var(--pink-dark); }
     .brand .heart { color: #ed3f5e; }
 
     .actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -415,6 +482,20 @@
       text-align: center;
     }
 
+    .record-summary {
+      margin: 10px 0 16px;
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .completion-time {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
     .print-sheets { display: none; }
 
     .completion-overlay[hidden], .hint-overlay[hidden], .confetti-layer[hidden] {
@@ -526,6 +607,9 @@
     }
 
     @media (max-width: 500px) {
+      .game-menu { padding: 16px; }
+      .game-choices { grid-template-columns: 1fr; }
+      .game-choice { min-height: 120px; }
       .actions { justify-content: center; }
       .actions .button { min-height: 40px; padding: 9px 12px; font-size: .86rem; }
       .board-card { max-width: 100%; }
@@ -648,7 +732,7 @@
       .print-sheet .cell { box-shadow: none !important; }
       .print-sheet .word-source { display: none !important; }
       .print-sheet .message, .print-sheet .actions { display: none !important; }
-      .completion-overlay, .confetti-layer, .game .actions, .game .message { display: none !important; }
+      .completion-overlay, .confetti-layer, .game .actions, .game .message, .record-summary { display: none !important; }
       .game {
         width: 100%;
         max-width: none;
@@ -663,9 +747,7 @@
     <div class="cover-content">
       <div class="cover-card">
         <span class="cover-heart" aria-hidden="true">♥</span>
-        <h1 id="cover-title">Sopa de letras <span>Isa</span></h1>
-        <p>¡50 hojas con 70 palabras en cada una! Encuéntralas en horizontal, vertical y diagonal.</p>
-        <p class="storage-warning" id="startup-message" role="status" hidden></p>
+        <h1 id="cover-title">Juegos divertidos <span class="name">Isa</span> <span class="title-heart" aria-hidden="true">♥</span></h1>
         <button class="button" id="start-button" type="button">¡Empezar a jugar!</button>
       </div>
       <div class="ad-slot cover-ad">
@@ -683,9 +765,26 @@
     </div>
   </section>
 
+  <section class="game-menu" id="game-menu" aria-labelledby="game-menu-title" hidden>
+    <div class="menu-card">
+      <h1 id="game-menu-title">Elige tu juego <span aria-hidden="true">♥</span></h1>
+      <div class="game-choices">
+        <button class="game-choice" id="sopa-menu-button" type="button">
+          <span class="choice-icon" aria-hidden="true">🧩</span>
+          <span>Sopa de Letras</span>
+        </button>
+        <a class="game-choice memory-choice" href="Memoria.html">
+          <span class="choice-icon" aria-hidden="true">🎮</span>
+          <span>Memoria de Parejas</span>
+        </a>
+      </div>
+      <p class="storage-warning" id="startup-message" role="status" hidden></p>
+    </div>
+  </section>
+
   <main class="game" id="game" hidden>
     <header class="topbar">
-      <h1 class="brand">Sopa de letras Isa <span class="heart" aria-label="corazón rojo">♥</span></h1>
+      <h1 class="brand">Juegos divertidos <span class="name">Isa</span> <span class="heart" aria-label="corazón rojo">♥</span></h1>
       <div class="actions">
         <button class="button secondary" id="previous-button" type="button">Hoja anterior</button>
         <button class="button secondary" id="next-button" type="button">Hoja siguiente</button>
@@ -703,6 +802,8 @@
       </div>
       <div class="progress" id="progress" aria-live="polite">0 de 70 encontradas</div>
     </section>
+
+    <p class="record-summary" id="record-summary" aria-live="polite">🏆 Mejor tiempo: --:-- • Hojas completadas: 0 / 50</p>
 
     <div class="layout">
       <section class="board-card" aria-label="Tablero de letras">
@@ -729,8 +830,7 @@
       <script data-cfasync="false" src="https://bauval.org/22/a0a6e686446d8f222209fb99e6e2c75c"></script>
     </div>
     <section class="feedback-card" aria-labelledby="feedback-title">
-      <form name="opiniones-sopa" method="POST" netlify>
-        <input type="hidden" name="form-name" value="opiniones-sopa" />
+      <form name="opiniones-sopa" method="POST" action="https://formspree.io/f/mzegzpnk">
         <input type="hidden" id="feedback-rating" name="estrellas" value="">
         <h2 id="feedback-title">¿Qué te pareció el juego?</h2>
         <fieldset class="feedback-stars">
@@ -778,7 +878,8 @@
     <section class="completion-card">
       <p class="celebration-icon" aria-hidden="true">🎉</p>
       <h2 id="completion-title">¡Felicidades! Completaste la Hoja 1</h2>
-      <p class="record-medal" id="record-medal" hidden>¡Récord superado! 🏆</p>
+      <p class="completion-time" id="completion-time">Tiempo en esta hoja: 00:00</p>
+      <p class="record-medal" id="record-medal" hidden>🎉 ¡Nuevo récord personal! 🏆</p>
       <div class="completion-actions">
         <button class="button" id="completion-next-button" type="button">Siguiente hoja</button>
         <button class="button secondary" id="completion-close-button" type="button">Seguir jugando</button>
@@ -815,9 +916,11 @@
       ];
       const boardEl = document.getElementById("board");
       const cover = document.getElementById("cover");
+      const gameMenu = document.getElementById("game-menu");
       const game = document.getElementById("game");
       const message = document.getElementById("message");
       const progress = document.getElementById("progress");
+      const recordSummary = document.getElementById("record-summary");
       const pageTitle = document.getElementById("page-title");
       const printSheets = document.getElementById("print-sheets");
       const previousButton = document.getElementById("previous-button");
@@ -834,6 +937,7 @@
       const ratingStars = [...feedbackForm.querySelectorAll(".rating-star")];
       const completionOverlay = document.getElementById("completion-overlay");
       const completionTitle = document.getElementById("completion-title");
+      const completionTime = document.getElementById("completion-time");
       const recordMedal = document.getElementById("record-medal");
       const completionNextButton = document.getElementById("completion-next-button");
       const completionCloseButton = document.getElementById("completion-close-button");
@@ -854,6 +958,24 @@
       let sheetTimes = Array(totalPages).fill(0);
       let completedSheets = 0;
       let completionModalOpen = false;
+      let completionNewRecord = false;
+      let bestSheetTimeSeconds = null;
+
+      function formatElapsedTime(seconds) {
+        return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+      }
+
+      function updateRecordSummary() {
+        const bestTime = bestSheetTimeSeconds === null
+          ? "--:--"
+          : formatElapsedTime(bestSheetTimeSeconds);
+        recordSummary.textContent =
+          `🏆 Mejor tiempo: ${bestTime} • Hojas completadas: ${completedSheets} / ${totalPages}`;
+      }
+
+      function isValidElapsedTime(seconds) {
+        return Number.isInteger(seconds) && seconds >= 0;
+      }
 
       function randomLetter() {
         return "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"[Math.floor(Math.random() * 27)];
@@ -884,10 +1006,11 @@
         try {
           window.localStorage.setItem(metricsStorageKey, JSON.stringify({
             sheetTimes,
-            completedSheets
+            completedSheets,
+            bestSheetTimeSeconds
           }));
         } catch (error) {
-          console.error("No se pudo guardar el tiempo y la racha de la sopa.", error);
+          console.error("No se pudo guardar el tiempo, el récord y la racha de la sopa.", error);
           message.textContent = "No se pudo guardar el tiempo en este navegador.";
         }
       }
@@ -901,6 +1024,8 @@
           completionModalOpen,
           sheetTimes,
           completedSheets,
+          completionNewRecord,
+          bestSheetTimeSeconds,
           puzzles: puzzles.map((puzzle) => ({
             words: puzzle.words,
             letters: puzzle.letters,
@@ -1012,6 +1137,9 @@
           state.currentPage >= 0 && state.currentPage < totalPages &&
           typeof state.completionModalOpen === "boolean" &&
           Array.isArray(state.puzzles) && state.puzzles.length === totalPages &&
+          (state.completionNewRecord === undefined || typeof state.completionNewRecord === "boolean") &&
+          (state.bestSheetTimeSeconds === undefined || state.bestSheetTimeSeconds === null ||
+            isValidElapsedTime(state.bestSheetTimeSeconds)) &&
           (state.version === 1 ||
             (areValidSheetTimes(state.sheetTimes) &&
              Number.isInteger(state.completedSheets) &&
@@ -1047,6 +1175,10 @@
         puzzles = restoredPuzzles;
         currentPage = state.currentPage;
         completionModalOpen = state.completionModalOpen;
+        completionNewRecord = state.completionNewRecord === true;
+        bestSheetTimeSeconds = isValidElapsedTime(state.bestSheetTimeSeconds)
+          ? state.bestSheetTimeSeconds
+          : null;
         completedSheets = restoredPuzzles.filter(
           (puzzle) => puzzle.found.size === wordsPerPage
         ).length;
@@ -1056,17 +1188,26 @@
           const savedMetrics = window.localStorage.getItem(metricsStorageKey);
           if (savedMetrics) {
             const metrics = JSON.parse(savedMetrics);
+            const metricsBestTimeIsValid = metrics.bestSheetTimeSeconds === undefined ||
+              metrics.bestSheetTimeSeconds === null ||
+              isValidElapsedTime(metrics.bestSheetTimeSeconds);
             if (areValidSheetTimes(metrics.sheetTimes) &&
-                metrics.completedSheets === completedSheets) {
+                metrics.completedSheets === completedSheets &&
+                metricsBestTimeIsValid) {
               sheetTimes = metrics.sheetTimes;
+              if (metrics.bestSheetTimeSeconds !== undefined &&
+                  metrics.bestSheetTimeSeconds !== null) {
+                bestSheetTimeSeconds = metrics.bestSheetTimeSeconds;
+              }
             } else {
-              throw new Error("Los datos guardados de tiempo o racha no son válidos.");
+              throw new Error("Los datos guardados de tiempo, récord o racha no son válidos.");
             }
           }
         } catch (error) {
           console.error("No se pudieron restaurar el tiempo y la racha guardados.", error);
           window.localStorage.removeItem(metricsStorageKey);
         }
+        updateRecordSummary();
         return true;
       }
 
@@ -1270,7 +1411,6 @@
 
       function startNewGame() {
         stopTimer();
-        const startedAt = Date.now();
         const sheets = Array.from({ length: totalPages }, (_, index) =>
           getWordsForSheet(index + 1)
         );
@@ -1279,6 +1419,8 @@
         sheetTimes = Array(totalPages).fill(0);
         completedSheets = 0;
         completionModalOpen = false;
+        completionNewRecord = false;
+        updateRecordSummary();
         completionOverlay.hidden = true;
         confettiLayer.hidden = true;
         confettiLayer.replaceChildren();
@@ -1287,7 +1429,7 @@
           confettiTimer = null;
         }
         renderPage();
-        startTimer(startedAt);
+        startTimer();
       }
 
       function updateProgress() {
@@ -1415,7 +1557,8 @@
         completionNextButton.textContent = currentPage === totalPages - 1
           ? "Volver al inicio"
           : "Siguiente hoja";
-        recordMedal.hidden = sheetTimes[currentPage] >= 600;
+        completionTime.textContent = `Tiempo en esta hoja: ${formatElapsedTime(sheetTimes[currentPage])}`;
+        recordMedal.hidden = !completionNewRecord;
         completionOverlay.hidden = false;
       }
 
@@ -1504,6 +1647,11 @@
               (puzzle) => puzzle.found.size === wordsPerPage
             ).length;
             stopTimer();
+            const elapsedTime = sheetTimes[currentPage];
+            completionNewRecord = bestSheetTimeSeconds === null ||
+              elapsedTime < bestSheetTimeSeconds;
+            if (completionNewRecord) bestSheetTimeSeconds = elapsedTime;
+            updateRecordSummary();
             message.textContent = `¡Excelente! Encontraste las ${wordsPerPage} palabras.`;
             completionModalOpen = true;
             showCompletionDialog();
@@ -1555,9 +1703,15 @@
       }
 
       document.getElementById("start-button").addEventListener("click", () => {
+        cover.hidden = true;
+        gameMenu.hidden = false;
+        document.getElementById("sopa-menu-button").focus();
+      });
+
+      document.getElementById("sopa-menu-button").addEventListener("click", () => {
         if (puzzles.length === 0) startNewGame();
         else renderPage();
-        cover.hidden = true;
+        gameMenu.hidden = true;
         game.hidden = false;
         if (completionModalOpen) launchConfetti();
         startTimer();
@@ -1569,16 +1723,18 @@
         stopTimer();
         saveProgress();
         game.hidden = true;
-        cover.hidden = false;
+        gameMenu.hidden = false;
         clickStartCell = null;
         pointerStart = null;
         window.location.hash = "";
         window.scrollTo({ top: 0, behavior: "smooth" });
+        document.getElementById("sopa-menu-button").focus();
       });
 
       hintButton.addEventListener("click", showHint);
       completionNextButton.addEventListener("click", () => {
         completionModalOpen = false;
+        completionNewRecord = false;
         completionOverlay.hidden = true;
         if (currentPage === totalPages - 1) {
           homeButton.click();
@@ -1591,6 +1747,7 @@
       });
       completionCloseButton.addEventListener("click", () => {
         completionModalOpen = false;
+        completionNewRecord = false;
         completionOverlay.hidden = true;
         saveProgress();
       });
@@ -1648,13 +1805,13 @@
 
         feedbackSubmit.disabled = true;
         try {
-          const response = await fetch("/", {
+          const response = await fetch(feedbackForm.action, {
             method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams(new FormData(feedbackForm)).toString()
+            body: new FormData(feedbackForm),
+            headers: { "Accept": "application/json" }
           });
           if (!response.ok) {
-            throw new Error(`Netlify respondió con el estado ${response.status}.`);
+            throw new Error(`Formspree respondió con el estado ${response.status}.`);
           }
           feedbackForm.reset();
           feedbackRating.value = "";
