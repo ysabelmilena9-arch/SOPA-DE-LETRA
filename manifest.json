@@ -1,0 +1,20 @@
+{
+  "id": "./index.html",
+  "name": "Juegos divertidos Isa ♥",
+  "short_name": "Juegos Isa",
+  "description": "Juegos pastel para divertirte con Isa.",
+  "start_url": "./index.html?menu=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fff8ef",
+  "theme_color": "#fdf2f8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

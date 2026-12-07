@@ -4,7 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
   <meta name="google-site-verification" content="3tcVFT-Sd4pem1lohUEskypHstR84kP0nRteicOT3w0">
-  <meta name="theme-color" content="#fff8ef">
+  <meta name="theme-color" content="#fdf2f8">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch((error) => {
+        console.error('No se pudo registrar el modo sin conexión.', error);
+      });
+    }
+  </script>
   <title>Juegos divertidos Isa ♥</title>
   <style>
     :root {
