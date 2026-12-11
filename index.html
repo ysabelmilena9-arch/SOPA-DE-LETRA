@@ -645,56 +645,45 @@
     }
 
     @media print {
-      @page { size: auto; margin: 0.6cm; }
+      @page { size: A4 portrait; margin: 0.5cm; }
       body { min-width: 0; background: #ffffff; }
       .cover, .game { display: none !important; }
       .ad-slot, .hint-overlay { display: none !important; }
       .feedback-card { display: none !important; }
-      .cell.hinted {
-        border: 1.5px solid #000000 !important;
-        background: #ffffff !important;
-        box-shadow: none !important;
+      .print-sheets {
+        display: block;
+        counter-reset: print-sheet;
       }
-      .print-sheets { display: block; }
       .print-sheet {
         display: grid;
         grid-template-rows: auto minmax(0, 1fr);
-        height: 10.4in;
+        height: 28.7cm;
         page-break-after: always;
         break-after: page;
         overflow: hidden;
         background: #ffffff;
+        counter-increment: print-sheet;
       }
       .print-sheet:last-child {
         page-break-after: auto;
         break-after: auto;
       }
       .print-topbar {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0;
+        display: block;
         margin: 0;
-        text-align: center;
+        text-align: right;
       }
-      .print-topbar h1 {
-        margin: 0 0 6px;
-        color: #000000 !important;
-        font-family: Georgia, "Times New Roman", serif;
-        font-size: 18pt;
-        letter-spacing: .025em;
-      }
-      .print-topbar h1 span {
-        color: #000000 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      .print-topbar h1 { display: none !important; }
       .print-topbar p {
-        margin: 0 0 14px;
-        color: #000000 !important;
-        font-size: 9pt;
-        font-weight: 800;
+        margin: 0 0 2px;
+        color: #000000;
+        font-size: 0;
+        font-weight: bold;
+        text-align: right;
+      }
+      .print-topbar p::before {
+        content: counter(print-sheet);
+        font-size: 11pt;
       }
       .print-sheet .layout {
         display: flex;
@@ -704,63 +693,69 @@
         width: 100%;
       }
       .print-sheet .board-card, .print-sheet .word-card {
-        border: 1.5px solid #000000 !important;
+        border: 0 !important;
         border-radius: 0;
-        box-shadow: none;
+        box-shadow: none !important;
         background: #ffffff !important;
       }
       .print-sheet .board-card {
         width: 100%;
-        max-width: 19cm;
+        max-width: none;
         flex: 0 0 auto;
-        overflow: visible;
+        overflow: hidden;
         padding: 0;
       }
       .print-sheet .board {
         grid-template-columns: repeat(34, minmax(0, 1fr));
-        grid-template-rows: repeat(34, minmax(0, 0.6cm));
+        grid-template-rows: repeat(34, minmax(0, 1fr));
         gap: 0;
         min-width: 0;
         width: 100%;
-        max-width: 19cm;
+        max-width: none;
+        aspect-ratio: 1;
+        border: 2px solid #000000 !important;
+        border-collapse: collapse;
       }
       .print-sheet .cell {
-        aspect-ratio: auto;
+        aspect-ratio: 1;
         min-width: 0;
         min-height: 0;
-        border: 1.5px solid #000000 !important;
+        border: 1px solid #000000 !important;
         border-radius: 0;
         color: #000000 !important;
         background: #ffffff !important;
-        font-size: 13pt;
-        font-weight: bold;
-        line-height: 1;
+        font-size: 13pt !important;
+        font-weight: 700 !important;
+        line-height: 1.35 !important;
         print-color-adjust: exact;
       }
       .print-sheet .word-card {
         width: 100%;
         max-width: 100%;
         flex: 0 0 auto;
-        margin-top: 8px;
+        margin-top: 6px;
         padding: 0;
         border: 0 !important;
       }
-      .print-sheet .word-card h3 {
-        margin: 0 0 4px;
-        color: #000000 !important;
-        font-size: 10pt;
-        text-align: center;
-      }
+      .print-sheet .word-card h3 { display: none !important; }
       .print-sheet p.word-list {
         display: block;
         margin: 0;
-        color: #000000 !important;
+        color: #000000;
         font-size: 8.5pt;
-        font-weight: bold;
-        line-height: 1.2;
+        font-weight: 600;
+        line-height: 1.25;
         text-align: justify;
         text-transform: uppercase;
-        word-spacing: 2px;
+      }
+      .print-sheet .cell.hinted,
+      .print-sheet .cell.is-found,
+      .print-sheet .cell.is-selecting,
+      .print-sheet .cell.is-click-start {
+        border: 1px solid #000000 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        color: #000000 !important;
       }
       .print-sheet .print-topbar,
       .print-sheet .board-card,
