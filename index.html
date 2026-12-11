@@ -680,7 +680,6 @@
         margin: 0 !important;
         box-shadow: none !important;
         border: none !important;
-        counter-reset: print-sheet;
       }
       .print-sheet {
         display: grid !important;
@@ -696,7 +695,6 @@
         break-after: page;
         overflow: hidden;
         background: #ffffff;
-        counter-increment: print-sheet;
       }
       .print-sheet:last-child {
         page-break-after: auto;
@@ -712,17 +710,8 @@
         display: block !important;
         margin: 0 0 2px !important;
         color: #000000 !important;
-        font-size: 0 !important;
-        font-weight: bold;
-        text-align: right;
-      }
-      .print-topbar p::before {
-        content: counter(print-sheet);
-        display: block;
-        margin-bottom: 2px;
-        color: #000000 !important;
-        font-size: 11pt;
-        font-weight: bold;
+        font-size: 11pt !important;
+        font-weight: bold !important;
         text-align: right;
       }
       .print-sheet .layout {
@@ -1494,15 +1483,9 @@
 
           const header = document.createElement("header");
           header.className = "print-topbar";
-          const brand = document.createElement("h1");
-          brand.append(document.createTextNode("Sopa de letras Isa "));
-          const heart = document.createElement("span");
-          heart.setAttribute("aria-label", "corazón rojo");
-          heart.textContent = "♥";
-          brand.appendChild(heart);
           const page = document.createElement("p");
-          page.textContent = `Hoja ${index + 1} de ${puzzles.length} · ${wordsPerPage} palabras`;
-          header.append(brand, page);
+          page.textContent = String(index + 1);
+          header.appendChild(page);
 
           const layout = document.createElement("div");
           layout.className = "layout";
@@ -1516,12 +1499,10 @@
 
           const wordCard = document.createElement("aside");
           wordCard.className = "word-card";
-          const title = document.createElement("h3");
-          title.textContent = "Palabras por encontrar";
           const list = document.createElement("p");
           list.className = "word-list";
           list.textContent = printPuzzle.words.join(", ");
-          wordCard.append(title, list);
+          wordCard.appendChild(list);
           layout.append(boardCard, wordCard);
           sheet.append(header, layout);
           fragment.appendChild(sheet);
