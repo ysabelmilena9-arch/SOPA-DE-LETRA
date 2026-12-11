@@ -646,18 +646,52 @@
 
     @media print {
       @page { size: A4 portrait; margin: 0.5cm; }
-      body { min-width: 0; background: #ffffff; }
-      .cover, .game { display: none !important; }
-      .ad-slot, .hint-overlay { display: none !important; }
-      .feedback-card { display: none !important; }
+      body {
+        min-width: 0;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .cover,
+      .game-menu,
+      .game,
+      .ad-slot,
+      #feedback-section,
+      .feedback-card,
+      form,
+      .hint-overlay,
+      .completion-overlay,
+      .confetti-layer,
+      .record-summary,
+      .game-heading,
+      .actions,
+      .controls,
+      button,
+      header:not(.print-topbar),
+      h1,
+      h2 {
+        display: none !important;
+      }
       .print-sheets {
-        display: block;
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
         counter-reset: print-sheet;
       }
       .print-sheet {
-        display: grid;
+        display: grid !important;
         grid-template-rows: auto minmax(0, 1fr);
         height: 28.7cm;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
         page-break-after: always;
         break-after: page;
         overflow: hidden;
@@ -669,52 +703,63 @@
         break-after: auto;
       }
       .print-topbar {
-        display: block;
-        margin: 0;
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
         text-align: right;
       }
-      .print-topbar h1 { display: none !important; }
       .print-topbar p {
-        margin: 0 0 2px;
-        color: #000000;
-        font-size: 0;
+        display: block !important;
+        margin: 0 0 2px !important;
+        color: #000000 !important;
+        font-size: 0 !important;
         font-weight: bold;
         text-align: right;
       }
       .print-topbar p::before {
         content: counter(print-sheet);
+        display: block;
+        margin-bottom: 2px;
+        color: #000000 !important;
         font-size: 11pt;
+        font-weight: bold;
+        text-align: right;
       }
       .print-sheet .layout {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 0;
-        width: 100%;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
-      .print-sheet .board-card, .print-sheet .word-card {
+      .print-sheet .board-card,
+      .print-sheet .word-card {
         border: 0 !important;
         border-radius: 0;
         box-shadow: none !important;
         background: #ffffff !important;
       }
       .print-sheet .board-card {
-        width: 100%;
-        max-width: none;
+        width: 100% !important;
+        max-width: 100% !important;
         flex: 0 0 auto;
         overflow: hidden;
-        padding: 0;
+        padding: 0 !important;
+        margin: 0 !important;
       }
       .print-sheet .board {
         grid-template-columns: repeat(34, minmax(0, 1fr));
         grid-template-rows: repeat(34, minmax(0, 1fr));
         gap: 0;
         min-width: 0;
-        width: 100%;
-        max-width: none;
+        width: 100% !important;
+        max-width: 100% !important;
         aspect-ratio: 1;
         border: 2px solid #000000 !important;
-        border-collapse: collapse;
+        border-collapse: collapse !important;
       }
       .print-sheet .cell {
         aspect-ratio: 1;
@@ -726,26 +771,27 @@
         background: #ffffff !important;
         font-size: 13pt !important;
         font-weight: 700 !important;
-        line-height: 1.35 !important;
+        padding: 2px 0 !important;
+        text-align: center !important;
         print-color-adjust: exact;
       }
       .print-sheet .word-card {
-        width: 100%;
-        max-width: 100%;
+        width: 100% !important;
+        max-width: 100% !important;
         flex: 0 0 auto;
-        margin-top: 6px;
-        padding: 0;
+        margin: 0 !important;
+        padding: 0 !important;
         border: 0 !important;
       }
       .print-sheet .word-card h3 { display: none !important; }
       .print-sheet p.word-list {
-        display: block;
-        margin: 0;
-        color: #000000;
-        font-size: 8.5pt;
-        font-weight: 600;
-        line-height: 1.25;
-        text-align: justify;
+        display: block !important;
+        margin: 6px 0 0 !important;
+        color: #000000 !important;
+        font-size: 8.5pt !important;
+        font-weight: 600 !important;
+        line-height: 1.25 !important;
+        text-align: justify !important;
         text-transform: uppercase;
       }
       .print-sheet .cell.hinted,
@@ -757,19 +803,9 @@
         box-shadow: none !important;
         color: #000000 !important;
       }
-      .print-sheet .print-topbar,
-      .print-sheet .board-card,
-      .print-sheet .word-card,
-      .print-sheet .cell { box-shadow: none !important; }
       .print-sheet .word-source { display: none !important; }
-      .print-sheet .message, .print-sheet .actions { display: none !important; }
-      .completion-overlay, .confetti-layer, .game .actions, .game .message, .record-summary { display: none !important; }
-      .game {
-        width: 100%;
-        max-width: none;
-        margin: 0;
-        padding: 0;
-      }
+      .print-sheet .message,
+      .print-sheet .actions { display: none !important; }
     }
   </style>
 </head>
