@@ -701,14 +701,24 @@
         break-after: auto;
       }
       .print-topbar {
-        display: block !important;
+        display: flex !important;
+        align-items: baseline;
+        justify-content: space-between;
         width: 100% !important;
         margin: 0 !important;
-        text-align: right;
+        text-align: left;
+      }
+      .print-topbar h1 {
+        display: block !important;
+        margin: 0 !important;
+        color: #000000 !important;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 14pt !important;
+        font-weight: bold !important;
       }
       .print-topbar p {
         display: block !important;
-        margin: 0 0 2px !important;
+        margin: 0 !important;
         color: #000000 !important;
         font-size: 11pt !important;
         font-weight: bold !important;
@@ -741,26 +751,28 @@
       }
       .print-sheet .board {
         grid-template-columns: repeat(34, minmax(0, 1fr));
-        grid-template-rows: repeat(34, minmax(0, 1fr));
+        grid-template-rows: repeat(34, 23px);
         gap: 0;
         min-width: 0;
         width: 100% !important;
         max-width: 100% !important;
-        aspect-ratio: 1;
+        height: auto !important;
+        aspect-ratio: auto !important;
         border: 2px solid #000000 !important;
         border-collapse: collapse !important;
       }
       .print-sheet .cell {
-        aspect-ratio: 1;
+        height: 23px !important;
+        aspect-ratio: auto;
         min-width: 0;
         min-height: 0;
         border: 1px solid #000000 !important;
         border-radius: 0;
         color: #000000 !important;
         background: #ffffff !important;
-        font-size: 13pt !important;
+        font-size: 13.5pt !important;
         font-weight: 700 !important;
-        padding: 2px 0 !important;
+        padding: 0 !important;
         text-align: center !important;
         print-color-adjust: exact;
       }
@@ -775,11 +787,11 @@
       .print-sheet .word-card h3 { display: none !important; }
       .print-sheet p.word-list {
         display: block !important;
-        margin: 6px 0 0 !important;
+        margin: 8px 0 0 !important;
         color: #000000 !important;
-        font-size: 8.5pt !important;
+        font-size: 9.5pt !important;
         font-weight: 600 !important;
-        line-height: 1.25 !important;
+        line-height: 1.35 !important;
         text-align: justify !important;
         text-transform: uppercase;
       }
@@ -1483,9 +1495,11 @@
 
           const header = document.createElement("header");
           header.className = "print-topbar";
+          const brand = document.createElement("h1");
+          brand.textContent = "Sopa de letras Isa ♥";
           const page = document.createElement("p");
-          page.textContent = String(index + 1);
-          header.appendChild(page);
+          page.textContent = `Hoja ${index + 1}`;
+          header.append(brand, page);
 
           const layout = document.createElement("div");
           layout.className = "layout";

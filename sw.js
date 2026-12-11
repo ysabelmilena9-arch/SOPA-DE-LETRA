@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "juegos-isa-shell-v6";
+const CACHE_NAME = "juegos-isa-shell-v7";
 const APP_FILES = [
   "./index.html",
   "./palabras.js",
